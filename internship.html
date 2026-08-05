@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internship - iCraft</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00f0ff;
+            --primary-light: #70ffff;
+            --primary-dark: #1472FF;
+            --bg-color: #0b1121;
+            --text-dark: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(15, 23, 42, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            color: var(--text-dark);
+        }
+
+        /* Animated Neon Background */
+        .fixed-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            background-color: var(--bg-color);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: float 20s infinite alternate;
+        }
+
+        .orb-1 { width: 400px; height: 400px; background: #1472FF; top: -100px; left: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: #00f0ff; bottom: -100px; right: -100px; animation-delay: -5s; }
+        .orb-3 { width: 250px; height: 250px; background: #8b5cf6; top: 40%; left: 40%; animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 100px) scale(1.2); }
+        }
+
+        .grid-bg {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: rotateX(60deg) rotateZ(25deg);
+            transform-origin: center;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            box-sizing: border-box;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .nav-btn {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 240, 255, 0.2);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.8rem;
+            color: var(--text-dark);
+            margin: 0 0 15px 0;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Isometric Explanation Section */
+        .iso-wrap {
+            perspective: 1500px;
+            margin-bottom: 80px;
+        }
+
+        .iso-flow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            transform-style: preserve-3d;
+        }
+
+        .iso-step {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 40px 25px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-left: 1px solid rgba(255,255,255,0.2);
+            transform-style: preserve-3d;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        /* Alternating left-right facing */
+        .iso-step:nth-child(odd) {
+            transform: rotateY(20deg) rotateX(15deg);
+            box-shadow: -20px 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .iso-step:nth-child(even) {
+            transform: rotateY(-20deg) rotateX(15deg);
+            box-shadow: 20px 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Override for 1st Card (Registrasi) to face center */
+        .iso-step:nth-child(1) {
+            transform: rotateY(0deg) rotateX(0deg) translateZ(20px);
+            box-shadow: 0 20px 45px rgba(0, 240, 255, 0.1);
+            border-color: rgba(0, 240, 255, 0.3);
+            background: rgba(30, 41, 59, 0.6);
+        }
+
+        .iso-step:hover {
+            transform: rotateY(0deg) rotateX(0deg) translateZ(40px);
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 30px 60px rgba(0, 240, 255, 0.2);
+            border-color: var(--primary);
+        }
+
+        .step-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: #fff;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 25px;
+            transform: translateZ(40px);
+            box-shadow: 0 12px 25px rgba(0, 240, 255, 0.4);
+        }
+
+        .iso-step h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.4rem;
+            color: var(--text-dark);
+            margin: 0 0 15px 0;
+            transform: translateZ(30px);
+        }
+
+        .iso-step p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.6;
+            transform: translateZ(20px);
+        }
+
+        /* Content Layout: 2 Columns for Download & Form */
+        .action-section {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* Download Card (Isometric) */
+        .download-wrapper {
+            perspective: 1000px;
+        }
+
+        .download-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-left: 1px solid rgba(255,255,255,0.2);
+            box-shadow: -20px 20px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            transform: rotateY(15deg) rotateX(10deg);
+            transform-style: preserve-3d;
+            transition: all 0.5s ease;
+        }
+
+        .download-card:hover {
+            transform: rotateY(0deg) rotateX(0deg) translateZ(30px);
+            box-shadow: 0 25px 50px rgba(0, 240, 255, 0.2);
+            border-color: var(--primary);
+        }
+
+        .download-icon {
+            font-size: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            transform: translateZ(40px);
+            display: inline-block;
+            filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.5));
+        }
+
+        .download-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            margin: 0 0 10px 0;
+            color: var(--text-dark);
+            transform: translateZ(30px);
+        }
+
+        .download-card p {
+            color: var(--text-muted);
+            margin: 0 0 30px 0;
+            transform: translateZ(20px);
+            line-height: 1.6;
+        }
+
+        .btn-download {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 240, 255, 0.3);
+            transition: all 0.3s;
+            transform: translateZ(40px);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-download:hover {
+            transform: translateZ(50px) translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 240, 255, 0.5);
+        }
+
+        /* Form Card (True Glass Effect) */
+        .form-card {
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(35px);
+            -webkit-backdrop-filter: blur(35px);
+            border-radius: 28px;
+            padding: 45px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            border-left: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.3),
+                inset 0 0 0 1px rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: -10px;
+            right: 10px;
+            bottom: -10px;
+            background: linear-gradient(135deg, rgba(20, 114, 255, 0.2), rgba(0, 240, 255, 0.2));
+            border-radius: 28px;
+            z-index: -1;
+            filter: blur(40px);
+            opacity: 0.8;
+        }
+
+        .form-header {
+            margin-bottom: 35px;
+            text-align: center;
+        }
+
+        .form-header h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.2rem;
+            color: var(--text-dark);
+            margin: 0 0 8px 0;
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        .form-header p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-label {
+            display: inline-block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+        
+        .textarea-icon {
+            top: 22px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 16px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+        }
+
+        .form-control.with-icon {
+            padding-left: 50px;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 400;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: rgba(0, 240, 255, 0.5);
+            background: rgba(15, 23, 42, 0.6);
+            box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.15), inset 0 2px 4px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-control:focus + .input-icon, 
+        .input-wrapper:focus-within .input-icon {
+            color: var(--primary);
+            transform: translateY(-50%) scale(1.1);
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .input-wrapper:focus-within .textarea-icon {
+            transform: translateY(-50%) scale(1.1);
+            top: 22px;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Customize select options to look decent in dark mode */
+        select.form-control option {
+            background-color: #0f172a;
+            color: #fff;
+        }
+
+        .file-upload {
+            position: relative;
+            border: 2px dashed rgba(0, 240, 255, 0.3);
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: rgba(0, 240, 255, 0.05);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 240, 255, 0.1);
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-icon {
+            font-size: 38px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            display: inline-block;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.4));
+        }
+
+        .file-upload:hover .file-upload-icon {
+            transform: scale(1.15) translateY(-5px);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            margin-top: 15px;
+            box-shadow: 0 12px 25px rgba(0, 240, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.6s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 35px rgba(0, 240, 255, 0.5);
+        }
+        
+        .btn-submit:hover::after {
+            left: 150%;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .iso-flow {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .action-section {
+                grid-template-columns: 1fr;
+            }
+            .download-card {
+                transform: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .iso-flow {
+                grid-template-columns: 1fr;
+            }
+            .iso-step {
+                transform: none !important;
+            }
+            .nav-bar {
+                padding: 15px 20px;
+            }
+            .section-header h1 {
+                font-size: 2.5rem;
+            }
+            .container {
+                padding-top: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background -->
+    <div class="fixed-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="grid-bg"></div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">
+            <i class="fa-solid fa-arrow-left"></i> Kembali
+        </a>
+    </div>
+
+    <div class="container">
+        <!-- Hero -->
+        <div class="section-header">
+            <h1>iCraft Internship</h1>
+            <p>Tingkatkan skill coding kamu melalui program magang berbasis project nyata. Dimentori langsung oleh senior developer kami.</p>
+        </div>
+
+        <!-- Sistem Kerja (Isometric Steps) -->
+        <div class="iso-wrap">
+            <div class="iso-flow">
+                <div class="iso-step">
+                    <div class="step-icon">
+                        <i class="fa-solid fa-file-signature"></i>
+                    </div>
+                    <h3>1. Registrasi</h3>
+                    <p>Kirimkan CV dan portofolio terbaikmu melalui form di bawah. Kami mencari kandidat yang bersemangat.</p>
+                </div>
+                <div class="iso-step">
+                    <div class="step-icon">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                    <h3>2. Interview & Tes</h3>
+                    <p>Ngobrol santai dengan tim tech kami dan selesaikan mini task untuk mengukur logika ngoding kamu.</p>
+                </div>
+                <div class="iso-step">
+                    <div class="step-icon">
+                        <i class="fa-solid fa-diagram-project"></i>
+                    </div>
+                    <h3>3. Real Project</h3>
+                    <p>Terlibat langsung dalam project nyata bersama tim. Mulai dari planning, coding, hingga deployment.</p>
+                </div>
+                <div class="iso-step">
+                    <div class="step-icon">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3>4. Evaluasi & Sertifikat</h3>
+                    <p>Dapatkan feedback berharga, sertifikat magang, dan peluang direkrut sebagai full-timer di iCraft.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions: Download & Form -->
+        <div class="action-section">
+            
+            <!-- Left: Download Persyaratan -->
+            <div class="download-wrapper">
+                <div class="download-card">
+                    <i class="fa-solid fa-cloud-arrow-down download-icon"></i>
+                    <h3>File Persyaratan</h3>
+                    <p>Unduh panduan lengkap magang, format CV standar iCraft, dan surat persetujuan dari universitas (jika ada).</p>
+                    <a href="#" class="btn-download">
+                        <i class="fa-solid fa-download" style="margin-right: 8px;"></i> Download Dokumen
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Registration Form -->
+            <div class="form-card">
+                <div class="form-header">
+                    <h2>Form Pendaftaran</h2>
+                    <p>Isi data dirimu dan mari bergabung bersama kami.</p>
+                </div>
+
+                <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Pendaftaran berhasil dikirim!');">
+                    <div class="form-group">
+                        <label class="form-label">Nama Lengkap</label>
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-user input-icon"></i>
+                            <input type="text" class="form-control with-icon" placeholder="Contoh: Budi Santoso" required>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-envelope input-icon"></i>
+                                <input type="email" class="form-control with-icon" placeholder="budi@email.com" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nomor WhatsApp</label>
+                            <div class="input-wrapper">
+                                <i class="fa-brands fa-whatsapp input-icon"></i>
+                                <input type="tel" class="form-control with-icon" placeholder="081234567890" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Posisi Magang</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-code input-icon"></i>
+                            <select class="form-control with-icon" required>
+                                <option value="" disabled selected>Pilih Role...</option>
+                                <option value="frontend">Frontend Developer (React/Next.js)</option>
+                                <option value="backend">Backend Developer (Node.js/Laravel)</option>
+                                <option value="uiux">UI/UX Designer</option>
+                                <option value="mobile">Mobile Developer (Flutter)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Motivasi Bergabung</label>
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-comment-dots input-icon textarea-icon"></i>
+                            <textarea class="form-control with-icon" placeholder="Ceritakan motivasi dan targetmu..." required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Upload CV & Portofolio</label>
+                        <div class="file-upload">
+                            <input type="file" accept=".pdf" required>
+                            <i class="fa-solid fa-cloud-arrow-up file-upload-icon"></i>
+                            <div style="font-weight: 600; color: var(--text-dark); font-size: 1.1rem;">Drop file PDF di sini atau klik untuk browse</div>
+                            <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 8px;">Maksimal ukuran file: 5MB</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        Kirim Pendaftaran 
+                        <i class="fa-solid fa-paper-plane" style="margin-left: 10px; font-size: 1.1rem;"></i>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
