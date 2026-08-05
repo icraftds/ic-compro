@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IC Market - iCraft</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Shared Boilerplate CSS */
+        :root {
+            --primary: #00f0ff;
+            --primary-light: #70ffff;
+            --primary-dark: #1472FF;
+            --bg-color: #0b1121;
+            --text-dark: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(15, 23, 42, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            color: var(--text-dark);
+        }
+
+        .fixed-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; overflow: hidden; background-color: var(--bg-color);
+        }
+
+        .orb {
+            position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4;
+            animation: float 20s infinite alternate;
+        }
+
+        .orb-1 { width: 400px; height: 400px; background: #1472FF; top: -100px; left: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: #00f0ff; bottom: -100px; right: -100px; animation-delay: -5s; }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 100px) scale(1.2); }
+        }
+
+        .grid-bg {
+            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: rotateX(60deg) rotateZ(25deg);
+        }
+
+        .nav-bar {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 20px 40px;
+            box-sizing: border-box; z-index: 100; pointer-events: none;
+        }
+
+        .nav-btn {
+            pointer-events: auto; display: inline-flex; align-items: center; gap: 10px;
+            padding: 12px 24px; background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px;
+            color: var(--text-dark); text-decoration: none; font-weight: 600;
+            font-family: 'Outfit', sans-serif; font-size: 16px;
+            transition: all 0.3s ease; backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 240, 255, 0.2);
+            color: var(--primary); border-color: var(--primary);
+        }
+
+        .container {
+            max-width: 1200px; margin: 0 auto; padding: 100px 20px 60px;
+            position: relative; z-index: 1;
+        }
+
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h1 {
+            font-family: 'Outfit', sans-serif; font-size: 3.8rem;
+            margin: 0 0 15px 0; text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+        .section-header h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .section-header p {
+            font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto;
+        }
+
+        /* Isometric Bento Box */
+        .bento-section {
+            perspective: 2000px;
+            padding: 40px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: 200px;
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+            /* Apply Isometric transform to the entire grid */
+            transform: rotateX(25deg) rotateY(10deg);
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+
+        .bento-grid:hover {
+            transform: rotateX(15deg) rotateY(5deg);
+        }
+
+        .bento-item {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-left: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            transform: translateZ(10px);
+        }
+
+        /* Span configurations */
+        .item-large { grid-column: span 2; grid-row: span 2; }
+        .item-wide { grid-column: span 2; grid-row: span 1; }
+        .item-tall { grid-column: span 1; grid-row: span 2; }
+
+        .bento-item:hover {
+            transform: translateZ(30px) translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4), 0 0 20px rgba(0, 240, 255, 0.2);
+            border-color: rgba(0, 240, 255, 0.4);
+        }
+
+        /* Item Content */
+        .item-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.05);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .item-large .item-icon {
+            font-size: 3rem;
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+        }
+
+        .bento-item h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            margin: 0 0 5px 0;
+            color: var(--text-dark);
+            z-index: 2;
+        }
+
+        .item-large h3 {
+            font-size: 1.8rem;
+        }
+
+        .bento-item p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 0;
+            line-height: 1.5;
+            z-index: 2;
+        }
+
+        .price-tag {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            box-shadow: 0 4px 10px rgba(0, 240, 255, 0.3);
+        }
+
+        .card-bg-icon {
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            font-size: 8rem;
+            color: rgba(255,255,255,0.02);
+            z-index: 1;
+            transform: rotate(-15deg);
+        }
+
+        /* Button inside large card */
+        .buy-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s;
+            z-index: 2;
+        }
+        
+        .buy-btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        @media (max-width: 900px) {
+            .bento-grid {
+                grid-template-columns: repeat(2, 1fr);
+                transform: none;
+            }
+            .bento-grid:hover {
+                transform: none;
+            }
+            .bento-item {
+                transform: none;
+            }
+            .bento-item:hover {
+                transform: translateY(-5px);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+                grid-auto-rows: auto;
+            }
+            .item-large, .item-wide, .item-tall {
+                grid-column: span 1;
+                grid-row: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="fixed-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="grid-bg"></div>
+    </div>
+
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">
+            <i class="fa-solid fa-arrow-left"></i> Kembali
+        </a>
+    </div>
+
+    <div class="container">
+        <div class="section-header">
+            <h1>IC <span>Market</span></h1>
+            <p>Jelajahi berbagai aset digital premium, template, dan source code siap pakai yang dapat mempercepat pengembangan project Anda.</p>
+        </div>
+
+        <div class="bento-section">
+            <div class="bento-grid">
+                
+                <!-- Main Featured Item -->
+                <div class="bento-item item-large">
+                    <div class="price-tag">Rp 450.000</div>
+                    <i class="fa-solid fa-store card-bg-icon"></i>
+                    <div>
+                        <div class="item-icon"><i class="fa-solid fa-store"></i></div>
+                        <h3>E-Commerce Super Template</h3>
+                        <p>Template e-commerce super lengkap dengan integrasi payment gateway, dashboard admin, dan manajemen inventori.</p>
+                    </div>
+                    <div>
+                        <a href="#" class="buy-btn">Beli Sekarang <i class="fa-solid fa-cart-shopping" style="margin-left:5px;"></i></a>
+                    </div>
+                </div>
+
+                <!-- Wide Item -->
+                <div class="bento-item item-wide">
+                    <div class="price-tag">Rp 150.000</div>
+                    <i class="fa-solid fa-pen-nib card-bg-icon"></i>
+                    <div>
+                        <div class="item-icon"><i class="fa-solid fa-pen-nib"></i></div>
+                        <h3>UI/UX Startup Kit</h3>
+                        <p>Kumpulan komponen Figma siap pakai untuk merancang antarmuka aplikasi startup.</p>
+                    </div>
+                </div>
+
+                <!-- Regular Item 1 -->
+                <div class="bento-item">
+                    <div class="price-tag">Rp 99.000</div>
+                    <div>
+                        <div class="item-icon" style="color: #a855f7;"><i class="fa-solid fa-chart-pie"></i></div>
+                        <h3>Admin Dashboard</h3>
+                        <p>Source code dashboard analitik.</p>
+                    </div>
+                </div>
+
+                <!-- Regular Item 2 -->
+                <div class="bento-item">
+                    <div class="price-tag">Gratis</div>
+                    <div>
+                        <div class="item-icon" style="color: #22c55e;"><i class="fa-brands fa-figma"></i></div>
+                        <h3>Wireframe Pack</h3>
+                        <p>100+ lo-fi wireframe layouts.</p>
+                    </div>
+                </div>
+
+                <!-- Tall Item -->
+                <div class="bento-item item-tall">
+                    <div class="price-tag">Rp 250.000</div>
+                    <i class="fa-solid fa-code card-bg-icon"></i>
+                    <div>
+                        <div class="item-icon" style="color: #ef4444;"><i class="fa-solid fa-code"></i></div>
+                        <h3>Laravel Point of Sales</h3>
+                        <p>Aplikasi kasir berbasis web lengkap dengan cetak struk thermal dan laporan harian.</p>
+                    </div>
+                </div>
+
+                <!-- Wide Item 2 -->
+                <div class="bento-item item-wide">
+                    <div class="price-tag">Rp 199.000</div>
+                    <i class="fa-solid fa-mobile-screen card-bg-icon"></i>
+                    <div>
+                        <div class="item-icon" style="color: #eab308;"><i class="fa-solid fa-mobile-screen"></i></div>
+                        <h3>Flutter Food Delivery</h3>
+                        <p>Source code aplikasi mobile pesan antar makanan (User & Driver App).</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>

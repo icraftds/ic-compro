@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hubungi Kami - iCraft</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Shared Boilerplate CSS */
+        :root {
+            --primary: #00f0ff;
+            --primary-light: #70ffff;
+            --primary-dark: #1472FF;
+            --bg-color: #0b1121;
+            --text-dark: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(15, 23, 42, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            color: var(--text-dark);
+        }
+
+        .fixed-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; overflow: hidden; background-color: var(--bg-color);
+        }
+
+        .orb {
+            position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4;
+            animation: float 20s infinite alternate;
+        }
+
+        .orb-1 { width: 400px; height: 400px; background: #1472FF; top: -100px; left: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: #00f0ff; bottom: -100px; right: -100px; animation-delay: -5s; }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 100px) scale(1.2); }
+        }
+
+        .grid-bg {
+            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: rotateX(60deg) rotateZ(25deg);
+        }
+
+        .nav-bar {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 20px 40px;
+            box-sizing: border-box; z-index: 100; pointer-events: none;
+        }
+
+        .nav-btn {
+            pointer-events: auto; display: inline-flex; align-items: center; gap: 10px;
+            padding: 12px 24px; background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px;
+            color: var(--text-dark); text-decoration: none; font-weight: 600;
+            font-family: 'Outfit', sans-serif; font-size: 16px;
+            transition: all 0.3s ease; backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 240, 255, 0.2);
+            color: var(--primary); border-color: var(--primary);
+        }
+
+        .container {
+            max-width: 1200px; margin: 0 auto; padding: 100px 20px 60px;
+            position: relative; z-index: 1;
+        }
+
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h1 {
+            font-family: 'Outfit', sans-serif; font-size: 3.8rem;
+            margin: 0 0 15px 0; text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+        .section-header h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .section-header p {
+            font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto;
+        }
+
+        /* Isometric Contact Layout */
+        .contact-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 50px;
+            perspective: 1500px;
+            align-items: stretch;
+        }
+
+        /* Left Info Cards */
+        .info-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transform: rotateY(15deg) translateZ(-20px);
+            transform-style: preserve-3d;
+            transition: all 0.5s ease;
+        }
+
+        .info-cards:hover {
+            transform: rotateY(0deg) translateZ(0px);
+        }
+
+        .info-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            border-color: rgba(0, 240, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.1);
+            transform: translateX(10px);
+        }
+
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .info-content h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            margin: 0 0 8px 0;
+            color: var(--text-dark);
+        }
+
+        .info-content p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Right Form */
+        .contact-form-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            transform: rotateY(-10deg) translateZ(-10px);
+            transition: all 0.5s ease;
+            box-shadow: -20px 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .contact-form-container:hover {
+            transform: rotateY(0deg) translateZ(0px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            padding: 16px;
+            padding-left: 45px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .form-control:focus + .input-icon,
+        .form-control:focus ~ .input-icon {
+            color: var(--primary);
+        }
+
+        textarea.form-control {
+            padding-left: 16px;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 240, 255, 0.5);
+        }
+
+        @media (max-width: 900px) {
+            .contact-layout {
+                grid-template-columns: 1fr;
+            }
+            .info-cards {
+                transform: none;
+            }
+            .contact-form-container {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="fixed-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="grid-bg"></div>
+    </div>
+
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">
+            <i class="fa-solid fa-arrow-left"></i> Kembali
+        </a>
+    </div>
+
+    <div class="container">
+        <div class="section-header">
+            <h1>Hubungi <span>Kami</span></h1>
+            <p>Punya pertanyaan atau butuh konsultasi terkait projek Anda? Jangan ragu untuk menghubungi kami. Tim kami akan segera merespons.</p>
+        </div>
+
+        <div class="contact-layout">
+            <!-- Left Info -->
+            <div class="info-cards">
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                    <div class="info-content">
+                        <h3>Alamat Kantor</h3>
+                        <p>Jl. Teknologi No. 88, Kawasan Digital Nusantara, Jakarta Selatan</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                    <div class="info-content">
+                        <h3>WhatsApp</h3>
+                        <p>+62 812 3456 7890<br>Senin - Jumat, 09:00 - 17:00</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
+                    <div class="info-content">
+                        <h3>Email Resmi</h3>
+                        <p>hello@icraft.id<br>support@icraft.id</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form -->
+            <div class="contact-form-container">
+                <form>
+                    <div class="form-group">
+                        <label class="form-label">Nama Lengkap</label>
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-user input-icon"></i>
+                            <input type="text" class="form-control" placeholder="John Doe" required>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label class="form-label">Alamat Email</label>
+                            <div class="input-wrapper">
+                                <i class="fa-regular fa-envelope input-icon"></i>
+                                <input type="email" class="form-control" placeholder="john@email.com" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">No. Telepon / WA</label>
+                            <div class="input-wrapper">
+                                <i class="fa-brands fa-whatsapp input-icon"></i>
+                                <input type="tel" class="form-control" placeholder="08..." required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Pesan Anda</label>
+                        <textarea class="form-control" placeholder="Tulis pertanyaan atau pesan Anda di sini..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Kirim Pesan Sekarang <i class="fa-regular fa-paper-plane" style="margin-left: 8px;"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

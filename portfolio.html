@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portofolio - iCraft</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Shared Boilerplate CSS */
+        :root {
+            --primary: #00f0ff;
+            --primary-light: #70ffff;
+            --primary-dark: #1472FF;
+            --bg-color: #0b1121;
+            --text-dark: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(15, 23, 42, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            color: var(--text-dark);
+        }
+
+        .fixed-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; overflow: hidden; background-color: var(--bg-color);
+        }
+
+        .orb {
+            position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4;
+            animation: float 20s infinite alternate;
+        }
+
+        .orb-1 { width: 400px; height: 400px; background: #1472FF; top: -100px; left: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: #00f0ff; bottom: -100px; right: -100px; animation-delay: -5s; }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 100px) scale(1.2); }
+        }
+
+        .grid-bg {
+            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: rotateX(60deg) rotateZ(25deg);
+        }
+
+        .nav-bar {
+            position: fixed; top: 0; left: 0; width: 100%; padding: 20px 40px;
+            box-sizing: border-box; z-index: 100; pointer-events: none;
+        }
+
+        .nav-btn {
+            pointer-events: auto; display: inline-flex; align-items: center; gap: 10px;
+            padding: 12px 24px; background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px;
+            color: var(--text-dark); text-decoration: none; font-weight: 600;
+            font-family: 'Outfit', sans-serif; font-size: 16px;
+            transition: all 0.3s ease; backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 240, 255, 0.2);
+            color: var(--primary); border-color: var(--primary);
+        }
+
+        .container {
+            max-width: 1200px; margin: 0 auto; padding: 100px 20px 60px;
+            position: relative; z-index: 1;
+        }
+
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h1 {
+            font-family: 'Outfit', sans-serif; font-size: 3.8rem;
+            margin: 0 0 15px 0; text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+        .section-header h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .section-header p {
+            font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto;
+        }
+
+        /* Isometric Portfolio Grid */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            perspective: 1500px;
+        }
+
+        .portfolio-card {
+            position: relative;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-left: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 15px;
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-style: preserve-3d;
+        }
+
+        /* Image Container inside Card */
+        .portfolio-img-wrapper {
+            width: 100%;
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            background: rgba(0,0,0,0.5);
+            transform: translateZ(20px);
+        }
+
+        /* Use random placeholder colors if no image */
+        .portfolio-img-wrapper::before {
+            content: '<iCraft />';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.1);
+        }
+        
+        .img-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.8));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .portfolio-card:hover .img-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-info {
+            margin-top: 15px;
+            transform: translateZ(30px);
+            text-align: center;
+        }
+
+        .portfolio-info h3 {
+            font-family: 'Outfit', sans-serif;
+            margin: 0 0 5px 0;
+            font-size: 1.2rem;
+            color: var(--text-dark);
+        }
+
+        .portfolio-info p {
+            margin: 0;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        /* Alternating Isometric Tilt */
+        .portfolio-card:nth-child(odd) {
+            transform: rotateY(15deg) rotateX(10deg);
+        }
+        
+        .portfolio-card:nth-child(even) {
+            transform: rotateY(-15deg) rotateX(10deg);
+        }
+
+        /* Hover Reset to Front */
+        .portfolio-card:hover {
+            transform: rotateY(0deg) rotateX(0deg) translateZ(40px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 240, 255, 0.2);
+            border-color: rgba(0, 240, 255, 0.4);
+            z-index: 10;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .portfolio-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+            }
+            .portfolio-card:nth-child(n) {
+                transform: none; /* disable 3d on mobile for better visibility */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="fixed-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="grid-bg"></div>
+    </div>
+
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">
+            <i class="fa-solid fa-arrow-left"></i> Kembali
+        </a>
+    </div>
+
+    <div class="container">
+        <div class="section-header">
+            <h1>Karya <span>Kami</span></h1>
+            <p>Berbagai mahakarya digital dan website yang telah kami rancang untuk memajukan bisnis dan studi para klien kami.</p>
+        </div>
+
+        <div class="portfolio-grid">
+            <!-- Item 1 -->
+            <div class="portfolio-card">
+                <div class="portfolio-img-wrapper" style="background: linear-gradient(45deg, #1e293b, #0f172a);">
+                    <div class="img-overlay"></div>
+                </div>
+                <div class="portfolio-info">
+                    <h3>Sistem Absensi Kampus</h3>
+                    <p>Web App / Skripsi</p>
+                </div>
+            </div>
+
+            <!-- Item 2 -->
+            <div class="portfolio-card">
+                <div class="portfolio-img-wrapper" style="background: linear-gradient(45deg, #0f172a, #1e293b);">
+                    <div class="img-overlay"></div>
+                </div>
+                <div class="portfolio-info">
+                    <h3>Company Profile BEM</h3>
+                    <p>Web Design / Organisasi</p>
+                </div>
+            </div>
+
+            <!-- Item 3 -->
+            <div class="portfolio-card">
+                <div class="portfolio-img-wrapper" style="background: linear-gradient(45deg, #1e293b, #0f172a);">
+                    <div class="img-overlay"></div>
+                </div>
+                <div class="portfolio-info">
+                    <h3>E-Commerce Fashion</h3>
+                    <p>Fullstack / UMKM</p>
+                </div>
+            </div>
+
+            <!-- Item 4 -->
+            <div class="portfolio-card">
+                <div class="portfolio-img-wrapper" style="background: linear-gradient(45deg, #0f172a, #1e293b);">
+                    <div class="img-overlay"></div>
+                </div>
+                <div class="portfolio-info">
+                    <h3>Sistem Kasir (POS)</h3>
+                    <p>Web App / Skripsi</p>
+                </div>
+            </div>
+
+            <!-- Item 5 -->
+            <div class="portfolio-card">
+                <div class="portfolio-img-wrapper" style="background: linear-gradient(45deg, #1e293b, #0f172a);">
+                    <div class="img-overlay"></div>
+                </div>
+                <div class="portfolio-info">
+                    <h3>Landing Page SaaS</h3>
+                    <p>UI/UX Design / Startup</p>
+                </div>
+            </div>
+
+            <!-- Item 6 -->
+            <div class="portfolio-card">
+                <div class="portfolio-img-wrapper" style="background: linear-gradient(45deg, #0f172a, #1e293b);">
+                    <div class="img-overlay"></div>
+                </div>
+                <div class="portfolio-info">
+                    <h3>IoT Dashboard</h3>
+                    <p>Dashboard / Skripsi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

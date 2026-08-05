@@ -3,19 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tentang Kami - Jasa Hosting</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <title>Tentang Kami - iCraft</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Isometric Specific Styles */
+        :root {
+            --primary: #00f0ff;
+            --primary-light: #70ffff;
+            --primary-dark: #1472FF;
+            --bg-color: #0b1121;
+            --text-dark: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(15, 23, 42, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            color: var(--text-dark);
+        }
+
+        /* Animated Neon Background */
+        .fixed-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            background-color: var(--bg-color);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: float 20s infinite alternate;
+        }
+
+        .orb-1 { width: 400px; height: 400px; background: #1472FF; top: -100px; left: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: #00f0ff; bottom: -100px; right: -100px; animation-delay: -5s; }
+        .orb-3 { width: 250px; height: 250px; background: #8b5cf6; top: 40%; left: 40%; animation-delay: -10s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 100px) scale(1.2); }
+        }
+
+        .grid-bg {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: rotateX(60deg) rotateZ(25deg);
+            transform-origin: center;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            box-sizing: border-box;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .nav-btn {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 240, 255, 0.2);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Container & Typography */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.8rem;
+            color: var(--text-dark);
+            margin: 0 0 15px 0;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+        
+        .section-header h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Isometric Matrix Grid for About */
         .iso-section {
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 60vh;
+            min-height: 50vh;
             perspective: 2000px;
-            padding: 60px 0 100px 0;
+            padding: 20px 0 80px 0;
             overflow: visible;
         }
 
@@ -23,129 +163,86 @@
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 40px;
-            /* Rotate to create isometric view */
-            transform: rotateX(60deg) rotateY(0deg) rotateZ(-45deg);
+            transform: rotateX(55deg) rotateY(0deg) rotateZ(-40deg);
             transform-style: preserve-3d;
-            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
         .iso-grid:hover {
-            transform: rotateX(60deg) rotateY(0deg) rotateZ(-45deg) translateZ(20px);
+            transform: rotateX(50deg) rotateY(0deg) rotateZ(-35deg) translateZ(20px);
         }
 
         .iso-card {
             position: relative;
-            width: 250px;
-            height: 250px;
-            background: rgba(23, 32, 51, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            width: 280px;
+            height: 260px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-left: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 25px;
+            padding: 30px 25px;
             transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
             transform-style: preserve-3d;
-            box-shadow: 
-                -20px 20px 30px rgba(0, 0, 0, 0.5),
-                inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-        }
-
-        /* 3D Sides for thickness */
-        .iso-card::before,
-        .iso-card::after {
-            content: '';
-            position: absolute;
-            transition: all 0.5s ease;
-            opacity: 0.9;
-        }
-
-        /* Left side */
-        .iso-card::before {
-            top: 10px;
-            left: -20px;
-            width: 20px;
-            height: calc(100% - 20px);
-            transform-origin: right;
-            transform: skewY(45deg);
-            background: linear-gradient(to bottom, #4f46e5, #312e81);
-            border-left: 1px solid rgba(255,255,255,0.2);
-            border-bottom: 1px solid rgba(255,255,255,0.2);
-        }
-
-        /* Bottom side */
-        .iso-card::after {
-            bottom: -20px;
-            left: 10px;
-            width: calc(100% - 20px);
-            height: 20px;
-            transform-origin: top;
-            transform: skewX(45deg);
-            background: linear-gradient(to right, #312e81, #7e22ce);
-            border-bottom: 1px solid rgba(255,255,255,0.2);
-            border-right: 1px solid rgba(255,255,255,0.2);
+            border-radius: 24px;
+            box-shadow: -20px 20px 40px rgba(0, 0, 0, 0.4);
         }
 
         /* Hover effects */
         .iso-card:hover {
             transform: translateZ(60px) translateY(-15px) translateX(15px);
-            background: rgba(30, 41, 59, 0.9);
+            background: rgba(15, 23, 42, 0.7);
             box-shadow: 
                 -40px 40px 50px rgba(0, 0, 0, 0.6),
-                inset 0 0 0 2px rgba(99, 102, 241, 0.5);
-            border-color: rgba(99, 102, 241, 0.5);
-        }
-
-        .iso-card:hover::before {
-            background: linear-gradient(to bottom, #6366f1, #4338ca);
-        }
-
-        .iso-card:hover::after {
-            background: linear-gradient(to right, #4338ca, #a855f7);
+                0 0 30px rgba(0, 240, 255, 0.2);
+            border-color: var(--primary);
         }
 
         /* Content inside card */
         .iso-content {
-            transform: translateZ(40px) rotateX(-5deg) rotateY(-5deg); 
+            transform: translateZ(30px) rotateX(-5deg) rotateY(-5deg); 
             transform-style: preserve-3d;
             transition: transform 0.5s ease;
             width: 100%;
         }
 
         .iso-card:hover .iso-content {
-            transform: translateZ(60px) rotateX(0deg) rotateY(0deg);
+            transform: translateZ(50px) rotateX(0deg) rotateY(0deg);
         }
 
         .iso-icon {
             font-size: 3.5rem;
             margin-bottom: 20px;
-            background: linear-gradient(135deg, #818cf8, #e879f9);
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(-2px 4px 4px rgba(0,0,0,0.4));
-            transform: translateZ(50px);
+            filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.4));
+            transform: translateZ(40px);
         }
 
         .iso-card h3 {
-            font-size: 1.3rem;
-            color: #fff;
-            margin-bottom: 10px;
-            transform: translateZ(35px);
-            font-weight: 700;
-            letter-spacing: 0.5px;
+            font-size: 1.4rem;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            transform: translateZ(30px);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
         }
 
         .iso-card p {
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             color: var(--text-muted);
             transform: translateZ(20px);
             line-height: 1.6;
         }
 
-        /* Staggered Heights to look like a dynamic 3D graph */
+        /* Staggered Heights */
         .card-1 { transform: translateZ(0px); }
         .card-2 { transform: translateZ(40px); }
         .card-3 { transform: translateZ(80px); }
@@ -156,65 +253,15 @@
         .card-3:hover { transform: translateZ(140px) translateY(-15px) translateX(15px); }
         .card-4:hover { transform: translateZ(180px) translateY(-15px) translateX(15px); }
 
-        /* Floating glowing elements */
-        .iso-glow {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at center, rgba(99, 102, 241, 0.4) 0%, transparent 70%);
-            opacity: 0;
-            transition: opacity 0.5s ease;
-            transform: translateZ(1px);
-            pointer-events: none;
-        }
-
-        .iso-card:hover .iso-glow {
-            opacity: 1;
-        }
-
-        /* Header overrides */
-        .about-header {
-            text-align: center;
-            margin-top: 20px;
-            margin-bottom: 0px;
-            position: relative;
-            z-index: 10;
-        }
-
-        .nav-back {
-            position: absolute;
-            top: 30px;
-            left: 30px;
-            z-index: 20;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 24px;
-            border-radius: 12px;
-            background: rgba(30, 41, 59, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: white;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-            font-weight: 600;
-        }
-
-        .nav-back:hover {
-            background: rgba(99, 102, 241, 0.2);
-            transform: translateX(-5px);
-            border-color: rgba(99, 102, 241, 0.4);
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-        }
-
+        /* Responsive Design */
         @media (max-width: 900px) {
             .iso-grid {
                 grid-template-columns: 1fr;
-                transform: rotateX(20deg) rotateY(0deg) rotateZ(0deg);
+                transform: rotateX(10deg) rotateY(0deg) rotateZ(0deg);
                 gap: 40px;
             }
             .iso-grid:hover {
-                transform: rotateX(20deg) rotateY(0deg) rotateZ(0deg) translateZ(10px);
+                transform: rotateX(10deg) rotateY(0deg) rotateZ(0deg) translateZ(10px);
             }
             .iso-card {
                 width: 100%;
@@ -222,39 +269,37 @@
                 height: auto;
                 min-height: 250px;
             }
-            .iso-card::before, .iso-card::after {
-                display: none; /* Disable 3D sides on mobile flat view for better look */
-            }
             .card-1, .card-2, .card-3, .card-4 {
                 transform: translateZ(0);
             }
-            .nav-back {
-                top: 20px;
-                left: 20px;
-                padding: 10px 20px;
-                font-size: 0.9rem;
-            }
+        }
+
+        @media (max-width: 768px) {
+            .section-header h1 { font-size: 2.8rem; }
         }
     </style>
 </head>
 <body>
-    <!-- Background orbs reused from style.css -->
-    <div class="background-orbs">
+    <!-- Background -->
+    <div class="fixed-bg">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
         <div class="orb orb-3"></div>
+        <div class="grid-bg"></div>
     </div>
 
     <!-- Navigation -->
-    <a href="index.html" class="nav-back">
-        <i class="fa-solid fa-arrow-left"></i> Kembali
-    </a>
+    <div class="nav-bar">
+        <a href="index.html" class="nav-btn">
+            <i class="fa-solid fa-arrow-left"></i> Kembali
+        </a>
+    </div>
 
     <div class="container">
         <!-- Header -->
-        <div class="about-header header">
+        <div class="section-header">
             <h1>Tentang <span>Kami</span></h1>
-            <p>Misi kami adalah memudahkan para mahasiswa untuk fokus pada pengerjaan coding dan riset. Urusan server, deployment, dan online biar kami yang handle secara profesional.</p>
+            <p>Misi kami adalah memudahkan Anda fokus pada pengembangan ide dan inovasi. Urusan infrastruktur, server, dan operasional teknologi, biar kami yang tangani secara profesional.</p>
         </div>
 
         <!-- Isometric Matrix -->
@@ -262,41 +307,37 @@
             <div class="iso-grid">
                 <!-- Card 1 -->
                 <div class="iso-card card-1">
-                    <div class="iso-glow"></div>
                     <div class="iso-content">
                         <i class="fa-solid fa-rocket iso-icon"></i>
                         <h3>Performa Ngebut</h3>
-                        <p>Server dioptimasi khusus untuk aplikasi tugas akhir agar stabil & cepat saat presentasi sidang.</p>
+                        <p>Infrastruktur dioptimasi khusus untuk menjamin kestabilan dan kecepatan akses tanpa henti.</p>
                     </div>
                 </div>
 
                 <!-- Card 2 -->
                 <div class="iso-card card-2">
-                    <div class="iso-glow"></div>
                     <div class="iso-content">
                         <i class="fa-solid fa-shield-halved iso-icon"></i>
-                        <h3>Keamanan Data</h3>
-                        <p>Source code & database aman dengan backup rutin. Tidak perlu khawatir data hilang/corrupt.</p>
+                        <h3>Keamanan Terjamin</h3>
+                        <p>Data dan source code aman dengan enkripsi serta backup otomatis secara berkala.</p>
                     </div>
                 </div>
 
                 <!-- Card 3 -->
                 <div class="iso-card card-3">
-                    <div class="iso-glow"></div>
                     <div class="iso-content">
                         <i class="fa-solid fa-headset iso-icon"></i>
                         <h3>Support Prioritas</h3>
-                        <p>Tim ahli kami siap bantu kendala teknis kapanpun. Konsultasi langsung bisa via chat atau PC.</p>
+                        <p>Tim engineer kami siap memberikan konsultasi teknis & pendampingan kapanpun Anda butuh.</p>
                     </div>
                 </div>
 
                 <!-- Card 4 -->
                 <div class="iso-card card-4">
-                    <div class="iso-glow"></div>
                     <div class="iso-content">
-                        <i class="fa-solid fa-wallet iso-icon"></i>
-                        <h3>Harga Pelajar</h3>
-                        <p>Didesain ramah di kantong mahasiswa namun dengan kualitas & resource server skala industri.</p>
+                        <i class="fa-solid fa-gem iso-icon"></i>
+                        <h3>Kualitas Premium</h3>
+                        <p>Solusi kelas industri yang dirancang secara elegan, memadukan seni dan teknologi mutakhir.</p>
                     </div>
                 </div>
             </div>
