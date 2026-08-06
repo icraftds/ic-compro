@@ -377,18 +377,21 @@
         /* Bottom Center Capsule */
         #bottom-capsule {
             position: fixed;
-            bottom: 36px;
+            bottom: 24px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 100;
+            z-index: 9999999;
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            gap: 12px;
             background: rgba(255, 255, 255, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.95);
             border-radius: 999px;
-            padding: 8px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 12px 20px 20px 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1), inset 0 2px 4px rgba(255, 255, 255, 1);
+            backdrop-filter: blur(20px);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
         }
         .capsule-btn {
             display: flex;
@@ -625,16 +628,7 @@
             font-size: 14px;
         }
         
-        #bottom-capsule {
-            position: fixed;
-            bottom: 36px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 12px;
-            z-index: 100;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
+
         
         /* Hide capsule when bottom sheet is open */
         body.sheet-open #bottom-capsule {
@@ -758,9 +752,8 @@
         }
 
 
-        #bottom-capsule {
-            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
-            z-index: 9999999 !important; /* Ensure it stays above the overlay */
+        #bottom-capsule.capsule-elevated {
+            z-index: 9999999 !important; /* Ensure it stays above the overlay when needed */
         }
 
 
@@ -928,18 +921,7 @@
         </div>
     </div>
 
-    <!-- ═══════ BOTTOM-LEFT: Terminal ═══════ -->
-    <div class="corner-card" style="bottom: 36px; left: 40px;">
-        <div class="terminal-box">
-            <div class="terminal-header">
-                <span></span><span></span><span></span>
-                <div
-                    style="margin-left: 10px; color: #94a3b8; font-size: 10px; font-family: 'JetBrains Mono', monospace;">
-                    bash — icraft-core</div>
-            </div>
-            <div class="terminal-content" id="typing-text"></div>
-        </div>
-    </div>
+
 
     <!-- ═══════ BOTTOM-RIGHT: Brand + Stats ═══════ -->
     <div class="corner-card" style="bottom: 36px; right: 40px; text-align: right;">
@@ -961,30 +943,75 @@
         </div>
     </div>
 
-    <!-- Woody Mascot -->
-    <img src="woody_transparent.png" id="woody-mascot" alt="Woody" style="position: fixed; bottom: -400px; left: 15%; width: 250px; z-index: 9999; transition: transform 4s cubic-bezier(0.2, 0, 0.2, 1); pointer-events: none;">
+
     
-    <!-- Release Button -->
-    <div class="corner-card ui-bottom-left" style="bottom: 30px; left: 30px; position: fixed; z-index: 99;">
-        <button id="btn-release-woody" style="background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 10px 15px; font-family: 'Fredoka', sans-serif; cursor: pointer; color: #1472FF; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.2s;">
-            <i class="fa-solid fa-rocket"></i> Lepaskan Woody!
-        </button>
-    </div>
+
 
     <div class="zoom-controls">
         <span id="zoom-icon">⊕</span>
         <span id="zoom-value">1.0×</span>
     </div>
 
+    <style>
+        .btn-3d-pill {
+            background: linear-gradient(90deg, #188bf6 0%, #00d2ff 100%);
+            border: 4px solid #ffffff;
+            border-radius: 999px;
+            padding: 12px 24px;
+            font-family: 'Fredoka', sans-serif;
+            cursor: pointer;
+            color: #ffffff !important;
+            font-weight: 800;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 0 #0093e9, 0 10px 20px rgba(24,139,246,0.25);
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .btn-3d-pill:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #0093e9, 0 4px 8px rgba(24,139,246,0.25);
+        }
+        .btn-3d-pill i, .btn-3d-pill svg {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+        }
+        
+        .btn-3d-pill.btn-market {
+            background: linear-gradient(90deg, #8B5CF6 0%, #C084FC 100%);
+            box-shadow: 0 6px 0 #6D28D9, 0 10px 20px rgba(139,92,246,0.25);
+        }
+        .btn-3d-pill.btn-market:active {
+            box-shadow: 0 0px 0 #6D28D9, 0 4px 8px rgba(139,92,246,0.25);
+        }
+        
+        .btn-3d-pill.btn-coffee {
+            background: linear-gradient(90deg, #F97316 0%, #FBBF24 100%);
+            box-shadow: 0 6px 0 #C2410C, 0 10px 20px rgba(249,115,22,0.25);
+        }
+        .btn-3d-pill.btn-coffee:active {
+            box-shadow: 0 0px 0 #C2410C, 0 4px 8px rgba(249,115,22,0.25);
+        }
+    </style>
     <!-- ═══════ BOTTOM-CENTER: Action Capsule ═══════ -->
     <div id="bottom-capsule">
-        <a href="icmarket.html" class="capsule-btn btn-market">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-            IC Market
+        <a href="icgamez.html" class="btn-3d-pill btn-market">
+            <i class="fa-solid fa-rocket" style="transform: rotate(-15deg);"></i> IC GAME-Z
         </a>
-        <a href="buyuscoffee.html" class="capsule-btn btn-coffee">
+        <a href="icmarket.html" class="btn-3d-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            IC MARKET
+        </a>
+        <a href="buyuscoffee.html" class="btn-3d-pill btn-coffee">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
-            Buy Us a Coffee
+            BUY US COFFEE
         </a>
     </div>
 
@@ -1203,35 +1230,7 @@
             });
         });
 
-        // Terminal Typing Effect
-        const lines = [
-            "> Initializing iCraft Engine...",
-            "> Loading dependencies...",
-            "> Compiling robust architectures...",
-            "> Status: All systems ready.",
-            "> waiting for clients 😇"
-        ];
-        let currentLine = 0;
-        let currentChar = 0;
-        const terminalEl = document.getElementById('typing-text');
-
-        function typeText() {
-            if (currentLine < lines.length) {
-                if (currentChar < lines[currentLine].length) {
-                    let currentHtml = lines.slice(0, currentLine).join('<br>');
-                    if (currentLine > 0) currentHtml += '<br>';
-                    currentHtml += lines[currentLine].substring(0, currentChar + 1);
-                    terminalEl.innerHTML = currentHtml + '<span class="terminal-cursor"></span>';
-                    currentChar++;
-                    setTimeout(typeText, Math.random() * 50 + 30);
-                } else {
-                    currentLine++;
-                    currentChar = 0;
-                    setTimeout(typeText, 400);
-                }
-            }
-        }
-        setTimeout(typeText, 1000);
+        
 
         // Grid Laser Scanner & Wave Collision Logic
         const grid = document.querySelector('.grid-bg');
@@ -1402,24 +1401,7 @@
         bsDrag.addEventListener('click', closeSheet);
 
 
-        const btnWoody = document.getElementById('btn-release-woody');
-        const woodyMascot = document.getElementById('woody-mascot');
-        
-        btnWoody.addEventListener('click', () => {
-            btnWoody.style.transform = 'scale(0.9)';
-            setTimeout(() => btnWoody.style.transform = 'scale(1)', 200);
-            
-            // Reset position if it was already flying
-            woodyMascot.style.transition = 'none';
-            woodyMascot.style.transform = 'translateY(0) rotate(0deg)';
-            
-            // Trigger reflow
-            void woodyMascot.offsetWidth;
-            
-            // Fly up!
-            woodyMascot.style.transition = 'transform 3.5s cubic-bezier(0.5, 0, 0.2, 1)';
-            woodyMascot.style.transform = 'translateY(-150vh) rotate(15deg)';
-        });
+
 
         const worldEl = document.getElementById('world');
         const MIN_SCALE = 0.5;
