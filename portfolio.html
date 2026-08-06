@@ -9,15 +9,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* Shared Boilerplate CSS */
-        :root {
-            --primary: #00f0ff;
+                                :root {
+            --primary: #00f0ff; /* Biru muda */
             --primary-light: #70ffff;
-            --primary-dark: #1472FF;
-            --bg-color: #0b1121;
-            --text-dark: #f8fafc;
-            --text-muted: #94a3b8;
-            --glass-bg: rgba(15, 23, 42, 0.4);
-            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary-dark: #1472FF; /* Biru tua */
+            --bg-color: #ffffff; /* Putih murni */
+            --text-dark: #111111; /* Hitam */
+            --text-muted: #444444; /* Hitam pudar (bukan abu-abu kusam) */
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 1);
+            --coffee-color: #f97316;
         }
 
         body, html {
@@ -37,12 +38,12 @@
         }
 
         .orb {
-            position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4;
+            position: absolute; border-radius: 50%; filter: blur(150px); opacity: 0.4;
             animation: float 20s infinite alternate;
         }
 
-        .orb-1 { width: 400px; height: 400px; background: #1472FF; top: -100px; left: -100px; }
-        .orb-2 { width: 300px; height: 300px; background: #00f0ff; bottom: -100px; right: -100px; animation-delay: -5s; }
+        .orb-1 { width: 500px; height: 500px; background: #1472FF; top: -150px; left: -150px; }
+        .orb-2 { width: 450px; height: 450px; background: #00f0ff; bottom: -150px; right: -150px; animation-delay: -5s; }
         
         @keyframes float {
             0% { transform: translate(0, 0) scale(1); }
@@ -51,8 +52,8 @@
 
         .grid-bg {
             position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-image: linear-gradient(to right, rgba(20, 114, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(20, 114, 255, 0.05) 1px, transparent 1px);
             background-size: 60px 60px;
             transform: rotateX(60deg) rotateZ(25deg);
         }
@@ -64,15 +65,15 @@
 
         .nav-btn {
             pointer-events: auto; display: inline-flex; align-items: center; gap: 10px;
-            padding: 12px 24px; background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px;
+            padding: 12px 24px; background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--glass-border); border-radius: 999px;
             color: var(--text-dark); text-decoration: none; font-weight: 600;
             font-family: 'Outfit', sans-serif; font-size: 16px;
             transition: all 0.3s ease; backdrop-filter: blur(10px);
         }
 
         .nav-btn:hover {
-            transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 240, 255, 0.2);
+            transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 240, 255, 0.1);
             color: var(--primary); border-color: var(--primary);
         }
 
@@ -84,7 +85,7 @@
         .section-header { text-align: center; margin-bottom: 60px; }
         .section-header h1 {
             font-family: 'Outfit', sans-serif; font-size: 3.8rem;
-            margin: 0 0 15px 0; text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+            margin: 0 0 15px 0; text-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
         }
         .section-header h1 span {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
@@ -106,8 +107,8 @@
             position: relative;
             background: var(--glass-bg);
             border: 1px solid var(--glass-border);
-            border-top: 1px solid rgba(255,255,255,0.2);
-            border-left: 1px solid rgba(255,255,255,0.2);
+            border-top: 1px solid rgba(255, 255, 255, 1);
+            border-left: 1px solid rgba(255, 255, 255, 1);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border-radius: 20px;
@@ -123,7 +124,7 @@
             border-radius: 12px;
             overflow: hidden;
             position: relative;
-            background: rgba(0,0,0,0.5);
+            background: rgba(0, 0, 0, 0.1);
             transform: translateZ(20px);
         }
 
@@ -183,8 +184,8 @@
         /* Hover Reset to Front */
         .portfolio-card:hover {
             transform: rotateY(0deg) rotateX(0deg) translateZ(40px) scale(1.05);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 240, 255, 0.2);
-            border-color: rgba(0, 240, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 20px rgba(0, 240, 255, 0.1);
+            border-color: rgba(0, 240, 255, 0.15);
             z-index: 10;
         }
 

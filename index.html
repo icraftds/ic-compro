@@ -9,6 +9,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body,
         html {
@@ -551,6 +552,234 @@
                 height: 0;
             }
         }
+        
+        .terminal-box {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 16px;
+            width: 280px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .terminal-header span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .terminal-header span:nth-child(1) {
+            background: #ef4444;
+        }
+
+        .terminal-header span:nth-child(2) {
+            background: #f59e0b;
+        }
+
+        .terminal-header span:nth-child(3) {
+            background: #22c55e;
+        }
+
+        .terminal-content {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+            color: #a5b4fc;
+            min-height: 60px;
+        }
+
+        .zoom-controls {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 8px 16px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        #zoom-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        #zoom-icon {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        #bottom-capsule {
+            position: fixed;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        /* Hide capsule when bottom sheet is open */
+        body.sheet-open #bottom-capsule {
+            transform: translateX(-50%) translateY(-330px);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .capsule-btn {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 999px;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111111;
+            text-decoration: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .capsule-btn svg { width: 18px; height: 18px; }
+        .capsule-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(20, 114, 255, 0.15);
+        }
+        .btn-market { color: #1472FF; }
+        .btn-coffee { color: #f97316; }
+
+        /* Bottom Sheet Modal */
+        .bs-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);
+            z-index: 999999; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .bs-overlay.active {
+            opacity: 1; pointer-events: auto;
+        }
+        .bs-container {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%);
+            width: 100%; max-width: 1000px; background: rgba(255,255,255,0.95);
+            border: 1px solid rgba(0,0,0,0.08); border-bottom: none; border-radius: 40px 40px 0 0;
+            padding: 30px 50px 50px; box-sizing: border-box; box-shadow: 0 -20px 50px rgba(0,0,0,0.1);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            color: #111;
+        }
+        .bs-overlay.active .bs-container {
+            transform: translateX(-50%) translateY(0);
+        }
+        .bs-drag {
+            width: 60px; height: 6px; background: rgba(0,0,0,0.15);
+            border-radius: 10px; margin: 0 auto 30px auto; cursor: pointer;
+        }
+        .bs-header { text-align: center; margin-bottom: 40px; }
+        .bs-header h1 { font-size: 2.5rem; margin: 0 0 10px 0; color: #111; }
+        .bs-header h1 span { color: #1472FF; }
+        .bs-header p { color: #444; margin: 0; }
+        
+        .bs-content { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .bs-info-card {
+            background: #fff; border: 1px solid rgba(0,0,0,0.05); border-radius: 20px;
+            padding: 20px; display: flex; align-items: center; gap: 20px; transition: all 0.3s;
+        }
+        .bs-info-card:hover { transform: translateX(10px); border-color: rgba(20,114,255,0.3); box-shadow: 0 10px 20px rgba(20,114,255,0.1); }
+        .bs-icon {
+            width: 50px; height: 50px; border-radius: 15px; background: rgba(20,114,255,0.1); flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #1472FF;
+        }
+        .bs-details h3 { font-size: 1.1rem; margin: 0 0 5px 0; }
+        .bs-details p { margin: 0; color: #444; font-size: 0.95rem; }
+        
+        .bs-form .form-control {
+            width: 100%; 
+            background: rgba(255, 255, 255, 0.6); 
+            border: 1px solid rgba(0, 0, 0, 0.06); 
+            border-radius: 16px;
+            padding: 16px 16px 16px 48px; 
+            margin-bottom: 20px; 
+            font-family: 'Inter', sans-serif; 
+            font-size: 1rem;
+            color: #111;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            box-sizing: border-box;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02), 0 2px 10px rgba(0,0,0,0.02);
+            backdrop-filter: blur(10px);
+        }
+        .bs-form .form-control::placeholder { color: #888; font-weight: 400; }
+        .bs-form .form-control:focus { 
+            outline: none; 
+            border-color: #1472FF; 
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.01), 0 8px 20px rgba(20,114,255,0.15); 
+            background: #ffffff; 
+            transform: translateY(-2px);
+        }
+        .bs-input-wrapper { position: relative; }
+        .bs-input-icon { 
+            position: absolute; left: 18px; top: 18px; 
+            color: #a1a1aa; font-size: 1.1rem; transition: color 0.4s ease; z-index: 10; pointer-events: none; 
+        }
+        .bs-form .form-control:focus ~ .bs-input-icon, 
+        .bs-form .form-control:focus + .bs-input-icon {
+            color: #1472FF;
+        }
+        .bs-btn-submit {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, #111, #333); color: #fff; border: none; border-radius: 16px;
+            font-family: 'Inter', sans-serif; font-size: 1.05rem; font-weight: 600; cursor: pointer; transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .bs-btn-submit:hover { 
+            background: linear-gradient(135deg, #1472FF, #00f0ff); 
+            transform: translateY(-3px); 
+            box-shadow: 0 10px 25px rgba(20,114,255,0.3); 
+        }
+        
+        @media(max-width: 768px) {
+            .bs-content { grid-template-columns: 1fr; gap: 20px; }
+            .bs-container { max-height: 85vh; overflow-y: auto; padding: 20px 25px 30px; border-radius: 30px 30px 0 0; }
+        }
+
+
+        #bottom-capsule {
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            z-index: 9999999 !important; /* Ensure it stays above the overlay */
+        }
+
+
+        /* Climbing Coffee Animation */
+        @keyframes climbBack {
+            0% { transform: translate(var(--dx), var(--dy)) rotate(45deg); }
+            12% { transform: translate(calc(var(--dx) * 0.88), calc(var(--dy) * 0.88)) rotate(15deg); }
+            25% { transform: translate(calc(var(--dx) * 0.75), calc(var(--dy) * 0.75)) rotate(-15deg); }
+            37% { transform: translate(calc(var(--dx) * 0.62), calc(var(--dy) * 0.62)) rotate(15deg); }
+            50% { transform: translate(calc(var(--dx) * 0.50), calc(var(--dy) * 0.50)) rotate(-15deg); }
+            62% { transform: translate(calc(var(--dx) * 0.38), calc(var(--dy) * 0.38)) rotate(15deg); }
+            75% { transform: translate(calc(var(--dx) * 0.25), calc(var(--dy) * 0.25)) rotate(-15deg); }
+            88% { transform: translate(calc(var(--dx) * 0.12), calc(var(--dy) * 0.12)) rotate(15deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .climbing-coffee {
+            animation: climbBack 2s linear forwards !important;
+        }
+
     </style>
 </head>
 
@@ -582,7 +811,7 @@
                         <span class="menu-indicator"></span>
                         Portfolio
                     </a>
-                    <a href="contactus.html" class="menu-item" style="bottom: -80px; right: 20px; --rz: -8deg;">
+                    <a id="open-contact-sheet" class="menu-item" style="bottom: -80px; right: 20px; --rz: -8deg; cursor: pointer;">
                         <span class="menu-indicator"></span>
                         Contact Us
                     </a>
@@ -643,16 +872,6 @@
     </div>
 
     <!-- ═══════ BOTTOM-CENTER: Action Capsule ═══════ -->
-    <div id="bottom-capsule">
-        <a href="icmarket.html" class="capsule-btn btn-market">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-            IC Market
-        </a>
-        <a href="buyuscoffee.html" class="capsule-btn btn-coffee">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
-            Buy us a coffee
-        </a>
-    </div>
 
     <!-- ═══════ TOP-LEFT: Brand Hero ═══════ -->
     <div class="corner-card" style="top: 36px; left: 40px; max-width: 320px;">
@@ -732,35 +951,82 @@
 
         <div class="stat-row" style="justify-content: flex-end; margin-top: 14px;">
             <div class="stat-box">
-                <div class="stat-value" id="client-counter">0</div>
-                <div class="stat-label">Clients</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-value">120<span style="font-size: 12px; color: #94a3b8;">+</span></div>
+                <div class="stat-value" style="color: #1472FF;">50<span style="color: #64748b;">+</span></div>
                 <div class="stat-label">Projects</div>
             </div>
             <div class="stat-box">
-                <div class="stat-value">4.9<span style="font-size: 12px;">★</span></div>
-                <div class="stat-label">Rating</div>
+                <div class="stat-value" style="color: #1472FF;">20<span style="color: #64748b;">+</span></div>
+                <div class="stat-label">Clients</div>
             </div>
         </div>
+    </div>
 
-        <div class="mini-graph">
-            <div class="bar" style="height: 12px; animation-delay: 0s;"></div>
-            <div class="bar" style="height: 18px; animation-delay: 0.05s;"></div>
-            <div class="bar" style="height: 10px; animation-delay: 0.1s;"></div>
-            <div class="bar" style="height: 24px; animation-delay: 0.15s;"></div>
-            <div class="bar" style="height: 16px; animation-delay: 0.2s;"></div>
-            <div class="bar" style="height: 28px; animation-delay: 0.25s;"></div>
-            <div class="bar" style="height: 20px; animation-delay: 0.3s;"></div>
-            <div class="bar" style="height: 14px; animation-delay: 0.35s;"></div>
-            <div class="bar" style="height: 22px; animation-delay: 0.4s;"></div>
-            <div class="bar" style="height: 30px; animation-delay: 0.45s;"></div>
-            <div class="bar" style="height: 18px; animation-delay: 0.5s;"></div>
-            <div class="bar" style="height: 26px; animation-delay: 0.55s;"></div>
-        </div>
-        <div id="current-date"
-            style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #94a3b8; margin-top: 8px; letter-spacing: 1px;">
+    <!-- Woody Mascot -->
+    <img src="woody_transparent.png" id="woody-mascot" alt="Woody" style="position: fixed; bottom: -400px; left: 15%; width: 250px; z-index: 9999; transition: transform 4s cubic-bezier(0.2, 0, 0.2, 1); pointer-events: none;">
+    
+    <!-- Release Button -->
+    <div class="corner-card ui-bottom-left" style="bottom: 30px; left: 30px; position: fixed; z-index: 99;">
+        <button id="btn-release-woody" style="background: rgba(255,255,255,0.8); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 10px 15px; font-family: 'Fredoka', sans-serif; cursor: pointer; color: #1472FF; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.2s;">
+            <i class="fa-solid fa-rocket"></i> Lepaskan Woody!
+        </button>
+    </div>
+
+    <div class="zoom-controls">
+        <span id="zoom-icon">⊕</span>
+        <span id="zoom-value">1.0×</span>
+    </div>
+
+    <!-- ═══════ BOTTOM-CENTER: Action Capsule ═══════ -->
+    <div id="bottom-capsule">
+        <a href="icmarket.html" class="capsule-btn btn-market">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            IC Market
+        </a>
+        <a href="buyuscoffee.html" class="capsule-btn btn-coffee">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+            Buy Us a Coffee
+        </a>
+    </div>
+
+    <!-- Bottom Sheet Overlay -->
+    <div class="bs-overlay" id="bs-overlay">
+        <div class="bs-container" id="bs-container">
+            <div class="bs-drag" id="bs-drag"></div>
+            <div class="bs-header">
+                <h1>Hubungi <span>Kami</span></h1>
+                <p>Ada proyek luar biasa yang ingin dibangun? Mari diskusikan bersama.</p>
+            </div>
+            <div class="bs-content">
+                <div class="bs-info">
+                    <div class="bs-info-card" style="margin-bottom: 15px;">
+                        <div class="bs-icon"><i class="fa-solid fa-envelope"></i></div>
+                        <div class="bs-details"><h3>Email</h3><p>icraft.digitals@gmail.com</p></div>
+                    </div>
+                    <div class="bs-info-card" style="margin-bottom: 15px;">
+                        <div class="bs-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                        <div class="bs-details"><h3>WhatsApp</h3><p>+62 851-7426-4123</p></div>
+                    </div>
+                    <div class="bs-info-card">
+                        <div class="bs-icon"><i class="fa-solid fa-building"></i></div>
+                        <div class="bs-details"><h3>Alamat Kantor</h3><p style="line-height: 1.4; font-size: 0.85rem;">Jl. Mitra Sejati Raya C2 No.5, Cinunuk, Kec. Cileunyi, Kab. Bandung, Jawa Barat 40624</p></div>
+                    </div>
+                </div>
+                <div class="bs-form">
+                    <div class="bs-input-wrapper">
+                        <input type="text" class="form-control" placeholder="Nama Lengkap">
+                        <i class="fa-solid fa-user bs-input-icon"></i>
+                    </div>
+                    <div class="bs-input-wrapper">
+                        <input type="email" class="form-control" placeholder="Alamat Email">
+                        <i class="fa-regular fa-envelope bs-input-icon"></i>
+                    </div>
+                    <div class="bs-input-wrapper">
+                        <textarea class="form-control" placeholder="Pesan atau detail proyek..." style="min-height: 100px; resize: none;"></textarea>
+                        <i class="fa-regular fa-message bs-input-icon"></i>
+                    </div>
+                    <button class="bs-btn-submit">Kirim Pesan <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i></button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -770,7 +1036,9 @@
         const today = new Date();
         const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-        dateEl.textContent = `${days[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+        if (dateEl) {
+            dateEl.textContent = `${days[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+        }
 
         // Live clock
         function updateClock() {
@@ -788,6 +1056,7 @@
         let counterTarget = 85;
         let counterVal = 0;
         function animateCounter() {
+            if (!counterEl) return;
             if (counterVal < counterTarget) {
                 counterVal += Math.ceil((counterTarget - counterVal) / 12);
                 if (counterVal > counterTarget) counterVal = counterTarget;
@@ -1043,6 +1312,115 @@
         // ═══════ Smooth Scroll — World Camera Zoom ═══════
         // Scales the entire #world (grid + scene) together, like a camera moving
         // forward/backward. Corner UI cards are outside #world so they stay fixed.
+
+        // Bottom Sheet Logic
+        const btnContactUs = document.getElementById('open-contact-sheet');
+        const bsOverlay = document.getElementById('bs-overlay');
+        const bsContainer = document.getElementById('bs-container');
+        const bsDrag = document.getElementById('bs-drag');
+
+        let coffeeAnimTimeout1, coffeeAnimTimeout2, coffeeAnimTimeout3;
+
+        function openSheet(e) {
+            if (e) e.preventDefault();
+            bsOverlay.classList.add('active');
+            
+            // Calculate height of the bottom sheet
+            const sheetHeight = bsContainer.offsetHeight;
+            const capsule = document.getElementById('bottom-capsule');
+            // Move capsule up by the height of the sheet + 20px padding
+            capsule.style.transform = `translateX(-50%) translateY(-${sheetHeight + 20}px)`;
+            
+            // START COFFEE ANIMATION
+            clearTimeout(coffeeAnimTimeout1);
+            clearTimeout(coffeeAnimTimeout2);
+            clearTimeout(coffeeAnimTimeout3);
+            
+            coffeeAnimTimeout1 = setTimeout(() => {
+                const coffeeBtn = document.querySelector('.btn-coffee');
+                const inputs = document.querySelectorAll('.bs-input-wrapper');
+                if(!inputs || inputs.length < 2) return;
+                
+                const rect1 = inputs[0].getBoundingClientRect(); // Nama Lengkap
+                const rect2 = inputs[1].getBoundingClientRect(); // Email
+                const btnRect = coffeeBtn.getBoundingClientRect();
+                
+                // Gap between input 1 and 2
+                const gapY = rect1.bottom + ((rect2.top - rect1.bottom) / 2);
+                const gapX = rect1.left + (rect1.width / 2);
+                
+                const deltaX = gapX - (btnRect.left + btnRect.width/2);
+                const deltaY = gapY - (btnRect.top + btnRect.height/2);
+                
+                // Fall animation
+                coffeeBtn.style.transition = 'transform 0.8s cubic-bezier(0.5, 0, 0.75, 0)';
+                coffeeBtn.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(45deg)`;
+                
+                // Wait 1.5s down there, then climb
+                coffeeAnimTimeout2 = setTimeout(() => {
+                    coffeeBtn.style.transition = 'none';
+                    coffeeBtn.style.setProperty('--dx', deltaX + 'px');
+                    coffeeBtn.style.setProperty('--dy', deltaY + 'px');
+                    coffeeBtn.classList.add('climbing-coffee');
+                    
+                    // Reset after climb finishes (2s)
+                    coffeeAnimTimeout3 = setTimeout(() => {
+                        coffeeBtn.classList.remove('climbing-coffee');
+                        coffeeBtn.style.transform = '';
+                        coffeeBtn.style.transition = 'all 0.3s ease';
+                    }, 2000);
+                }, 1500);
+            }, 500); // 0.5s delay
+        }
+
+        function closeSheet() {
+            bsOverlay.classList.remove('active');
+            const capsule = document.getElementById('bottom-capsule');
+            // Reset position
+            capsule.style.transform = `translateX(-50%) translateY(0)`;
+            
+            // Abort animation if sheet is closed
+            clearTimeout(coffeeAnimTimeout1);
+            clearTimeout(coffeeAnimTimeout2);
+            clearTimeout(coffeeAnimTimeout3);
+            const coffeeBtn = document.querySelector('.btn-coffee');
+            if(coffeeBtn) {
+                coffeeBtn.classList.remove('climbing-coffee');
+                coffeeBtn.style.transform = '';
+                coffeeBtn.style.transition = 'all 0.3s ease';
+            }
+        }
+
+        btnContactUs.addEventListener('click', openSheet);
+        
+        // Close on overlay click
+        bsOverlay.addEventListener('click', (e) => {
+            if (e.target === bsOverlay) closeSheet();
+        });
+        
+        // Close on drag handle click
+        bsDrag.addEventListener('click', closeSheet);
+
+
+        const btnWoody = document.getElementById('btn-release-woody');
+        const woodyMascot = document.getElementById('woody-mascot');
+        
+        btnWoody.addEventListener('click', () => {
+            btnWoody.style.transform = 'scale(0.9)';
+            setTimeout(() => btnWoody.style.transform = 'scale(1)', 200);
+            
+            // Reset position if it was already flying
+            woodyMascot.style.transition = 'none';
+            woodyMascot.style.transform = 'translateY(0) rotate(0deg)';
+            
+            // Trigger reflow
+            void woodyMascot.offsetWidth;
+            
+            // Fly up!
+            woodyMascot.style.transition = 'transform 3.5s cubic-bezier(0.5, 0, 0.2, 1)';
+            woodyMascot.style.transform = 'translateY(-150vh) rotate(15deg)';
+        });
+
         const worldEl = document.getElementById('world');
         const MIN_SCALE = 0.5;
         const MAX_SCALE = 2.0;

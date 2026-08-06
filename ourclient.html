@@ -8,15 +8,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --primary: #00f0ff;
+                                :root {
+            --primary: #00f0ff; /* Biru muda */
             --primary-light: #70ffff;
-            --primary-dark: #1472FF;
-            --bg-color: #0b1121;
-            --text-dark: #f8fafc;
-            --text-muted: #94a3b8;
-            --glass-bg: rgba(15, 23, 42, 0.4);
-            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary-dark: #1472FF; /* Biru tua */
+            --bg-color: #ffffff; /* Putih murni */
+            --text-dark: #111111; /* Hitam */
+            --text-muted: #444444; /* Hitam pudar (bukan abu-abu kusam) */
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 1);
+            --coffee-color: #f97316;
         }
 
         body, html {
@@ -44,14 +45,14 @@
         .orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(100px);
+            filter: blur(150px);
             opacity: 0.4;
             animation: float 20s infinite alternate;
         }
 
-        .orb-1 { width: 400px; height: 400px; background: #1472FF; top: -100px; left: -100px; }
-        .orb-2 { width: 300px; height: 300px; background: #00f0ff; bottom: -100px; right: -100px; animation-delay: -5s; }
-        .orb-3 { width: 250px; height: 250px; background: #8b5cf6; top: 40%; left: 40%; animation-delay: -10s; }
+        .orb-1 { width: 500px; height: 500px; background: #1472FF; top: -150px; left: -150px; }
+        .orb-2 { width: 450px; height: 450px; background: #00f0ff; bottom: -150px; right: -150px; animation-delay: -5s; }
+        .orb-3 { width: 400px; height: 400px; background: #0b57d0; top: 30%; left: 35%; animation-delay: -10s; }
 
         @keyframes float {
             0% { transform: translate(0, 0) scale(1); }
@@ -65,8 +66,8 @@
             width: 200%;
             height: 200%;
             background-image: 
-                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+                linear-gradient(to right, rgba(20, 114, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(20, 114, 255, 0.05) 1px, transparent 1px);
             background-size: 60px 60px;
             transform: rotateX(60deg) rotateZ(25deg);
             transform-origin: center;
@@ -92,22 +93,22 @@
             align-items: center;
             gap: 10px;
             padding: 12px 24px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--glass-border);
             border-radius: 999px;
             color: var(--text-dark);
             text-decoration: none;
             font-weight: 600;
             font-family: 'Outfit', sans-serif;
             font-size: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.5);
             transition: all 0.3s ease;
             backdrop-filter: blur(10px);
         }
 
         .nav-btn:hover {
             transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 240, 255, 0.2);
+            box-shadow: 0 8px 25px rgba(0, 240, 255, 0.1);
             color: var(--primary);
             border-color: var(--primary);
         }
@@ -131,7 +132,7 @@
             font-size: 3.8rem;
             color: var(--text-dark);
             margin: 0 0 15px 0;
-            text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
         }
 
         .section-header p {
@@ -207,10 +208,10 @@
             -webkit-backdrop-filter: blur(35px);
             border-radius: 24px;
             padding: 35px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
             border-top: 1px solid rgba(255, 255, 255, 0.2);
             border-left: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 15px 35px rgba(255, 255, 255, 0.5);
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
             overflow: hidden;
@@ -231,7 +232,7 @@
         .testimonial-card:hover {
             transform: translateY(-10px) scale(1.02);
             box-shadow: 0 25px 50px rgba(0, 240, 255, 0.15);
-            border-color: rgba(0, 240, 255, 0.4);
+            border-color: rgba(0, 240, 255, 0.15);
         }
 
         .testimonial-card:hover::before {
@@ -268,15 +269,15 @@
             align-items: center;
             justify-content: center;
             font-size: 1.2rem;
-            color: #fff;
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+            color: var(--text-dark);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
         }
 
         .client-details h4 {
             margin: 0 0 4px 0;
             font-family: 'Outfit', sans-serif;
             font-size: 1.1rem;
-            color: #fff;
+            color: var(--text-dark);
         }
 
         .client-details p {
@@ -310,7 +311,7 @@
 
         .stat-card:hover {
             background: rgba(0, 240, 255, 0.05);
-            border-color: rgba(0, 240, 255, 0.2);
+            border-color: rgba(0, 240, 255, 0.1);
             transform: translateY(-5px);
         }
 
@@ -318,12 +319,12 @@
             font-family: 'Outfit', sans-serif;
             font-size: 3rem;
             font-weight: 700;
-            color: #fff;
+            color: var(--text-dark);
             margin-bottom: 5px;
             background: linear-gradient(135deg, #fff, var(--primary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
         }
 
         .stat-label {

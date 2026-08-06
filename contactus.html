@@ -8,16 +8,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Shared Boilerplate CSS */
         :root {
             --primary: #00f0ff;
             --primary-light: #70ffff;
             --primary-dark: #1472FF;
-            --bg-color: #0b1121;
-            --text-dark: #f8fafc;
-            --text-muted: #94a3b8;
-            --glass-bg: rgba(15, 23, 42, 0.4);
-            --glass-border: rgba(255, 255, 255, 0.1);
+            --bg-color: #ffffff;
+            --text-dark: #111111;
+            --text-muted: #444444;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --coffee-color: #f97316;
         }
 
         body, html {
@@ -25,11 +25,13 @@
             padding: 0;
             background-color: var(--bg-color);
             font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-            scroll-behavior: smooth;
+            overflow: hidden; /* Prevent scrolling, exactly 1 screen */
+            height: 100vh;
+            width: 100vw;
             color: var(--text-dark);
         }
 
+        /* Background Effects */
         .fixed-bg {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
@@ -37,12 +39,12 @@
         }
 
         .orb {
-            position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4;
+            position: absolute; border-radius: 50%; filter: blur(150px); opacity: 0.5;
             animation: float 20s infinite alternate;
         }
 
-        .orb-1 { width: 400px; height: 400px; background: #1472FF; top: -100px; left: -100px; }
-        .orb-2 { width: 300px; height: 300px; background: #00f0ff; bottom: -100px; right: -100px; animation-delay: -5s; }
+        .orb-1 { width: 500px; height: 500px; background: #1472FF; top: -100px; left: -100px; }
+        .orb-2 { width: 450px; height: 450px; background: #00f0ff; bottom: 20%; right: -100px; animation-delay: -5s; }
         
         @keyframes float {
             0% { transform: translate(0, 0) scale(1); }
@@ -51,12 +53,13 @@
 
         .grid-bg {
             position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
-                              linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-image: linear-gradient(to right, rgba(20, 114, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(20, 114, 255, 0.05) 1px, transparent 1px);
             background-size: 60px 60px;
             transform: rotateX(60deg) rotateZ(25deg);
         }
 
+        /* Navigation */
         .nav-bar {
             position: fixed; top: 0; left: 0; width: 100%; padding: 20px 40px;
             box-sizing: border-box; z-index: 100; pointer-events: none;
@@ -64,135 +67,149 @@
 
         .nav-btn {
             pointer-events: auto; display: inline-flex; align-items: center; gap: 10px;
-            padding: 12px 24px; background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px;
+            padding: 12px 24px; background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--glass-border); border-radius: 999px;
             color: var(--text-dark); text-decoration: none; font-weight: 600;
             font-family: 'Outfit', sans-serif; font-size: 16px;
             transition: all 0.3s ease; backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
 
         .nav-btn:hover {
             transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 240, 255, 0.2);
-            color: var(--primary); border-color: var(--primary);
+            color: var(--primary-dark); border-color: var(--primary-dark);
         }
 
-        .container {
-            max-width: 1200px; margin: 0 auto; padding: 100px 20px 60px;
-            position: relative; z-index: 1;
+        /* Bottom Sheet Styling */
+        .bottom-sheet-container {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(100%);
+            width: 100%;
+            max-width: 1000px; /* Limit width on desktop for better readability */
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-bottom: none;
+            border-radius: 40px 40px 0 0;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 30px 50px 50px 50px;
+            box-sizing: border-box;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15), 0 -2px 10px rgba(0, 0, 0, 0.05);
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation-delay: 0.2s;
+            z-index: 50;
         }
 
-        .section-header { text-align: center; margin-bottom: 60px; }
-        .section-header h1 {
-            font-family: 'Outfit', sans-serif; font-size: 3.8rem;
-            margin: 0 0 15px 0; text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
-        }
-        .section-header h1 span {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        }
-        .section-header p {
-            font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto;
+        /* Expand bottom sheet width on smaller screens */
+        @media (max-width: 1050px) {
+            .bottom-sheet-container {
+                max-width: 100%;
+                border-radius: 30px 30px 0 0;
+            }
         }
 
-        /* Isometric Contact Layout */
-        .contact-layout {
+        @keyframes slideUp {
+            from { transform: translateX(-50%) translateY(100%); }
+            to { transform: translateX(-50%) translateY(0); }
+        }
+
+        .drag-handle {
+            width: 60px;
+            height: 6px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 10px;
+            margin: 0 auto 30px auto;
+        }
+
+        .sheet-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .sheet-header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            color: var(--text-dark);
+        }
+        
+        .sheet-header h1 span {
+            color: var(--primary-dark);
+        }
+
+        .sheet-header p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        /* 2 Column Layout inside Sheet */
+        .sheet-content {
             display: grid;
-            grid-template-columns: 1fr 1.5fr;
-            gap: 50px;
-            perspective: 1500px;
-            align-items: stretch;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
         }
 
-        /* Left Info Cards */
-        .info-cards {
+        /* Left side: Contact Info */
+        .contact-info-list {
             display: flex;
             flex-direction: column;
             gap: 20px;
-            transform: rotateY(15deg) translateZ(-20px);
-            transform-style: preserve-3d;
-            transition: all 0.5s ease;
-        }
-
-        .info-cards:hover {
-            transform: rotateY(0deg) translateZ(0px);
         }
 
         .info-card {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
+            background: rgba(255,255,255,0.8);
+            border: 1px solid rgba(0,0,0,0.05);
             border-radius: 20px;
-            padding: 30px;
+            padding: 20px;
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             gap: 20px;
             transition: all 0.3s ease;
         }
 
         .info-card:hover {
-            border-color: rgba(0, 240, 255, 0.4);
-            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.1);
             transform: translateX(10px);
+            border-color: rgba(20, 114, 255, 0.3);
+            box-shadow: 0 10px 20px rgba(20, 114, 255, 0.1);
+            background: #ffffff;
         }
 
         .info-icon {
             width: 50px;
             height: 50px;
             border-radius: 15px;
-            background: rgba(255,255,255,0.05);
+            background: rgba(20, 114, 255, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.5rem;
-            color: var(--primary);
+            color: var(--primary-dark);
             flex-shrink: 0;
-            border: 1px solid rgba(255,255,255,0.1);
         }
 
-        .info-content h3 {
+        .info-details h3 {
             font-family: 'Outfit', sans-serif;
-            font-size: 1.2rem;
-            margin: 0 0 8px 0;
+            font-size: 1.1rem;
+            margin: 0 0 5px 0;
             color: var(--text-dark);
         }
 
-        .info-content p {
+        .info-details p {
             margin: 0;
             color: var(--text-muted);
             font-size: 0.95rem;
-            line-height: 1.5;
         }
 
-        /* Right Form */
-        .contact-form-container {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 24px;
-            padding: 40px;
-            transform: rotateY(-10deg) translateZ(-10px);
-            transition: all 0.5s ease;
-            box-shadow: -20px 20px 40px rgba(0,0,0,0.3);
-        }
-
-        .contact-form-container:hover {
-            transform: rotateY(0deg) translateZ(0px);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            border-color: rgba(255,255,255,0.2);
+        /* Right side: Form */
+        .contact-form {
+            background: transparent;
         }
 
         .form-group {
-            margin-bottom: 25px;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--text-dark);
-            font-size: 0.95rem;
-            font-weight: 500;
+            margin-bottom: 20px;
         }
 
         .input-wrapper {
@@ -202,163 +219,169 @@
         .input-icon {
             position: absolute;
             left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
+            top: 16px; /* align with first line */
             color: var(--text-muted);
             transition: color 0.3s;
         }
 
+        .input-icon.center-y {
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
         .form-control {
             width: 100%;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(0,0,0,0.1);
             border-radius: 12px;
-            color: #fff;
-            padding: 16px;
+            color: var(--text-dark);
+            padding: 14px;
             padding-left: 45px;
             font-family: 'Inter', sans-serif;
-            font-size: 1rem;
+            font-size: 0.95rem;
             box-sizing: border-box;
             transition: all 0.3s ease;
         }
 
         .form-control::placeholder {
-            color: rgba(255, 255, 255, 0.3);
+            color: #999;
         }
 
         .form-control:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
-            background: rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-dark);
+            box-shadow: 0 0 0 4px rgba(20, 114, 255, 0.1);
+            background: #ffffff;
         }
 
         .form-control:focus + .input-icon,
         .form-control:focus ~ .input-icon {
-            color: var(--primary);
+            color: var(--primary-dark);
         }
 
         textarea.form-control {
-            padding-left: 16px;
-            resize: vertical;
-            min-height: 120px;
+            resize: none;
+            min-height: 100px;
         }
 
         .btn-submit {
             display: block;
             width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: white;
+            padding: 14px;
+            background: var(--text-dark);
+            color: #ffffff;
             border: none;
             border-radius: 12px;
             font-family: 'Outfit', sans-serif;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
         }
 
         .btn-submit:hover {
             transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 240, 255, 0.5);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.2);
+            background: var(--primary-dark);
         }
 
-        @media (max-width: 900px) {
-            .contact-layout {
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sheet-content {
                 grid-template-columns: 1fr;
+                gap: 30px;
             }
-            .info-cards {
-                transform: none;
+            
+            .bottom-sheet-container {
+                padding: 20px 25px 30px 25px;
+                max-height: 85vh;
+                overflow-y: auto; /* Allow scroll inside sheet on mobile if needed */
             }
-            .contact-form-container {
-                transform: none;
+
+            .sheet-header h1 {
+                font-size: 2rem;
             }
         }
     </style>
 </head>
 <body>
+    <!-- Background -->
     <div class="fixed-bg">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
         <div class="grid-bg"></div>
     </div>
 
+    <!-- Navigation -->
     <div class="nav-bar">
         <a href="index.html" class="nav-btn">
             <i class="fa-solid fa-arrow-left"></i> Kembali
         </a>
     </div>
 
-    <div class="container">
-        <div class="section-header">
+    <!-- Bottom Sheet Contact Form -->
+    <div class="bottom-sheet-container">
+        <div class="drag-handle"></div>
+        
+        <div class="sheet-header">
             <h1>Hubungi <span>Kami</span></h1>
-            <p>Punya pertanyaan atau butuh konsultasi terkait projek Anda? Jangan ragu untuk menghubungi kami. Tim kami akan segera merespons.</p>
+            <p>Ada proyek luar biasa yang ingin dibangun? Mari diskusikan bersama.</p>
         </div>
 
-        <div class="contact-layout">
+        <div class="sheet-content">
             <!-- Left Info -->
-            <div class="info-cards">
-                <div class="info-card">
-                    <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
-                    <div class="info-content">
-                        <h3>Alamat Kantor</h3>
-                        <p>Jl. Teknologi No. 88, Kawasan Digital Nusantara, Jakarta Selatan</p>
-                    </div>
-                </div>
-
-                <div class="info-card">
-                    <div class="info-icon"><i class="fa-brands fa-whatsapp"></i></div>
-                    <div class="info-content">
-                        <h3>WhatsApp</h3>
-                        <p>+62 812 3456 7890<br>Senin - Jumat, 09:00 - 17:00</p>
-                    </div>
-                </div>
-
+            <div class="contact-info-list">
                 <div class="info-card">
                     <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
-                    <div class="info-content">
-                        <h3>Email Resmi</h3>
-                        <p>hello@icraft.id<br>support@icraft.id</p>
+                    <div class="info-details">
+                        <h3>Email</h3>
+                        <p>hello@icraft.id</p>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                    <div class="info-details">
+                        <h3>WhatsApp</h3>
+                        <p>+62 812 3456 7890</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                    <div class="info-details">
+                        <h3>Lokasi</h3>
+                        <p>Jakarta Selatan, Indonesia</p>
                     </div>
                 </div>
             </div>
 
             <!-- Right Form -->
-            <div class="contact-form-container">
+            <div class="contact-form">
                 <form>
                     <div class="form-group">
-                        <label class="form-label">Nama Lengkap</label>
                         <div class="input-wrapper">
-                            <i class="fa-regular fa-user input-icon"></i>
-                            <input type="text" class="form-control" placeholder="John Doe" required>
+                            <input type="text" class="form-control" placeholder="Nama Lengkap">
+                            <i class="fa-solid fa-user input-icon center-y"></i>
                         </div>
                     </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                        <div class="form-group">
-                            <label class="form-label">Alamat Email</label>
-                            <div class="input-wrapper">
-                                <i class="fa-regular fa-envelope input-icon"></i>
-                                <input type="email" class="form-control" placeholder="john@email.com" required>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">No. Telepon / WA</label>
-                            <div class="input-wrapper">
-                                <i class="fa-brands fa-whatsapp input-icon"></i>
-                                <input type="tel" class="form-control" placeholder="08..." required>
-                            </div>
-                        </div>
-                    </div>
-
+                    
                     <div class="form-group">
-                        <label class="form-label">Pesan Anda</label>
-                        <textarea class="form-control" placeholder="Tulis pertanyaan atau pesan Anda di sini..." required></textarea>
+                        <div class="input-wrapper">
+                            <input type="email" class="form-control" placeholder="Alamat Email">
+                            <i class="fa-solid fa-at input-icon center-y"></i>
+                        </div>
                     </div>
-
-                    <button type="submit" class="btn-submit">Kirim Pesan Sekarang <i class="fa-regular fa-paper-plane" style="margin-left: 8px;"></i></button>
+                    
+                    <div class="form-group">
+                        <div class="input-wrapper">
+                            <textarea class="form-control" placeholder="Pesan atau detail proyek..."></textarea>
+                            <i class="fa-solid fa-comment input-icon"></i>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn-submit">Kirim Pesan <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i></button>
                 </form>
             </div>
         </div>

@@ -8,15 +8,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --primary: #00f0ff;
+                                :root {
+            --primary: #00f0ff; /* Biru muda */
             --primary-light: #70ffff;
-            --primary-dark: #1472FF;
-            --bg-color: #0b1121;
-            --text-dark: #f8fafc;
-            --text-muted: #94a3b8;
-            --glass-bg: rgba(15, 23, 42, 0.4);
-            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary-dark: #1472FF; /* Biru tua */
+            --bg-color: #ffffff; /* Putih murni */
+            --text-dark: #111111; /* Hitam */
+            --text-muted: #444444; /* Hitam pudar (bukan abu-abu kusam) */
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 1);
+            --coffee-color: #f97316;
         }
 
         body, html {
@@ -44,14 +45,14 @@
         .orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(100px);
+            filter: blur(150px);
             opacity: 0.4;
             animation: float 20s infinite alternate;
         }
 
-        .orb-1 { width: 400px; height: 400px; background: #1472FF; top: -100px; left: -100px; }
-        .orb-2 { width: 300px; height: 300px; background: #00f0ff; bottom: -100px; right: -100px; animation-delay: -5s; }
-        .orb-3 { width: 250px; height: 250px; background: #8b5cf6; top: 40%; left: 40%; animation-delay: -10s; }
+        .orb-1 { width: 500px; height: 500px; background: #1472FF; top: -150px; left: -150px; }
+        .orb-2 { width: 450px; height: 450px; background: #00f0ff; bottom: -150px; right: -150px; animation-delay: -5s; }
+        .orb-3 { width: 400px; height: 400px; background: #0b57d0; top: 30%; left: 35%; animation-delay: -10s; }
 
         @keyframes float {
             0% { transform: translate(0, 0) scale(1); }
@@ -65,8 +66,8 @@
             width: 200%;
             height: 200%;
             background-image: 
-                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+                linear-gradient(to right, rgba(20, 114, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(20, 114, 255, 0.05) 1px, transparent 1px);
             background-size: 60px 60px;
             transform: rotateX(60deg) rotateZ(25deg);
             transform-origin: center;
@@ -92,22 +93,22 @@
             align-items: center;
             gap: 10px;
             padding: 12px 24px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--glass-border);
             border-radius: 999px;
             color: var(--text-dark);
             text-decoration: none;
             font-weight: 600;
             font-family: 'Outfit', sans-serif;
             font-size: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.5);
             transition: all 0.3s ease;
             backdrop-filter: blur(10px);
         }
 
         .nav-btn:hover {
             transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 240, 255, 0.2);
+            box-shadow: 0 8px 25px rgba(0, 240, 255, 0.1);
             color: var(--primary);
             border-color: var(--primary);
         }
@@ -131,7 +132,7 @@
             font-size: 3.8rem;
             color: var(--text-dark);
             margin: 0 0 15px 0;
-            text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
         }
 
         .section-header p {
@@ -163,8 +164,8 @@
             padding: 40px 25px;
             text-align: center;
             border: 1px solid var(--glass-border);
-            border-top: 1px solid rgba(255,255,255,0.2);
-            border-left: 1px solid rgba(255,255,255,0.2);
+            border-top: 1px solid rgba(255, 255, 255, 1);
+            border-left: 1px solid rgba(255, 255, 255, 1);
             transform-style: preserve-3d;
             transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
             position: relative;
@@ -173,26 +174,26 @@
         /* Alternating left-right facing */
         .iso-step:nth-child(odd) {
             transform: rotateY(20deg) rotateX(15deg);
-            box-shadow: -20px 20px 40px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.03), 0 8px 16px rgba(0, 0, 0, 0.03);
         }
         
         .iso-step:nth-child(even) {
             transform: rotateY(-20deg) rotateX(15deg);
-            box-shadow: 20px 20px 40px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.03), 0 8px 16px rgba(0, 0, 0, 0.03);
         }
 
         /* Override for 1st Card (Registrasi) to face center */
         .iso-step:nth-child(1) {
             transform: rotateY(0deg) rotateX(0deg) translateZ(20px);
             box-shadow: 0 20px 45px rgba(0, 240, 255, 0.1);
-            border-color: rgba(0, 240, 255, 0.3);
+            border-color: rgba(0, 240, 255, 0.1);
             background: rgba(30, 41, 59, 0.6);
         }
 
         .iso-step:hover {
             transform: rotateY(0deg) rotateX(0deg) translateZ(40px);
             background: rgba(30, 41, 59, 0.8);
-            box-shadow: 0 30px 60px rgba(0, 240, 255, 0.2);
+            box-shadow: 0 30px 60px rgba(0, 240, 255, 0.1);
             border-color: var(--primary);
         }
 
@@ -200,7 +201,7 @@
             width: 70px;
             height: 70px;
             background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: #fff;
+            color: var(--text-dark);
             border-radius: 18px;
             display: flex;
             align-items: center;
@@ -208,7 +209,7 @@
             font-size: 28px;
             margin: 0 auto 25px;
             transform: translateZ(40px);
-            box-shadow: 0 12px 25px rgba(0, 240, 255, 0.4);
+            box-shadow: 0 12px 25px rgba(0, 240, 255, 0.15);
         }
 
         .iso-step h3 {
@@ -242,14 +243,14 @@
 
         .download-card {
             background: var(--glass-bg);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
             border-radius: 24px;
             padding: 40px;
             border: 1px solid var(--glass-border);
-            border-top: 1px solid rgba(255,255,255,0.2);
-            border-left: 1px solid rgba(255,255,255,0.2);
-            box-shadow: -20px 20px 40px rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 1);
+            border-left: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.03), 0 8px 16px rgba(0, 0, 0, 0.03);
             text-align: center;
             transform: rotateY(15deg) rotateX(10deg);
             transform-style: preserve-3d;
@@ -258,7 +259,7 @@
 
         .download-card:hover {
             transform: rotateY(0deg) rotateX(0deg) translateZ(30px);
-            box-shadow: 0 25px 50px rgba(0, 240, 255, 0.2);
+            box-shadow: 0 25px 50px rgba(0, 240, 255, 0.1);
             border-color: var(--primary);
         }
 
@@ -292,12 +293,12 @@
             display: inline-block;
             padding: 15px 30px;
             background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: white;
+            color: var(--text-dark);
             text-decoration: none;
             border-radius: 12px;
             font-weight: 600;
             font-size: 1rem;
-            box-shadow: 0 10px 25px rgba(0, 240, 255, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 240, 255, 0.1);
             transition: all 0.3s;
             transform: translateZ(40px);
             border: none;
@@ -332,7 +333,7 @@
             left: -10px;
             right: 10px;
             bottom: -10px;
-            background: linear-gradient(135deg, rgba(20, 114, 255, 0.2), rgba(0, 240, 255, 0.2));
+            background: linear-gradient(135deg, rgba(20, 114, 255, 0.2), rgba(0, 240, 255, 0.1));
             border-radius: 28px;
             z-index: -1;
             filter: blur(40px);
@@ -349,7 +350,7 @@
             font-size: 2.2rem;
             color: var(--text-dark);
             margin: 0 0 8px 0;
-            text-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
         }
 
         .form-header p {
@@ -394,7 +395,7 @@
         .form-control {
             width: 100%;
             padding: 16px 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
             border-top: 1px solid rgba(255, 255, 255, 0.2);
             border-left: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 14px;
@@ -404,7 +405,7 @@
             background: rgba(15, 23, 42, 0.4);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
-            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+            box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.5);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             box-sizing: border-box;
         }
@@ -421,8 +422,8 @@
         .form-control:focus {
             outline: none;
             border-color: rgba(0, 240, 255, 0.5);
-            background: rgba(15, 23, 42, 0.6);
-            box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.15), inset 0 2px 4px rgba(0,0,0,0.1);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.03), 0 8px 16px rgba(0, 0, 0, 0.03);
             transform: translateY(-2px);
         }
 
@@ -446,12 +447,12 @@
         /* Customize select options to look decent in dark mode */
         select.form-control option {
             background-color: #0f172a;
-            color: #fff;
+            color: var(--text-dark);
         }
 
         .file-upload {
             position: relative;
-            border: 2px dashed rgba(0, 240, 255, 0.3);
+            border: 2px dashed rgba(0, 240, 255, 0.1);
             border-radius: 16px;
             padding: 40px 30px;
             text-align: center;
@@ -487,7 +488,7 @@
             margin-bottom: 15px;
             display: inline-block;
             transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-            filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.4));
+            filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.15));
         }
 
         .file-upload:hover .file-upload-icon {
@@ -498,7 +499,7 @@
             width: 100%;
             padding: 18px;
             background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: white;
+            color: var(--text-dark);
             border: none;
             border-radius: 16px;
             font-family: 'Outfit', sans-serif;
@@ -506,7 +507,7 @@
             cursor: pointer;
             transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
             margin-top: 15px;
-            box-shadow: 0 12px 25px rgba(0, 240, 255, 0.3);
+            box-shadow: 0 12px 25px rgba(0, 240, 255, 0.1);
             position: relative;
             overflow: hidden;
         }
