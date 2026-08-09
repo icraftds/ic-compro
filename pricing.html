@@ -1,26 +1,35 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jasa Hosting & Deployment - iCraft</title>
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-                                :root {
-            --primary: #00f0ff; /* Biru muda */
+        :root {
+            --primary: #00f0ff;
+            /* Biru muda */
             --primary-light: #70ffff;
-            --primary-dark: #1472FF; /* Biru tua */
-            --bg-color: #ffffff; /* Putih murni */
-            --text-dark: #111111; /* Hitam */
-            --text-muted: #444444; /* Hitam pudar (bukan abu-abu kusam) */
+            --primary-dark: #1472FF;
+            /* Biru tua */
+            --bg-color: rgba(255, 255, 255, 0.3);
+            /* Putih transparan */
+            --text-dark: #111111;
+            /* Hitam */
+            --text-muted: #444444;
+            /* Hitam pudar (bukan abu-abu kusam) */
             --glass-bg: rgba(255, 255, 255, 0.7);
             --glass-border: rgba(255, 255, 255, 1);
             --coffee-color: #f97316;
         }
 
-        body, html {
+        body,
+        html {
             margin: 0;
             padding: 0;
             background-color: var(--bg-color);
@@ -39,24 +48,51 @@
             height: 100vh;
             z-index: -1;
             overflow: hidden;
-            background-color: var(--bg-color);
+            background-color: #ffffff;
         }
 
         .orb {
             position: absolute;
             border-radius: 50%;
             filter: blur(150px);
-            opacity: 0.4;
+            opacity: 0.2;
             animation: float 20s infinite alternate;
         }
 
-        .orb-1 { width: 500px; height: 500px; background: #1472FF; top: -150px; left: -150px; }
-        .orb-2 { width: 450px; height: 450px; background: #00f0ff; bottom: -150px; right: -150px; animation-delay: -5s; }
-        .orb-3 { width: 400px; height: 400px; background: #0b57d0; top: 30%; left: 35%; animation-delay: -10s; }
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #1472FF;
+            top: -150px;
+            left: -150px;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: #00f0ff;
+            bottom: -150px;
+            right: -150px;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 400px;
+            height: 400px;
+            background: #0b57d0;
+            top: 30%;
+            left: 35%;
+            animation-delay: -10s;
+        }
 
         @keyframes float {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(50px, 100px) scale(1.2); }
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(50px, 100px) scale(1.2);
+            }
         }
 
         .grid-bg {
@@ -65,9 +101,9 @@
             left: -50%;
             width: 200%;
             height: 200%;
-            background-image: 
-                linear-gradient(to right, rgba(20, 114, 255, 0.05) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(20, 114, 255, 0.05) 1px, transparent 1px);
+            background-image:
+                linear-gradient(to right, rgba(20, 114, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(20, 114, 255, 0.1) 1px, transparent 1px);
             background-size: 60px 60px;
             transform: rotateX(60deg) rotateZ(25deg);
             transform-origin: center;
@@ -180,11 +216,11 @@
             filter: blur(2px) brightness(0.7);
             transform: scale(0.95);
         }
-        
+
         .pricing-grid .card:hover {
             filter: blur(0px) brightness(1);
             transform: rotateX(5deg) rotateY(-5deg) translateZ(30px) scale(1.05);
-            box-shadow: 
+            box-shadow:
                 -20px 20px 40px rgba(0, 0, 0, 0.08),
                 0 0 30px rgba(0, 240, 255, 0.15);
             border-color: rgba(0, 240, 255, 0.1);
@@ -285,7 +321,7 @@
             color: var(--primary);
             margin-top: 4px;
             font-size: 0.9rem;
-            filter: drop-shadow(0 0 5px rgba(0,240,255,0.5));
+            filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.5));
         }
 
         .features i.fa-xmark {
@@ -355,13 +391,16 @@
                 max-width: 450px;
                 margin: 0 auto;
             }
+
             .pricing-grid:hover .card {
                 filter: none;
                 transform: none;
             }
+
             .pricing-grid .card:hover {
                 transform: translateY(-5px);
             }
+
             .popular {
                 order: -1;
                 transform: none;
@@ -369,10 +408,13 @@
         }
 
         @media (max-width: 768px) {
-            .section-header h1 { font-size: 2.8rem; }
+            .section-header h1 {
+                font-size: 2.8rem;
+            }
         }
     </style>
 </head>
+
 <body>
     <!-- Background -->
     <div class="fixed-bg">
@@ -393,7 +435,8 @@
         <!-- Header -->
         <div class="section-header">
             <h1>Hosting Web <span>Tugas & Skripsi</span></h1>
-            <p>Solusi deployment website anti ribet buat mahasiswa. Fokus ke kodingan atau laporan aja, urusan server & online biar kami yang handle.</p>
+            <p>Solusi deployment website anti ribet buat mahasiswa. Fokus ke kodingan atau laporan aja, urusan server &
+                online biar kami yang handle.</p>
         </div>
 
         <!-- Pricing Cards -->
@@ -408,8 +451,10 @@
                 <ul class="features">
                     <li><i class="fa-solid fa-check"></i> Shared Hosting Server</li>
                     <li><i class="fa-solid fa-check"></i> Subdomain Gratis</li>
-                    <li><i class="fa-solid fa-xmark"></i> <span style="color: var(--text-muted);">Tanpa perbaikan error coding</span></li>
-                    <li><i class="fa-solid fa-xmark"></i> <span style="color: var(--text-muted);">Support standar (Non-prioritas)</span></li>
+                    <li><i class="fa-solid fa-xmark"></i> <span style="color: var(--text-muted);">Tanpa perbaikan error
+                            coding</span></li>
+                    <li><i class="fa-solid fa-xmark"></i> <span style="color: var(--text-muted);">Support standar
+                            (Non-prioritas)</span></li>
                 </ul>
                 <a href="#" class="btn btn-outline">Pilih Paket Basic</a>
             </div>
@@ -428,7 +473,8 @@
                     <li><i class="fa-solid fa-check"></i> Error coding saat hosting dibenerin full</li>
                     <li><i class="fa-solid fa-check"></i> Konsultasi & Support via PC s/d sidang</li>
                 </ul>
-                <div class="note">*Domain selain .my.id / .biz.id akan dikenakan biaya tambahan sesuai harga domain di pasaran.</div>
+                <div class="note">*Domain selain .my.id / .biz.id akan dikenakan biaya tambahan sesuai harga domain di
+                    pasaran.</div>
                 <a href="https://wa.me/nomorwhatsappkamu" class="btn btn-primary">Pesan Sekarang (PC)</a>
             </div>
 
@@ -450,4 +496,5 @@
         </div>
     </div>
 </body>
+
 </html>

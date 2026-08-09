@@ -18,8 +18,8 @@
             --primary-light: #70ffff;
             --primary-dark: #1472FF;
             /* Biru tua */
-            --bg-color: #ffffff;
-            /* Putih murni */
+            --bg-color: rgba(255, 255, 255, 0.3);
+            /* Putih transparan */
             --text-dark: #111111;
             /* Hitam */
             --text-muted: #444444;
@@ -49,14 +49,14 @@
             height: 100vh;
             z-index: -1;
             overflow: hidden;
-            background-color: var(--bg-color);
+            background-color: #ffffff;
         }
 
         .orb {
             position: absolute;
             border-radius: 50%;
             filter: blur(150px);
-            opacity: 0.4;
+            opacity: 0.2;
             animation: float 20s infinite alternate;
         }
 
