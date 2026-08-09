@@ -152,13 +152,24 @@
             position: relative;
             z-index: 1;
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .content-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
         }
 
         .section-header {
-            text-align: center;
-            margin-bottom: 50px;
+            text-align: left;
+            margin-bottom: 0;
         }
 
         .section-header h1 {
@@ -178,17 +189,21 @@
             font-size: 1.1rem;
             color: var(--text-muted);
             max-width: 500px;
-            margin: 0 auto;
+            margin: 0;
         }
 
         /* Isometric Coffee Card Layout */
         .iso-wrapper {
             perspective: 2000px;
             width: 100%;
-            max-width: 500px;
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
         }
 
         .coffee-card {
+            flex: 1;
             background: var(--glass-bg);
             border: 1px solid var(--glass-border);
             border-top: 1px solid rgba(255, 255, 255, 1);
@@ -323,10 +338,20 @@
 
         /* Recent Supporters */
         .supporters {
-            margin-top: 50px;
             width: 100%;
             max-width: 500px;
-            transform: translateZ(10px);
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .supporters::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .supporters::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
         }
 
         .supporters h3 {
@@ -334,7 +359,7 @@
             font-size: 1.2rem;
             color: var(--text-dark);
             margin-bottom: 20px;
-            text-align: center;
+            text-align: left;
         }
 
         .supporter-item {
@@ -382,10 +407,34 @@
             font-style: italic;
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                min-height: auto;
+                padding-top: 120px;
+            }
+
+            .content-left {
+                width: 100%;
+            }
+
+            .section-header, .supporters h3 {
+                text-align: center;
+            }
+
+            .section-header p {
+                margin: 0 auto;
+            }
+
+            .iso-wrapper {
+                justify-content: center;
+            }
+
             .coffee-card {
                 transform: none;
                 padding: 30px 20px;
+                width: 100%;
+                box-sizing: border-box;
             }
 
             .coffee-card:hover {
@@ -410,9 +459,50 @@
     </div>
 
     <div class="container">
-        <div class="section-header">
-            <h1>Buy Us a <span>Coffee</span></h1>
-            <p>Suka dengan apa yang kami buat? Dukung kami dengan secangkir kopi agar tidak mengantuk</p>
+        <div class="content-left">
+            <div class="section-header">
+                <h1>Buy Us a <span>Coffee</span></h1>
+                <p>Suka dengan apa yang kami buat? Dukung kami dengan secangkir kopi agar tidak mengantuk</p>
+            </div>
+
+            <div class="supporters">
+                <h3>Dukungan Terbaru ❤️</h3>
+                <div class="supporter-item">
+                    <div class="supporter-avatar">R</div>
+                    <div class="supporter-info">
+                        <h4>Rizky <span>membelikan 3 kopi</span></h4>
+                        <p>"Keren banget UI-nya bang, sukses terus project-projectnya!"</p>
+                    </div>
+                </div>
+                <div class="supporter-item">
+                    <div class="supporter-avatar">A</div>
+                    <div class="supporter-info">
+                        <h4>Anonim <span>membelikan 1 kopi</span></h4>
+                        <p>"Semangat ngodingnya masbro."</p>
+                    </div>
+                </div>
+                <div class="supporter-item">
+                    <div class="supporter-avatar">D</div>
+                    <div class="supporter-info">
+                        <h4>Dika <span>membelikan 5 kopi</span></h4>
+                        <p>"Wah ngebantu banget hostingannya, skripsi jadi aman sentosa!"</p>
+                    </div>
+                </div>
+                <div class="supporter-item">
+                    <div class="supporter-avatar">S</div>
+                    <div class="supporter-info">
+                        <h4>Siti <span>membelikan 1 kopi</span></h4>
+                        <p>"Makasih tutorialnya kak."</p>
+                    </div>
+                </div>
+                <div class="supporter-item">
+                    <div class="supporter-avatar">B</div>
+                    <div class="supporter-info">
+                        <h4>Budi <span>membelikan 3 kopi</span></h4>
+                        <p>"Maju terus iCraft! Ditunggu konten barunya."</p>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="iso-wrapper">
@@ -445,24 +535,6 @@
                     </div>
                     <button type="button" class="btn-submit">Dukung Rp 45.000 Sekarang</button>
                 </form>
-            </div>
-
-            <div class="supporters">
-                <h3>Dukungan Terbaru ❤️</h3>
-                <div class="supporter-item">
-                    <div class="supporter-avatar">R</div>
-                    <div class="supporter-info">
-                        <h4>Rizky <span>membelikan 3 kopi</span></h4>
-                        <p>"Keren banget UI-nya bang, sukses terus project-projectnya!"</p>
-                    </div>
-                </div>
-                <div class="supporter-item">
-                    <div class="supporter-avatar">A</div>
-                    <div class="supporter-info">
-                        <h4>Anonim <span>membelikan 1 kopi</span></h4>
-                        <p>"Semangat ngodingnya masbro."</p>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
