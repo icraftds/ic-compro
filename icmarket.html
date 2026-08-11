@@ -9,16 +9,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* Shared Boilerplate CSS */
-                                :root {
-            --primary: #00f0ff; /* Biru muda */
+        :root {
+            --primary: #00f0ff;
             --primary-light: #70ffff;
-            --primary-dark: #1472FF; /* Biru tua */
-            --bg-color: #ffffff; /* Putih murni */
-            --text-dark: #111111; /* Hitam */
-            --text-muted: #444444; /* Hitam pudar (bukan abu-abu kusam) */
+            --primary-dark: #1472FF;
+            --bg-color: #ffffff;
+            --text-dark: #111111;
+            --text-muted: #555555;
             --glass-bg: rgba(255, 255, 255, 0.7);
             --glass-border: rgba(255, 255, 255, 1);
-            --coffee-color: #f97316;
         }
 
         body, html {
@@ -59,22 +58,24 @@
         }
 
         .nav-bar {
-            position: fixed; top: 0; left: 0; width: 100%; padding: 20px 40px;
+            position: fixed; top: 0; left: 0; width: 100%; padding: 40px 40px 20px 40px;
             box-sizing: border-box; z-index: 100; pointer-events: none;
         }
 
         .nav-btn {
-            pointer-events: auto; display: inline-flex; align-items: center; gap: 10px;
-            padding: 12px 24px; background: rgba(255, 255, 255, 0.8);
-            border: 1px solid var(--glass-border); border-radius: 999px;
-            color: var(--text-dark); text-decoration: none; font-weight: 600;
-            font-family: 'Fredoka', sans-serif; font-size: 16px;
-            transition: all 0.3s ease; backdrop-filter: blur(10px);
+            pointer-events: auto; background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.9);
+            color: var(--text-dark); padding: 12px 24px; border-radius: 99px; font-weight: 700; cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
         }
 
         .nav-btn:hover {
-            transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0, 240, 255, 0.1);
-            color: var(--primary); border-color: var(--primary);
+            background: white; color: var(--primary);
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12), 0 0 20px rgba(0, 240, 255, 0.2);
+            border-color: var(--primary);
         }
 
         .container {
@@ -82,10 +83,9 @@
             position: relative; z-index: 1;
         }
 
-        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header { text-align: center; margin-bottom: 50px; }
         .section-header h1 {
-            font-family: 'Fredoka', sans-serif; font-size: 3.8rem;
-            margin: 0 0 15px 0; text-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
+            font-size: 3.8rem; margin: 0 0 15px 0; text-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
         }
         .section-header h1 span {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
@@ -95,171 +95,536 @@
             font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto;
         }
 
-        /* Isometric Bento Box */
-        .bento-section {
-            perspective: 2000px;
-            padding: 40px 0;
-            display: flex;
-            justify-content: center;
-        }
-
-        .bento-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-auto-rows: 200px;
-            gap: 25px;
-            width: 100%;
-            max-width: 1000px;
-            /* Apply Isometric transform to the entire grid */
-            transform: rotateX(25deg) rotateY(10deg);
-            transform-style: preserve-3d;
-            transition: transform 0.6s ease;
-        }
-
-        .bento-grid:hover {
-            transform: rotateX(15deg) rotateY(5deg);
-        }
-
+        /* --- BASE CARD STYLING (Used by Search & Carousel) --- */
         .bento-item {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-top: 1px solid rgba(255, 255, 255, 1);
-            border-left: 1px solid rgba(255, 255, 255, 1);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border-radius: 20px;
-            padding: 25px;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
             display: flex;
-            flex-direction: column;
-            justify-content: space-between;
             position: relative;
             overflow: hidden;
-            transition: all 0.4s ease;
-            transform: translateZ(10px);
+            color: var(--text-dark);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            text-decoration: none;
         }
 
-        /* Span configurations */
-        .item-large { grid-column: span 2; grid-row: span 2; }
-        .item-wide { grid-column: span 2; grid-row: span 1; }
-        .item-tall { grid-column: span 1; grid-row: span 2; }
-
-        .bento-item:hover {
-            transform: translateZ(30px) translateY(-5px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08), 0 0 20px rgba(0, 240, 255, 0.1);
-            border-color: rgba(0, 240, 255, 0.15);
+        /* --- SEARCH CARD SECTION --- */
+        .search-section {
+            width: 100%; max-width: 1100px; margin: 0 auto 30px;
+        }
+        
+        .search-card {
+            flex-direction: row;
+            align-items: center;
+            padding: 15px 30px;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+        .search-card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08), 0 0 20px rgba(0, 240, 255, 0.15);
+            border-color: var(--primary);
+        }
+        
+        .search-icon { font-size: 1.4rem; color: var(--primary-dark); }
+        .search-input {
+            flex-grow: 1; border: none; background: transparent;
+            font-size: 1.15rem; color: var(--text-dark); font-family: 'Fredoka', sans-serif;
+            outline: none;
+        }
+        .search-input::placeholder { color: var(--text-muted); opacity: 0.7; }
+        .search-card .buy-btn {
+            width: auto; margin-top: 0; padding: 10px 30px; border-radius: 999px; align-self: center;
         }
 
-        /* Item Content */
+        /* --- 3D COVERFLOW CAROUSEL --- */
+        .carousel-wrapper {
+            width: 100%;
+            overflow: visible; /* Changed from hidden to prevent clipping the card shadows on the edges */
+            padding: 20px 0 60px;
+        }
+        .carousel-container {
+            position: relative;
+            width: 100%; max-width: 1100px; margin: 0 auto;
+            height: 460px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1200px;
+        }
+
+        .carousel-card {
+            position: absolute;
+            width: 560px;
+            height: 180px; /* Further reduced height to tightly fit the content */
+            padding: 24px;
+            flex-direction: column;
+            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s, box-shadow 0.6s;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); /* Shadow for background cards */
+        }
+
+        /* Styling for the Active Center Card */
+        .carousel-card.active {
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25), 0 0 50px rgba(0, 240, 255, 0.3);
+            border-color: var(--primary);
+            cursor: default;
+        }
+
+        /* Item Content inside Cards */
         .item-icon {
-            font-size: 2rem;
+            font-size: 1.8rem;
             color: var(--primary);
             margin-bottom: 15px;
-            background: rgba(255,255,255,0.05);
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 12px;
+            background: rgba(0, 240, 255, 0.1);
+            width: 48px; height: 48px; 
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
         }
+        .carousel-card.active .item-icon { transform: scale(1.08); }
 
-        .item-large .item-icon {
-            font-size: 3rem;
-            width: 70px;
-            height: 70px;
-            border-radius: 18px;
+        .carousel-card h3 {
+            font-size: 1.3rem; margin: 0 0 8px 0; color: var(--text-dark); z-index: 2; line-height: 1.3;
         }
-
-        .bento-item h3 {
-            font-family: 'Fredoka', sans-serif;
-            font-size: 1.2rem;
-            margin: 0 0 5px 0;
-            color: var(--text-dark);
-            z-index: 2;
-        }
-
-        .item-large h3 {
-            font-size: 1.8rem;
-        }
-
-        .bento-item p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin: 0;
-            line-height: 1.5;
-            z-index: 2;
+        .carousel-card p {
+            color: var(--text-muted); font-size: 0.85rem; margin: 0 0 10px 0; line-height: 1.4; z-index: 2; flex-grow: 1;
         }
 
         .price-tag {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-            color: white;
-            padding: 5px 12px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            font-family: 'Fredoka', sans-serif;
-            box-shadow: 0 4px 10px rgba(0, 240, 255, 0.1);
+            position: absolute; top: 24px; right: 24px; background: var(--text-dark); color: white;
+            padding: 5px 14px; border-radius: 99px; font-size: 0.85rem; font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); z-index: 3;
         }
+        .price-tag.premium {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3);
+        }
+        .price-tag.free { background: #22c55e; box-shadow: 0 4px 10px rgba(34,197,94,0.3); }
 
         .card-bg-icon {
-            position: absolute;
-            bottom: -20px;
-            right: -20px;
-            font-size: 8rem;
-            color: rgba(255,255,255,0.02);
-            z-index: 1;
-            transform: rotate(-15deg);
+            position: absolute; bottom: -20px; right: -20px; font-size: 9rem; color: rgba(0,0,0,0.02);
+            z-index: 1; transform: rotate(-15deg); transition: all 0.5s ease;
+        }
+        .carousel-card.active .card-bg-icon { transform: rotate(0deg) scale(1.1); color: rgba(0,0,0,0.04); }
+
+        .buy-btn {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white; border: none; padding: 10px 20px; border-radius: 99px;
+            font-weight: 600; cursor: pointer; 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 2; width: auto; align-self: flex-end; box-sizing: border-box;
+            display: flex; align-items: center; justify-content: center; text-decoration: none;
+        }
+        .buy-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(20, 114, 255, 0.3);
+        }
+        .buy-btn.download-btn {
+            background: #22c55e;
+        }
+        .buy-btn.download-btn:hover {
+            background: #16a34a;
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(34, 197, 94, 0.3);
         }
 
-        /* Button inside large card */
-        .buy-btn {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 10px 20px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid var(--primary);
-            color: var(--primary);
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            font-family: 'Fredoka', sans-serif;
-            transition: all 0.3s;
-            z-index: 2;
+        /* Transparent overlay to block button clicks on non-active cards */
+        .card-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10; cursor: pointer; display: block;
+        }
+        .carousel-card.active .card-overlay { display: none; }
+
+        /* --- CATALOG SECTION --- */
+        .catalog-section {
+            width: 100%; max-width: 1100px; margin: 0 auto 100px;
+        }
+        .catalog-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;
+        }
+        .catalog-header h2 {
+            font-family: 'Fredoka', sans-serif; font-size: 2.2rem; margin: 0; color: var(--text-dark);
+        }
+        .catalog-filters {
+            display: flex; gap: 10px; flex-wrap: wrap;
+        }
+        .filter-badge {
+            padding: 10px 24px; background: rgba(17, 17, 17, 0.05); color: var(--text-dark); border: 1px solid rgba(17, 17, 17, 0.1);
+            border-radius: 99px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .filter-badge.active, .filter-badge:hover {
+            background: var(--text-dark); color: white;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .product-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px;
+            perspective: 1200px; /* Added perspective for the 3D tilt effect */
+        }
+        .product-card {
+            background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 20px;
+            overflow: hidden; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12); /* Deeper default shadow */
+            display: flex; flex-direction: column; text-decoration: none;
+            transform-style: preserve-3d;
+        }
+
+        /* Subtle Random Perspective */
+        .product-card:nth-child(1) { transform: rotateY(-3deg) rotateX(2deg); }
+        .product-card:nth-child(2) { transform: rotateY(2deg) rotateX(-2deg); }
+        .product-card:nth-child(3) { transform: rotateY(-2deg) rotateX(-3deg); }
+        .product-card:nth-child(4) { transform: rotateY(3deg) rotateX(1deg); }
+        .product-card:nth-child(5) { transform: rotateY(-1deg) rotateX(3deg); }
+        .product-card:nth-child(6) { transform: rotateY(2deg) rotateX(-1deg); }
+
+        /* Dynamic 3D Perspective Transition on Hover (Balanced Left & Right) */
+        .product-card:nth-child(odd):not(.spin-out):hover {
+            transform: perspective(1000px) translateZ(40px) rotateX(6deg) rotateY(-6deg) translateY(-10px); 
+            box-shadow: -20px 30px 50px rgba(0,0,0,0.2), -10px 0 25px rgba(0, 240, 255, 0.25); 
+            border-color: var(--primary);
+            z-index: 10;
         }
         
-        .buy-btn:hover {
-            background: var(--primary);
-            color: #000;
+        .product-card:nth-child(even):not(.spin-out):hover {
+            transform: perspective(1000px) translateZ(40px) rotateX(6deg) rotateY(6deg) translateY(-10px); 
+            box-shadow: 20px 30px 50px rgba(0,0,0,0.2), 10px 0 25px rgba(0, 240, 255, 0.25); 
+            border-color: var(--primary);
+            z-index: 10;
         }
 
-        @media (max-width: 900px) {
-            .bento-grid {
-                grid-template-columns: repeat(2, 1fr);
-                transform: none;
-            }
-            .bento-grid:hover {
-                transform: none;
-            }
-            .bento-item {
-                transform: none;
-            }
-            .bento-item:hover {
-                transform: translateY(-5px);
-            }
+        .card-clone {
+            position: fixed; z-index: 9999;
+            transition: all 0.7s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform-style: preserve-3d; pointer-events: none;
+            border-radius: 20px; margin: 0;
+        }
+        .card-clone .card-front {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            backface-visibility: hidden; display: flex; flex-direction: column;
+            background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 20px; overflow: hidden;
+        }
+        .card-clone .card-back {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 30px; 
+            transform: rotateX(180deg); backface-visibility: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        }
+        .card-clone.animating {
+            top: 50% !important; left: 50% !important;
+            transform: translate(-50%, -50%) rotateX(180deg) scale(1) !important;
+            width: 450px !important; height: 500px !important;
+        }
+        .product-thumb {
+            height: 180px; background: rgba(0, 240, 255, 0.05); display: flex; align-items: center; justify-content: center;
+            position: relative; border-bottom: 1px solid rgba(0,0,0,0.05); overflow: hidden;
+        }
+        .product-thumb img {
+            width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;
+        }
+        .product-card:hover .product-thumb img {
+            transform: scale(1.1);
+        }
+        .product-card:hover .preview-btn {
+            opacity: 1;
+        }
+        .category-badge {
+            position: absolute; top: 15px; left: 15px; background: white; color: var(--text-dark);
+            padding: 4px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .product-content {
+            padding: 20px; display: flex; flex-direction: column; flex-grow: 1;
+        }
+        .product-content h4 {
+            margin: 0 0 8px 0; font-size: 1.1rem; color: var(--text-dark); line-height: 1.4;
+        }
+        .product-price {
+            font-weight: 700; font-size: 0.9rem; color: var(--text-dark); margin-bottom: 20px;
+        }
+        .card-actions {
+            display: flex; gap: 10px; margin-top: auto;
+        }
+        .product-card .buy-btn {
+            flex-grow: 1; margin-top: 0; padding: 10px; align-self: stretch;
+        }
+        .preview-btn {
+            position: absolute; top: 20px; right: 20px; width: 45px; height: 45px;
+            background: rgba(255, 255, 255, 0.8); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-dark); font-size: 1.1rem; cursor: pointer; opacity: 0;
+            border: 1px solid rgba(17, 17, 17, 0.1); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .preview-btn:hover {
+            transform: translateY(-5px) scale(1.15);
+            background: white; color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
         }
 
-        @media (max-width: 600px) {
-            .bento-grid {
-                grid-template-columns: 1fr;
-                grid-auto-rows: auto;
-            }
-            .item-large, .item-wide, .item-tall {
-                grid-column: span 1;
-                grid-row: span 1;
-            }
+        /* Preview Modal as Bottom Sheet */
+        .preview-modal {
+            border: 1px solid rgba(255, 255, 255, 0.15); border-bottom: none; 
+            border-radius: 30px 30px 0 0; padding: 0; 
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.5);
+            max-width: 100%; width: 100%; height: 85vh; margin: auto auto 0 auto; 
+            overflow: hidden; color: white;
+            
+            /* Slide-up Animation */
+            transform: translateY(100%); opacity: 0;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+        }
+        .preview-modal[open] {
+            transform: translateY(0); opacity: 1;
+        }
+        .preview-modal.closing {
+            transform: translateY(100%); opacity: 0;
+        }
+        @starting-style {
+            .preview-modal[open] { transform: translateY(100%); opacity: 0; }
+        }
+
+        .preview-modal::backdrop {
+            background-color: rgba(17, 17, 17, 0); backdrop-filter: blur(0px);
+            transition: all 0.6s ease;
+        }
+        .preview-modal[open]::backdrop {
+            background-color: rgba(17, 17, 17, 0.6); backdrop-filter: blur(8px);
+        }
+        .preview-modal.closing::backdrop {
+            background-color: rgba(17, 17, 17, 0); backdrop-filter: blur(0px);
+        }
+        @starting-style {
+            .preview-modal[open]::backdrop { background-color: rgba(17, 17, 17, 0); backdrop-filter: blur(0px); }
+        }
+        .modal-scroll-container {
+            width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        /* Custom Scrollbar for Modal */
+        .modal-scroll-container::-webkit-scrollbar { width: 8px; }
+        .modal-scroll-container::-webkit-scrollbar-track { background: transparent; }
+        .modal-scroll-container::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 10px; }
+        
+        .modal-hero {
+            display: flex; flex-direction: row; position: relative; min-height: 100%; width: 100%;
+        }
+        
+        .modal-extended {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            background: var(--bg-color);
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        /* Extended Section Headings */
+        .modal-extended h3.section-title {
+            font-size: 1.4rem; font-weight: 800; color: var(--text-dark); margin: 0 0 20px 0;
+            text-transform: uppercase; letter-spacing: 1px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .modal-extended h3.section-title i { color: var(--primary); }
+
+        /* Author Card */
+        .author-card {
+            background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 20px; padding: 24px;
+            display: flex; align-items: center; gap: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .author-avatar {
+            width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: bold;
+        }
+        .author-info h4 { margin: 0 0 5px 0; font-size: 1.2rem; color: var(--text-dark); font-weight: 800; }
+        .author-info p { margin: 0 0 10px 0; color: var(--text-muted); font-size: 0.9rem; }
+        .author-badges { display: flex; gap: 10px; }
+        .author-badge { 
+            background: rgba(34, 197, 94, 0.1); color: #22c55e; padding: 4px 10px; border-radius: 99px; 
+            font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; gap: 5px; 
+        }
+
+        /* Documentation & Specs */
+        .specs-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;
+        }
+        .spec-item {
+            background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.9);
+            padding: 15px 20px; border-radius: 15px; display: flex; flex-direction: column; gap: 5px;
+        }
+        .spec-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+        .spec-value { font-size: 1rem; color: var(--text-dark); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .spec-value i { color: var(--primary); }
+
+        /* Reviews Grid inside Modal */
+        .modal-reviews-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;
+        }
+
+        /* Recommendations Grid */
+        .modal-recommendations-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;
+        }
+        .mini-product-card {
+            background: white; border: 1px solid rgba(0,0,0,0.05); border-radius: 15px; overflow: hidden;
+            transition: all 0.3s ease; text-decoration: none; display: flex; flex-direction: column;
+        }
+        .mini-product-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .mini-thumb { width: 100%; height: 120px; object-fit: cover; }
+        .mini-info { padding: 15px; }
+        .mini-info h4 { margin: 0 0 5px 0; font-size: 1rem; color: var(--text-dark); }
+        .mini-info .price { color: #22c55e; font-weight: 700; font-size: 0.9rem; }
+        .close-modal-btn {
+            position: absolute; top: 20px; right: 20px; z-index: 100;
+            width: 45px; height: 45px; border-radius: 50%; border: none;
+            background: rgba(255, 255, 255, 0.1); color: white;
+            backdrop-filter: blur(10px); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .close-modal-btn:hover { 
+            background: rgba(255, 255, 255, 0.2); 
+            transform: translateY(-4px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        /* Payment Modal */
+        .payment-modal {
+            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 30px; 
+            padding: 0; background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            max-width: 450px; width: 90%; margin: auto; 
+            overflow: hidden; color: white;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+        }
+        .payment-modal::backdrop { background-color: rgba(17, 17, 17, 0.6); backdrop-filter: blur(8px); }
+        .payment-content { padding: 40px; display: flex; flex-direction: column; gap: 20px; position: relative; }
+        .close-payment-btn {
+            position: absolute; top: 15px; right: 15px; z-index: 100;
+            width: 40px; height: 40px; border-radius: 50%; border: none;
+            background: rgba(255, 255, 255, 0.1); color: white;
+            backdrop-filter: blur(10px); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .close-payment-btn:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-4px) scale(1.1); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .payment-header { text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-top: 10px; }
+        .payment-header h3 { font-size: 1.8rem; margin: 0 0 5px 0; font-weight: 800; }
+        .payment-header p { color: rgba(255,255,255,0.7); margin: 0 0 10px 0; font-size: 1rem; }
+        .payment-header .payment-price { font-size: 2rem; color: #4ade80; font-weight: 800; }
+        .payment-methods h4 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.5); margin: 0 0 15px 0; text-align: center; font-weight: 600;}
+        .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .method-card {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .method-card i { font-size: 2rem; color: rgba(255,255,255,0.8); transition: all 0.3s; }
+        .method-card span { font-weight: 600; font-size: 0.9rem; color: white; transition: all 0.3s; }
+        .method-card:hover, .method-card.active {
+            background: rgba(20, 114, 255, 0.1); border-color: rgba(20,114,255,0.5);
+            transform: translateY(-4px); box-shadow: 0 10px 20px rgba(20, 114, 255, 0.2);
+        }
+        .method-card:hover i, .method-card.active i { color: var(--primary); transform: scale(1.1); }
+        .payment-modal[open] { animation: fadeInMorph 0.4s ease forwards; }
+        .payment-modal.closing { animation: fadeOutMorph 0.3s ease forwards; }
+        @keyframes fadeInMorph { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeOutMorph { from { opacity: 1; } to { opacity: 0; } }
+
+        .modal-image-section {
+            width: 50%; height: 100%; position: relative; background: transparent;
+            display: flex; align-items: flex-start; justify-content: center;
+            padding: 40px 80px; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        .modal-image-card {
+            width: 100%; height: auto; aspect-ratio: 4/3; position: relative;
+            background: white; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .modal-image-card img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .slider-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 40px; height: 40px; border-radius: 50%; border: none;
+            background: rgba(255, 255, 255, 0.1); color: white; backdrop-filter: blur(10px);
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .slider-btn:hover { 
+            background: rgba(255,255,255,0.2); 
+            transform: translateY(calc(-50% - 4px)) scale(1.1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .slider-btn.prev-btn { left: 15px; }
+        .slider-btn.next-btn { right: 15px; }
+        
+        .modal-body {
+            width: 50%; padding: 40px; display: flex; flex-direction: column; gap: 20px;
+            overflow-y: auto; justify-content: flex-start;
+        }
+        .modal-header { display: flex; flex-direction: column; gap: 8px; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .modal-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+        .modal-tags .tag { 
+            background: linear-gradient(to right, var(--primary), var(--primary-dark)); 
+            color: white;
+            padding: 6px 14px; border-radius: 99px; font-size: 0.75rem; font-weight: 700;
+            box-shadow: 0 4px 10px rgba(20, 114, 255, 0.25);
+        }
+        .modal-body h3 { font-size: 2.4rem; margin: 0; color: white; line-height: 1.1; letter-spacing: -1px; font-weight: 800; }
+        .modal-price { font-size: 1.7rem; font-weight: 800; color: #4ade80; margin-top: 5px; }
+        
+        .modal-desc-section { display: flex; flex-direction: column; gap: 15px; margin-bottom: auto; }
+        .modal-desc-section h4 { font-size: 0.85rem; color: rgba(255, 255, 255, 0.5); text-transform: uppercase; letter-spacing: 2px; margin: 10px 0 0 0; font-weight: 600; }
+        .modal-desc-section p { font-size: 1.05rem; color: rgba(255, 255, 255, 0.9); line-height: 1.7; margin: 0; }
+        .modal-desc-section ul { padding-left: 20px; margin: 0; color: rgba(255, 255, 255, 0.9); font-size: 1.05rem; line-height: 1.7; }
+        .modal-desc-section ul li { margin-bottom: 10px; padding-left: 5px; }
+        .modal-desc-section ul li::marker { color: var(--primary); }
+
+        .modal-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 25px; padding-top: 25px; border-top: 1px solid rgba(255,255,255,0.1); }
+        
+        .preview-link-card {
+            display: flex; align-items: center; gap: 15px; padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px; text-decoration: none; color: white;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); margin-top: 10px;
+        }
+        .preview-link-card:hover {
+            background: rgba(20, 114, 255, 0.1); transform: translateY(-5px) scale(1.02);
+            border-color: rgba(20, 114, 255, 0.3);
+            box-shadow: 0 15px 30px rgba(20, 114, 255, 0.15);
+        }
+        .preview-link-card .link-icon {
+            width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.1);
+            color: white; display: flex; align-items: center; justify-content: center;
+        }
+        .preview-link-card .link-text { font-weight: 600; flex-grow: 1; }
+        .preview-link-card .external-icon { color: white; font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            .preview-modal { height: 85vh; }
+            .modal-content { flex-direction: column; }
+            .modal-image-section { width: 100%; height: 45%; padding: 20px; border-right: none; border-bottom: 1px solid rgba(0,0,0,0.05); }
+            .modal-body { width: 100%; padding: 25px; justify-content: flex-start; }
+        }
+
+        @media (max-width: 650px) {
+            .search-card { flex-direction: column; align-items: stretch; padding: 20px; }
+            .search-card .buy-btn { width: 100%; }
+            .carousel-container { perspective: 800px; height: 350px; }
+            .carousel-card { width: 340px; height: 280px; padding: 20px; }
+            .catalog-header { flex-direction: column; align-items: flex-start; gap: 15px; }
         }
     </style>
 </head>
@@ -282,78 +647,780 @@
             <p>Jelajahi berbagai aset digital premium, template, dan source code siap pakai yang dapat mempercepat pengembangan project Anda.</p>
         </div>
 
-        <div class="bento-section">
-            <div class="bento-grid">
+        <!-- Carousel Section -->
+        <div class="carousel-wrapper">
+            <div class="carousel-container" id="marketCarousel">
+                <!-- Review 1 -->
+                <div class="bento-item carousel-card featured">
+                    <div class="card-overlay"></div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 1.1rem;">AS</div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-dark);">Ahmad Syamsudin</h4>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Tech Lead di Startup X</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 4px; color: #fbbf24; font-size: 0.8rem;">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                    <p style="font-size: 1.05rem; color: var(--text-dark); margin: 0; font-style: italic; line-height: 1.6;">
+                        "Template E-Commerce Super ini sungguh menghemat waktu development tim saya hingga berbulan-bulan! Sangat clean, performa cepat, dan mudah dikustomisasi."
+                    </p>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="bento-item carousel-card">
+                    <div class="card-overlay"></div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 45px; height: 45px; border-radius: 50%; background: #eab308; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 1.1rem;">NR</div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-dark);">Nadia Ramadhani</h4>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">UI/UX Designer Freelance</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 4px; color: #fbbf24; font-size: 0.8rem;">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                    <p style="font-size: 1.05rem; color: var(--text-dark); margin: 0; font-style: italic; line-height: 1.6;">
+                        "UI/UX Startup Kit nya bener-bener lifesaver! Ratusan komponen Figma yang sudah pakai Auto Layout bikin proses desain MVP jadi secepat kilat."
+                    </p>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="bento-item carousel-card">
+                    <div class="card-overlay"></div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 45px; height: 45px; border-radius: 50%; background: #a855f7; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 1.1rem;">BK</div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-dark);">Budi Kurniawan</h4>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Pemilik Toko Retail</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 4px; color: #fbbf24; font-size: 0.8rem;">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                        </div>
+                    </div>
+                    <p style="font-size: 1.05rem; color: var(--text-dark); margin: 0; font-style: italic; line-height: 1.6;">
+                        "Source code Point of Sales nya mantap, dokumentasinya rapih. Ada sedikit kendala saat setup print thermal tapi CS nya fast respon banget bantu fixing."
+                    </p>
+                </div>
+
+                <!-- Review 4 -->
+                <div class="bento-item carousel-card">
+                    <div class="card-overlay"></div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 45px; height: 45px; border-radius: 50%; background: #22c55e; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 1.1rem;">SA</div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-dark);">Siska Anggraeni</h4>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Mahasiswa IT</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 4px; color: #fbbf24; font-size: 0.8rem;">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                    <p style="font-size: 1.05rem; color: var(--text-dark); margin: 0; font-style: italic; line-height: 1.6;">
+                        "Wireframe Pack gratisannya gila sih! Lengkap banget buat referensi awal. Ga nyangka dapet aset se-premium ini cuma-cuma."
+                    </p>
+                </div>
+
+                <!-- Review 5 -->
+                <div class="bento-item carousel-card">
+                    <div class="card-overlay"></div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 45px; height: 45px; border-radius: 50%; background: #ef4444; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 1.1rem;">FA</div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-dark);">Faisal Akbar</h4>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Mobile Developer</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 4px; color: #fbbf24; font-size: 0.8rem;">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                    <p style="font-size: 1.05rem; color: var(--text-dark); margin: 0; font-style: italic; line-height: 1.6;">
+                        "Baru pertama kali beli source code Food Delivery di sini, arsitektur kodenya bagus pakai GetX. Recommended banget buat referensi skripsi!"
+                    </p>
+                </div>
+
+                <!-- Review 6 -->
+                <div class="bento-item carousel-card">
+                    <div class="card-overlay"></div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 45px; height: 45px; border-radius: 50%; background: #3b82f6; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 1.1rem;">DW</div>
+                            <div>
+                                <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-dark);">Dian Wibowo</h4>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Web Agency Founder</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 4px; color: #fbbf24; font-size: 0.8rem;">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                    <p style="font-size: 1.05rem; color: var(--text-dark); margin: 0; font-style: italic; line-height: 1.6;">
+                        "Template Admin Dashboard ini bikin klien saya puas banget! Animasi chart-nya halus dan integrasi API nya gampang dipahami."
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="bento-item search-card">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" class="search-input" placeholder="Cari template, UI kit, atau source code...">
+                <a href="#" class="buy-btn">Cari <i class="fa-solid fa-arrow-right" style="margin-left:8px;"></i></a>
+            </div>
+        </div>
+
+        <!-- Product Catalog Section -->
+        <div class="catalog-section">
+            <div class="catalog-header">
+                <h2>Katalog Produk</h2>
+                <div class="catalog-filters">
+                    <span class="filter-badge active">Semua</span>
+                    <span class="filter-badge">Web Template</span>
+                    <span class="filter-badge">UI Kit</span>
+                    <span class="filter-badge">Source Code</span>
+                </div>
+            </div>
+
+            <div class="product-grid">
+                <!-- Item 1 -->
+                <div class="product-card" data-desc="Template e-commerce premium dengan desain modern, dilengkapi integrasi payment gateway dan keranjang belanja dinamis." data-features="Responsive Design, Next.js & Tailwind CSS, Payment Gateway Ready, SEO Optimized" data-tags="React, Next.js, Tailwind">
+                    <div class="product-thumb">
+                        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=600&q=80" alt="E-Commerce Super">
+                        <span class="category-badge">Web Template</span>
+                    </div>
+                    <div class="product-content">
+                        <h4>E-Commerce Super</h4>
+                        <div class="product-price">Rp 450.000</div>
+                        <div class="card-actions">
+                            <div class="preview-btn"><i class="fa-solid fa-eye"></i></div>
+                            <div class="buy-btn"><i class="fa-solid fa-cart-shopping" style="margin-right:8px;"></i> Beli</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="product-card" data-desc="Kit UI/UX lengkap untuk startup yang ingin mempercepat proses desain. Termasuk 50+ komponen yang siap pakai." data-features="50+ Components, Auto Layout, Global Styleguide, Light & Dark Mode" data-tags="Figma, UI Kit, Design System">
+                    <div class="product-thumb">
+                        <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=600&q=80" alt="UI/UX Startup Kit">
+                        <span class="category-badge">UI Kit</span>
+                    </div>
+                    <div class="product-content">
+                        <h4>UI/UX Startup Kit</h4>
+                        <div class="product-price">Rp 150.000</div>
+                        <div class="card-actions">
+                            <div class="preview-btn"><i class="fa-solid fa-eye"></i></div>
+                            <div class="buy-btn"><i class="fa-solid fa-cart-shopping" style="margin-right:8px;"></i> Beli</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="product-card" data-desc="Dashboard analitik admin dengan fitur visualisasi data interaktif, cocok untuk CMS atau SaaS internal Anda." data-features="Interactive Charts, Data Tables, User Management, Vue 3 & Vite" data-tags="Vue, Tailwind, Dashboard">
+                    <div class="product-thumb">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80" alt="Admin Dashboard">
+                        <span class="category-badge">Web Template</span>
+                    </div>
+                    <div class="product-content">
+                        <h4>Admin Dashboard</h4>
+                        <div class="product-price">Rp 99.000</div>
+                        <div class="card-actions">
+                            <div class="preview-btn"><i class="fa-solid fa-eye"></i></div>
+                            <div class="buy-btn"><i class="fa-solid fa-cart-shopping" style="margin-right:8px;"></i> Beli</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 4 -->
+                <div class="product-card" data-desc="100+ layout wireframe low-fidelity (lo-fi) untuk membantu Anda brainstorming aplikasi dengan cepat tanpa pusing soal warna." data-features="100+ Screens, Mobile & Desktop, Component Library, Easy to edit" data-tags="Figma, Wireframe, Free">
+                    <div class="product-thumb">
+                        <img src="https://images.unsplash.com/photo-1618761714954-0b8cd0026356?auto=format&fit=crop&w=600&q=80" alt="Wireframe Pack">
+                        <span class="category-badge">UI Kit</span>
+                    </div>
+                    <div class="product-content">
+                        <h4>Wireframe Pack</h4>
+                        <div class="product-price" style="color: #22c55e;">Gratis</div>
+                        <div class="card-actions">
+                            <div class="preview-btn"><i class="fa-solid fa-eye"></i></div>
+                            <div class="buy-btn download-btn"><i class="fa-solid fa-download" style="margin-right:8px;"></i> Download</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 5 -->
+                <div class="product-card" data-desc="Aplikasi Point of Sales (POS) berbasis web yang lengkap, mendukung manajemen stok, laporan penjualan, hingga cetak struk thermal." data-features="Inventory Management, Thermal Printing, Sales Reports, Laravel 10" data-tags="Laravel, PHP, POS">
+                    <div class="product-thumb">
+                        <img src="https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?auto=format&fit=crop&w=600&q=80" alt="Laravel Point of Sales">
+                        <span class="category-badge">Source Code</span>
+                    </div>
+                    <div class="product-content">
+                        <h4>Laravel Point of Sales</h4>
+                        <div class="product-price">Rp 250.000</div>
+                        <div class="card-actions">
+                            <div class="preview-btn"><i class="fa-solid fa-eye"></i></div>
+                            <div class="buy-btn"><i class="fa-solid fa-cart-shopping" style="margin-right:8px;"></i> Beli</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 6 -->
+                <div class="product-card" data-desc="Source code lengkap untuk aplikasi pemesanan dan pengantaran makanan. Termasuk aplikasi untuk User (Customer) dan Driver." data-features="Cross Platform, Google Maps Tracking, Payment Gateway, Push Notifications" data-tags="Flutter, Dart, Mobile App">
+                    <div class="product-thumb">
+                        <img src="https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=600&q=80" alt="Flutter Food Delivery">
+                        <span class="category-badge">Source Code</span>
+                    </div>
+                    <div class="product-content">
+                        <h4>Flutter Food Delivery</h4>
+                        <div class="product-price">Rp 199.000</div>
+                        <div class="card-actions">
+                            <div class="preview-btn"><i class="fa-solid fa-eye"></i></div>
+                            <div class="buy-btn"><i class="fa-solid fa-cart-shopping" style="margin-right:8px;"></i> Beli</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 7 -->
+                <div class="product-card" data-desc="Template landing page portofolio profesional untuk developer atau desainer. Desain clean dan animasi scroll halus." data-features="One Page Layout, Smooth Scroll, Dark Mode, Contact Form" data-tags="HTML, CSS, Portfolio">
+                    <div class="product-thumb">
+                        <img src="https://images.unsplash.com/photo-1481481300843-057d549f3e49?auto=format&fit=crop&w=600&q=80" alt="Portfolio Pro">
+                        <span class="category-badge">Web Template</span>
+                    </div>
+                    <div class="product-content">
+                        <h4>Portfolio Pro</h4>
+                        <div class="product-price">Rp 75.000</div>
+                        <div class="card-actions">
+                            <div class="preview-btn"><i class="fa-solid fa-eye"></i></div>
+                            <div class="buy-btn"><i class="fa-solid fa-cart-shopping" style="margin-right:8px;"></i> Beli</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 8 -->
+                <div class="product-card" data-desc="Komponen React siap pakai untuk mempercepat pembuatan antarmuka web modern. Mendukung theming dan dark mode." data-features="100+ Components, Storybook, Theming Support, Accessible" data-tags="React, UI Kit, Component Library">
+                    <div class="product-thumb">
+                        <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=600&q=80" alt="React UI Master">
+                        <span class="category-badge">UI Kit</span>
+                    </div>
+                    <div class="product-content">
+                        <h4>React UI Master</h4>
+                        <div class="product-price">Rp 120.000</div>
+                        <div class="card-actions">
+                            <div class="preview-btn"><i class="fa-solid fa-eye"></i></div>
+                            <div class="buy-btn"><i class="fa-solid fa-cart-shopping" style="margin-right:8px;"></i> Beli</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <dialog id="preview-modal" class="preview-modal">
+        <button type="button" class="close-modal-btn" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="modal-scroll-container">
+            <!-- HERO SECTION (Split View) -->
+            <div class="modal-hero">
+                <div class="modal-image-section">
+                    <div class="modal-image-card">
+                        <img src="" alt="Preview" id="modal-preview-img">
+                        <button type="button" class="slider-btn prev-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button type="button" class="slider-btn next-btn"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-header">
+                        <div class="modal-tags" id="modal-tags"></div>
+                        <h3 id="modal-title">Product Title</h3>
+                        <div class="modal-price" id="modal-price">Rp 0</div>
+                    </div>
+                    
+                    <div class="modal-desc-section">
+                        <h4>Overview</h4>
+                        <p id="modal-desc">Deskripsi produk...</p>
+                        
+                        <h4>Features</h4>
+                        <ul id="modal-features"></ul>
+                    </div>
+
+                    <div class="modal-actions">
+                        <a href="#" class="preview-link-card" id="modal-preview-link" target="_blank">
+                            <div class="link-icon"><i class="fa-solid fa-link"></i></div>
+                            <div class="link-text">
+                                <div style="font-size: 1rem; font-weight: 700; color: white;">Live Preview</div>
+                                <div style="font-size: 0.8rem; color: rgba(255,255,255,0.5); font-weight: 400; margin-top: 2px;">Lihat demo produk secara langsung</div>
+                            </div>
+                            <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXTENDED CONTENT (Scrollable Below) -->
+            <div class="modal-extended">
                 
-                <!-- Main Featured Item -->
-                <div class="bento-item item-large">
-                    <div class="price-tag">Rp 450.000</div>
-                    <i class="fa-solid fa-store card-bg-icon"></i>
-                    <div>
-                        <div class="item-icon"><i class="fa-solid fa-store"></i></div>
-                        <h3>E-Commerce Super Template</h3>
-                        <p>Template e-commerce super lengkap dengan integrasi payment gateway, dashboard admin, dan manajemen inventori.</p>
-                    </div>
-                    <div>
-                        <a href="#" class="buy-btn">Beli Sekarang <i class="fa-solid fa-cart-shopping" style="margin-left:5px;"></i></a>
-                    </div>
-                </div>
-
-                <!-- Wide Item -->
-                <div class="bento-item item-wide">
-                    <div class="price-tag">Rp 150.000</div>
-                    <i class="fa-solid fa-pen-nib card-bg-icon"></i>
-                    <div>
-                        <div class="item-icon"><i class="fa-solid fa-pen-nib"></i></div>
-                        <h3>UI/UX Startup Kit</h3>
-                        <p>Kumpulan komponen Figma siap pakai untuk merancang antarmuka aplikasi startup.</p>
+                <!-- 1. AUTHOR INFO -->
+                <div class="modal-section author-section">
+                    <h3 class="section-title"><i class="fa-solid fa-user-astronaut"></i> Tentang Author</h3>
+                    <div class="author-card">
+                        <div class="author-avatar">IC</div>
+                        <div class="author-info">
+                            <h4>Icraft Studio</h4>
+                            <p>Premium UI/UX Designer & Top Author di IC Market dengan lebih dari 5,000+ penjualan.</p>
+                            <div class="author-badges">
+                                <span class="author-badge"><i class="fa-solid fa-award"></i> Top Seller</span>
+                                <span class="author-badge"><i class="fa-solid fa-bolt"></i> Fast Support</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Regular Item 1 -->
-                <div class="bento-item">
-                    <div class="price-tag">Rp 99.000</div>
-                    <div>
-                        <div class="item-icon" style="color: #a855f7;"><i class="fa-solid fa-chart-pie"></i></div>
-                        <h3>Admin Dashboard</h3>
-                        <p>Source code dashboard analitik.</p>
+                <!-- 2. DOCUMENTATION & SPECS -->
+                <div class="modal-section specs-section">
+                    <h3 class="section-title"><i class="fa-solid fa-book"></i> Detail & Spesifikasi</h3>
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <span class="spec-label">Terakhir Diupdate</span>
+                            <span class="spec-value"><i class="fa-regular fa-calendar-check"></i> 10 Agustus 2026</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Resolusi</span>
+                            <span class="spec-value"><i class="fa-solid fa-display"></i> High Resolution</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Kompatibel Dengan</span>
+                            <span class="spec-value"><i class="fa-brands fa-figma"></i> Figma, Sketch</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">File Included</span>
+                            <span class="spec-value"><i class="fa-solid fa-file-zipper"></i> .FIG, .PNG, Doc</span>
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px; color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                        Produk ini dilengkapi dengan dokumentasi lengkap yang memandu Anda dari instalasi awal hingga kustomisasi lanjutan. Cocok digunakan oleh pemula maupun developer berpengalaman berkat struktur kode dan layer yang sangat rapi.
+                    </p>
+                </div>
+
+                <!-- 3. REVIEWS -->
+                <div class="modal-section reviews-section">
+                    <h3 class="section-title"><i class="fa-solid fa-star"></i> Ulasan Pembeli</h3>
+                    <div class="modal-reviews-grid">
+                        <div class="bento-item" style="padding: 20px;">
+                            <div style="display: flex; gap: 4px; color: #fbbf24; margin-bottom: 10px; font-size: 0.8rem;">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                            <p style="font-size: 0.95rem; color: var(--text-dark); margin-bottom: 15px; font-style: italic;">
+                                "Kualitas aset sangat luar biasa. Desainnya modern dan layer-layernya sangat tertata. Sangat merekomendasikan produk ini!"
+                            </p>
+                            <h4 style="margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text-dark);">Dian S.</h4>
+                        </div>
+                        <div class="bento-item" style="padding: 20px;">
+                            <div style="display: flex; gap: 4px; color: #fbbf24; margin-bottom: 10px; font-size: 0.8rem;">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                            </div>
+                            <p style="font-size: 0.95rem; color: var(--text-dark); margin-bottom: 15px; font-style: italic;">
+                                "Menghemat waktu saya berhari-hari. Komponennya mudah disesuaikan. Ada sedikit kendala saat instalasi font tapi CS cepat tanggap."
+                            </p>
+                            <h4 style="margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text-dark);">Rizky M.</h4>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Regular Item 2 -->
-                <div class="bento-item">
-                    <div class="price-tag">Gratis</div>
-                    <div>
-                        <div class="item-icon" style="color: #22c55e;"><i class="fa-brands fa-figma"></i></div>
-                        <h3>Wireframe Pack</h3>
-                        <p>100+ lo-fi wireframe layouts.</p>
-                    </div>
-                </div>
-
-                <!-- Tall Item -->
-                <div class="bento-item item-tall">
-                    <div class="price-tag">Rp 250.000</div>
-                    <i class="fa-solid fa-code card-bg-icon"></i>
-                    <div>
-                        <div class="item-icon" style="color: #ef4444;"><i class="fa-solid fa-code"></i></div>
-                        <h3>Laravel Point of Sales</h3>
-                        <p>Aplikasi kasir berbasis web lengkap dengan cetak struk thermal dan laporan harian.</p>
-                    </div>
-                </div>
-
-                <!-- Wide Item 2 -->
-                <div class="bento-item item-wide">
-                    <div class="price-tag">Rp 199.000</div>
-                    <i class="fa-solid fa-mobile-screen card-bg-icon"></i>
-                    <div>
-                        <div class="item-icon" style="color: #eab308;"><i class="fa-solid fa-mobile-screen"></i></div>
-                        <h3>Flutter Food Delivery</h3>
-                        <p>Source code aplikasi mobile pesan antar makanan (User & Driver App).</p>
+                <!-- 4. RECOMMENDATIONS -->
+                <div class="modal-section recommendations-section">
+                    <h3 class="section-title"><i class="fa-solid fa-fire"></i> Rekomendasi Lainnya</h3>
+                    <div class="modal-recommendations-grid">
+                        <a href="#" class="mini-product-card">
+                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=400&q=80" alt="Rec 1" class="mini-thumb">
+                            <div class="mini-info">
+                                <h4>Data Visualization Kit</h4>
+                                <div class="price">Rp 120.000</div>
+                            </div>
+                        </a>
+                        <a href="#" class="mini-product-card">
+                            <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=400&q=80" alt="Rec 2" class="mini-thumb">
+                            <div class="mini-info">
+                                <h4>Agency Landing Page</h4>
+                                <div class="price">Rp 99.000</div>
+                            </div>
+                        </a>
+                        <a href="#" class="mini-product-card">
+                            <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=400&q=80" alt="Rec 3" class="mini-thumb">
+                            <div class="mini-info">
+                                <h4>SaaS Admin Panel</h4>
+                                <div class="price">Rp 199.000</div>
+                            </div>
+                        </a>
                     </div>
                 </div>
 
             </div>
         </div>
-    </div>
+    </dialog>
+
+    <!-- Payment Modal -->
+    <dialog id="payment-modal" class="payment-modal">
+        <div class="payment-content">
+            <button type="button" class="close-payment-btn" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="payment-header">
+                <h3>Checkout</h3>
+                <p id="payment-product-title">Product Name</p>
+                <div class="payment-price" id="payment-product-price">Rp 0</div>
+            </div>
+            <div class="payment-methods">
+                <h4>Pilih Metode Pembayaran</h4>
+                <div class="method-grid">
+                    <div class="method-card active">
+                        <i class="fa-brands fa-cc-visa"></i>
+                        <span>Kartu Kredit</span>
+                    </div>
+                    <div class="method-card">
+                        <i class="fa-solid fa-building-columns"></i>
+                        <span>Transfer Bank</span>
+                    </div>
+                    <div class="method-card">
+                        <i class="fa-solid fa-wallet"></i>
+                        <span>E-Wallet</span>
+                    </div>
+                    <div class="method-card">
+                        <i class="fa-brands fa-paypal"></i>
+                        <span>PayPal</span>
+                    </div>
+                </div>
+            </div>
+            <div class="payment-actions" style="margin-top: 15px;">
+                <button class="buy-btn" style="width: 100%; padding: 15px; font-size: 1.1rem; justify-content: center;">
+                    <i class="fa-solid fa-lock" style="margin-right: 10px;"></i> Bayar Sekarang
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Carousel Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.carousel-card');
+            let activeIndex = 0; // We can start at 0, the math will perfectly center it and wrap the others
+
+            function updateCarousel() {
+                const total = cards.length;
+                cards.forEach((card, index) => {
+                    // Safe modulo for activeIndex to wrap around safely in JS
+                    const normalizedActive = ((activeIndex % total) + total) % total; 
+                    let offset = index - normalizedActive;
+                    
+                    // Convert offset into the shortest path for a circular array
+                    if (offset < -Math.floor(total / 2)) {
+                        offset += total;
+                    } else if (offset > Math.floor(total / 2)) {
+                        offset -= total;
+                    }
+                    
+                    const sign = Math.sign(offset);
+                    const absOffset = Math.abs(offset);
+                    
+                    // Coverflow Math
+                    const rotateY = offset === 0 ? 0 : sign * -45;
+                    
+                    // Adjust spacing so side cards stay within the container bounds
+                    const translateX = offset === 0 ? 0 : sign * (280 + ((absOffset - 1) * 180));
+                    
+                    // Push background cards deep into the screen
+                    const translateZ = offset === 0 ? 50 : -absOffset * 150;
+                    
+                    // Z-Index ensures center card is always on top
+                    const zIndex = cards.length - absOffset;
+                    
+                    // Fade out cards that are completely in the back to help hide the wrap-around swing
+                    const opacity = absOffset > 2 ? 0 : 1; 
+
+                    // Apply the transformations
+                    card.style.transform = `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg)`;
+                    card.style.zIndex = zIndex;
+                    card.style.opacity = opacity;
+
+                    // Update active class state
+                    if (offset === 0) {
+                        card.classList.add('active');
+                    } else {
+                        card.classList.remove('active');
+                    }
+                });
+            }
+
+            // Bind click event to each card overlay
+            cards.forEach((card, index) => {
+                const overlay = card.querySelector('.card-overlay');
+                if (overlay) {
+                    overlay.addEventListener('click', (e) => {
+                        e.stopPropagation(); // Prevent anything else from firing
+                        
+                        // Calculate shortest path to the clicked card
+                        const total = cards.length;
+                        const normalizedActive = ((activeIndex % total) + total) % total; 
+                        let offset = index - normalizedActive;
+                        
+                        if (offset < -Math.floor(total / 2)) {
+                            offset += total;
+                        } else if (offset > Math.floor(total / 2)) {
+                            offset -= total;
+                        }
+                        
+                        // Increment activeIndex by the shortest offset to trigger infinite loop sliding
+                        activeIndex += offset;
+                        updateCarousel();
+                    });
+                }
+            });
+
+            // Initial render
+            updateCarousel();
+
+            // Preview Modal Logic
+            const previewModal = document.getElementById('preview-modal');
+            const modalImg = document.getElementById('modal-preview-img');
+            const modalTitle = document.getElementById('modal-title');
+            
+            document.querySelectorAll('.preview-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault(); 
+                    e.stopPropagation();
+                    
+                    const card = btn.closest('.product-card');
+                    if (card) {
+                        const img = card.querySelector('img');
+                        const title = card.querySelector('h4');
+                        const price = card.querySelector('.product-price');
+                        const isFree = card.querySelector('.download-btn') !== null;
+                        
+                        const desc = card.getAttribute('data-desc');
+                        const features = card.getAttribute('data-features');
+                        const tags = card.getAttribute('data-tags');
+
+                        if (img) modalImg.src = img.src;
+                        if (title) document.getElementById('modal-title').innerText = title.innerText;
+                        if (price) document.getElementById('modal-price').innerText = price.innerText;
+                        
+                        document.getElementById('modal-desc').innerText = desc || "Deskripsi lengkap belum tersedia.";
+                        
+                        const featuresList = document.getElementById('modal-features');
+                        featuresList.innerHTML = '';
+                        if (features) {
+                            features.split(',').forEach(f => {
+                                const li = document.createElement('li');
+                                li.innerText = f.trim();
+                                featuresList.appendChild(li);
+                            });
+                        }
+
+                        const tagsContainer = document.getElementById('modal-tags');
+                        tagsContainer.innerHTML = '';
+                        if (tags) {
+                            tags.split(',').forEach(t => {
+                                const span = document.createElement('span');
+                                span.className = 'tag';
+                                span.innerText = t.trim();
+                                tagsContainer.appendChild(span);
+                            });
+                        }
+
+                        if (isFree) {
+                            document.getElementById('modal-price').style.color = '#22c55e';
+                        } else {
+                            document.getElementById('modal-price').style.color = 'white';
+                        }
+                    }
+                    
+                    const scrollContainer = previewModal.querySelector('.modal-scroll-container');
+                    if (scrollContainer) scrollContainer.scrollTop = 0;
+                    
+                    previewModal.showModal();
+                });
+            });
+
+            // Close Animation Logic
+            function closeDialogAnim() {
+                previewModal.classList.add('closing');
+                setTimeout(() => {
+                    previewModal.close();
+                    previewModal.classList.remove('closing');
+                }, 550);
+            }
+
+            document.querySelector('.close-modal-btn').addEventListener('click', closeDialogAnim);
+
+            previewModal.addEventListener('cancel', (e) => {
+                e.preventDefault();
+                closeDialogAnim();
+            });
+
+            previewModal.addEventListener('click', (event) => {
+                if (event.target !== previewModal) return;
+                const rect = previewModal.getBoundingClientRect();
+                const isDialogContent = (
+                    rect.top <= event.clientY &&
+                    event.clientY <= rect.top + rect.height &&
+                    rect.left <= event.clientX &&
+                    event.clientX <= rect.left + rect.width
+                );
+                if (!isDialogContent) closeDialogAnim();
+            });
+
+            // Payment Modal & Spin Logic
+            const paymentModal = document.getElementById('payment-modal');
+            let activeClone = null;
+            
+            document.querySelectorAll('.product-card .buy-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const card = btn.closest('.product-card');
+                    if (card && !card.classList.contains('is-cloned')) {
+                        card.classList.add('is-cloned');
+                        
+                        const rect = card.getBoundingClientRect();
+                        const clone = document.createElement('div');
+                        clone.className = 'card-clone';
+                        clone.style.top = rect.top + 'px';
+                        clone.style.left = rect.left + 'px';
+                        clone.style.width = rect.width + 'px';
+                        clone.style.height = rect.height + 'px';
+                        
+                        const front = document.createElement('div');
+                        front.className = 'card-front';
+                        front.innerHTML = card.innerHTML;
+                        
+                        const back = document.createElement('div');
+                        back.className = 'card-back';
+                        
+                        clone.appendChild(front);
+                        clone.appendChild(back);
+                        document.body.appendChild(clone);
+                        activeClone = clone;
+                        
+                        // Hide original card
+                        card.style.opacity = '0';
+                        card.style.pointerEvents = 'none';
+                        
+                        // Populate Payment Modal data
+                        const title = card.querySelector('h4');
+                        const price = card.querySelector('.product-price');
+                        if (title) document.getElementById('payment-product-title').innerText = title.innerText;
+                        if (price) document.getElementById('payment-product-price').innerText = price.innerText;
+                        
+                        // Trigger flip & morph animation
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                clone.classList.add('animating');
+                            });
+                        });
+                        
+                        // Wait for morph animation (700ms) then show real modal
+                        setTimeout(() => {
+                            paymentModal.showModal();
+                            clone.style.opacity = '0'; // crossfade out
+                        }, 700);
+                    }
+                });
+            });
+
+            const methodCards = document.querySelectorAll('.method-card');
+            methodCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    methodCards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                });
+            });
+
+            // Category Filtering Logic
+            const filterBadges = document.querySelectorAll('.filter-badge');
+            const productCards = document.querySelectorAll('.product-grid .product-card');
+
+            filterBadges.forEach(badge => {
+                badge.addEventListener('click', () => {
+                    filterBadges.forEach(b => b.classList.remove('active'));
+                    badge.classList.add('active');
+
+                    const selectedCategory = badge.innerText.trim().toLowerCase();
+                    productCards.forEach(card => {
+                        const categoryBadge = card.querySelector('.category-badge');
+                        if (categoryBadge) {
+                            const cardCategory = categoryBadge.innerText.trim().toLowerCase();
+                            if (selectedCategory === 'semua' || cardCategory === selectedCategory) {
+                                card.style.display = 'flex';
+                                card.style.animation = 'fadeInMorph 0.4s ease forwards';
+                            } else {
+                                card.style.display = 'none';
+                            }
+                        }
+                    });
+                });
+            });
+
+            function closePaymentAnim() {
+                paymentModal.classList.add('closing');
+                
+                if (activeClone) {
+                    activeClone.style.opacity = '1';
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            activeClone.classList.remove('animating');
+                        });
+                    });
+                    
+                    setTimeout(() => {
+                        paymentModal.close();
+                        paymentModal.classList.remove('closing');
+                        
+                        // Restore original card
+                        document.querySelectorAll('.product-card.is-cloned').forEach(c => {
+                            c.style.opacity = '1';
+                            c.style.pointerEvents = 'auto';
+                            c.classList.remove('is-cloned');
+                        });
+                        if (activeClone) {
+                            activeClone.remove();
+                            activeClone = null;
+                        }
+                    }, 700);
+                } else {
+                    setTimeout(() => {
+                        paymentModal.close();
+                        paymentModal.classList.remove('closing');
+                    }, 400);
+                }
+            }
+
+            document.querySelector('.close-payment-btn').addEventListener('click', closePaymentAnim);
+            paymentModal.addEventListener('cancel', (e) => {
+                e.preventDefault();
+                closePaymentAnim();
+            });
+            paymentModal.addEventListener('click', (event) => {
+                if (event.target !== paymentModal) return;
+                const rect = paymentModal.getBoundingClientRect();
+                const isDialogContent = (
+                    rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+                    rect.left <= event.clientX && event.clientX <= rect.left + rect.width
+                );
+                if (!isDialogContent) closePaymentAnim();
+            });
+        });
+    </script>
 </body>
 </html>
