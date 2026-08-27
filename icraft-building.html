@@ -1,0 +1,165 @@
+<style>
+/* iCraft HQ Styles */
+#icraft-hq {
+    position: absolute;
+    /* Offset so it acts as a centerpiece but slightly behind the flat logo */
+    top: -200px;
+    left: 200px;
+    width: 600px;
+    height: 600px;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.hq-part {
+    position: absolute;
+    transform-style: preserve-3d;
+}
+
+.hq-face {
+    position: absolute;
+    box-sizing: border-box;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+/* Parking Lot */
+.hq-parking {
+    top: 0; left: 0;
+    width: 250px; height: 600px;
+    background: #0f172a;
+    border: 2px solid #3b82f6;
+    /* Parking lines */
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 35px,
+        rgba(59, 130, 246, 0.6) 35px,
+        rgba(59, 130, 246, 0.6) 40px
+    );
+    box-shadow: inset 10px 0 30px rgba(0,0,0,0.8);
+    transform: translateZ(1px); /* Just slightly above grid */
+}
+
+/* Tier 1 (Base Building) */
+.hq-tier-1 {
+    left: 250px; top: 100px;
+    width: 350px; height: 400px;
+}
+.t1-top { width: 350px; height: 400px; transform: translateZ(80px); background: #0f172a; border: 2px solid #3b82f6; box-shadow: inset 0 0 20px rgba(59,130,246,0.3); }
+/* front faces +Y */
+.t1-front { width: 350px; height: 80px; top: 400px; transform-origin: top; transform: rotateX(-90deg); background: linear-gradient(to right, #0f172a, #1e293b); }
+/* right faces +X */
+.t1-right { width: 80px; height: 400px; left: 350px; transform-origin: left; transform: rotateY(90deg); background: #1e293b; }
+/* left faces -X */
+.t1-left { width: 80px; height: 400px; left: -80px; transform-origin: right; transform: rotateY(-90deg); background: #0f172a; border-top: 3px solid #3b82f6; }
+/* back faces -Y */
+.t1-back { width: 350px; height: 80px; top: -80px; transform-origin: bottom; transform: rotateX(90deg); background: #1e293b; }
+
+.hq-tier-1 .hq-face {
+    background-image: 
+        linear-gradient(rgba(59, 130, 246, 0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59, 130, 246, 0.15) 1px, transparent 1px);
+    background-size: 15px 15px;
+}
+
+/* Tower */
+.hq-tower {
+    left: 400px; top: 150px;
+    width: 150px; height: 150px;
+}
+.tow-top { width: 150px; height: 150px; transform: translateZ(350px); background: radial-gradient(circle, #3b82f6 10%, #0f172a 70%); border: 4px solid #60a5fa; box-shadow: 0 0 40px rgba(59,130,246,0.9); }
+.tow-front { width: 150px; height: 350px; top: 150px; transform-origin: top; transform: rotateX(-90deg); background: repeating-linear-gradient(to bottom, #0f172a, #0f172a 10px, rgba(59,130,246,0.5) 10px, rgba(59,130,246,0.5) 15px); }
+.tow-right { width: 350px; height: 150px; left: 150px; transform-origin: left; transform: rotateY(90deg); background: repeating-linear-gradient(to bottom, #0f172a, #0f172a 10px, rgba(59,130,246,0.5) 10px, rgba(59,130,246,0.5) 15px); }
+.tow-left { width: 350px; height: 150px; left: -350px; transform-origin: right; transform: rotateY(-90deg); background: #0f172a; border-right: 5px solid #3b82f6; box-shadow: inset -10px 0 30px rgba(59,130,246,0.6); }
+.tow-back { width: 150px; height: 350px; top: -350px; transform-origin: bottom; transform: rotateX(90deg); background: #1e293b; }
+
+/* Glowing Neon Sign */
+.hq-sign {
+    position: absolute;
+    width: 180px; height: 60px;
+    left: -15px; top: 150px; /* Attach to front of tower */
+    transform-origin: top;
+    /* Stand up on the front face, push it out a bit with translateZ */
+    transform: rotateX(-90deg) translateZ(260px) translateY(10px);
+    background: rgba(0,0,0,0.85);
+    border: 2px solid #3b82f6;
+    border-radius: 6px;
+    box-shadow: 0 0 25px rgba(59,130,246,0.8), inset 0 0 15px rgba(59,130,246,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    letter-spacing: 5px;
+    text-shadow: 0 0 10px #fff, 0 0 20px #3b82f6, 0 0 40px #60a5fa;
+    pointer-events: none;
+}
+
+/* 3D Cars in Parking */
+.car { width: 25px; height: 45px; }
+.car-body { width: 25px; height: 45px; transform: translateZ(10px); background: #ef4444; border-radius: 4px; box-shadow: 0 5px 10px rgba(0,0,0,0.5); }
+.car-front { width: 25px; height: 10px; top: 45px; transform-origin: top; transform: rotateX(-90deg); background: #b91c1c; }
+.car-left { width: 10px; height: 45px; left: -10px; transform-origin: right; transform: rotateY(-90deg); background: #991b1b; }
+.car-right { width: 10px; height: 45px; left: 25px; transform-origin: left; transform: rotateY(90deg); background: #dc2626; }
+.car-back { width: 25px; height: 10px; top: -10px; transform-origin: bottom; transform: rotateX(90deg); background: #7f1d1d; }
+.car-roof { width: 19px; height: 25px; left: 3px; top: 10px; transform: translateZ(18px); background: #0f172a; border: 1px solid #1e293b; }
+
+.car.c1 { left: 100px; top: 60px; }
+.car.c2 { left: 100px; top: 140px; filter: hue-rotate(180deg); }
+.car.c3 { left: 100px; top: 300px; filter: hue-rotate(250deg); }
+.car.c4 { left: 100px; top: 460px; filter: grayscale(0.8) brightness(1.5); }
+</style>
+
+<div id="icraft-hq">
+    <!-- Parking Lot Base -->
+    <div class="hq-part hq-parking">
+        <!-- Cypercars -->
+        <div class="hq-part car c1">
+            <div class="hq-face car-body"></div>
+            <div class="hq-face car-front"></div><div class="hq-face car-back"></div>
+            <div class="hq-face car-left"></div><div class="hq-face car-right"></div>
+            <div class="hq-face car-roof"></div>
+        </div>
+        <div class="hq-part car c2">
+            <div class="hq-face car-body"></div>
+            <div class="hq-face car-front"></div><div class="hq-face car-back"></div>
+            <div class="hq-face car-left"></div><div class="hq-face car-right"></div>
+            <div class="hq-face car-roof"></div>
+        </div>
+        <div class="hq-part car c3">
+            <div class="hq-face car-body"></div>
+            <div class="hq-face car-front"></div><div class="hq-face car-back"></div>
+            <div class="hq-face car-left"></div><div class="hq-face car-right"></div>
+            <div class="hq-face car-roof"></div>
+        </div>
+        <div class="hq-part car c4">
+            <div class="hq-face car-body"></div>
+            <div class="hq-face car-front"></div><div class="hq-face car-back"></div>
+            <div class="hq-face car-left"></div><div class="hq-face car-right"></div>
+            <div class="hq-face car-roof"></div>
+        </div>
+    </div>
+
+    <!-- Tier 1 Base Building -->
+    <div class="hq-part hq-tier-1">
+        <div class="hq-face t1-top"></div>
+        <div class="hq-face t1-front"></div>
+        <div class="hq-face t1-back"></div>
+        <div class="hq-face t1-left"></div>
+        <div class="hq-face t1-right"></div>
+    </div>
+
+    <!-- Tier 2 Tower -->
+    <div class="hq-part hq-tower">
+        <div class="hq-face tow-top"></div>
+        <div class="hq-face tow-front"></div>
+        <div class="hq-face tow-back"></div>
+        <div class="hq-face tow-left"></div>
+        <div class="hq-face tow-right"></div>
+        <div class="hq-sign">iCRAFT HQ</div>
+    </div>
+</div>

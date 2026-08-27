@@ -59,7 +59,7 @@
             justify-content: center;
             align-items: center;
             z-index: 2;
-            perspective: 2000px;
+            /* perspective removed for true orthographic isometric projection */
         }
 
         .isometric-container {
@@ -269,31 +269,25 @@
             right: 40px;
         }
 
-        /* Scattered 3D Menu */
-        .scattered-menu {
+        .menu-wrapper {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
             transform-style: preserve-3d;
-            pointer-events: none;
             z-index: 100;
         }
 
-        .scattered-menu .menu-item {
+        .menu-item {
             position: absolute;
             display: flex;
             align-items: center;
             gap: 8px;
-            color: #ef4444; /* Changed to red */
+            color: #ef4444;
             text-decoration: none;
-            font-family: 'JetBrains Mono', monospace; /* Changed font */
+            font-family: 'JetBrains Mono', monospace;
             font-size: 15px;
             font-weight: 600;
             padding: 10px 20px;
-            background: rgba(15, 23, 42, 0.85); /* Dark background */
-            border: 1px dashed rgba(239, 68, 68, 0.5); /* Dashed red border */
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px dashed rgba(239, 68, 68, 0.5);
             border-radius: 4px;
             transform-style: preserve-3d;
             transform-origin: bottom center;
@@ -310,14 +304,14 @@
             100% { opacity: 0.9; filter: hue-rotate(45deg); transform: translateZ(10px) rotateZ(calc(var(--rz, 0deg) - 5deg)) rotateX(-80deg) skew(10deg); }
         }
 
-        .scattered-menu .menu-item.wave-hit {
+        .menu-item.wave-hit {
             transform: translateZ(40px) rotateZ(var(--rz, 0deg)) rotateX(0deg);
             box-shadow: 0 20px 40px rgba(252, 165, 165, 0.3);
             border-color: rgba(252, 165, 165, 0.8);
             background: rgba(255, 255, 255, 0.8);
         }
 
-        .scattered-menu .menu-item:hover {
+        .menu-item:hover {
             background: rgba(255, 255, 255, 0.95);
             color: #ef4444;
             border-color: #fca5a5;
@@ -357,59 +351,13 @@
             left: 0;
         }
 
+        /* Removed Nature Sprites */
+
         .scanner-v {
             width: 2px;
             height: 100%;
             top: 0;
             left: -10%;
-        }
-
-        /* 3D City Buildings */
-        .building {
-            position: absolute;
-            transform-style: preserve-3d;
-            pointer-events: none; /* Don't interfere with dragging */
-        }
-        .b-face {
-            position: absolute;
-            top: 0; left: 0;
-            border: 1px solid rgba(239, 68, 68, 0.3); /* Stronger tech border */
-            box-sizing: border-box;
-        }
-        .b-top {
-            width: var(--w); height: var(--h);
-            background: 
-                radial-gradient(circle at center, rgba(239, 68, 68, 0.1) 0%, transparent 60%),
-                rgba(250, 250, 255, 0.95);
-            transform: translateZ(var(--z));
-            display: flex; justify-content: center; align-items: center;
-        }
-        .b-top::after {
-            content: '';
-            width: 6px; height: 6px;
-            background: #fca5a5;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #ef4444;
-        }
-        .b-front {
-            width: var(--w); height: var(--z);
-            top: var(--h);
-            background: 
-                linear-gradient(to bottom, rgba(239, 68, 68, 0.1) 2px, transparent 2px),
-                rgba(240, 240, 245, 0.95);
-            background-size: 100% 12px; /* Horizontal floor lines */
-            transform-origin: top;
-            transform: rotateX(-90deg);
-        }
-        .b-right {
-            width: var(--z); height: var(--h);
-            left: var(--w);
-            background: 
-                linear-gradient(to right, rgba(239, 68, 68, 0.1) 2px, transparent 2px),
-                rgba(225, 225, 230, 0.95);
-            background-size: 12px 100%; /* Horizontal floor lines (because of rotateY) */
-            transform-origin: left;
-            transform: rotateY(90deg);
         }
 
         /* Terminal UI */
@@ -780,6 +728,152 @@
                 transform-origin: center center !important;
             }
         }
+        /* --- 3D City Buildings --- */
+        .city-object { position: absolute; transform-style: preserve-3d; z-index: 10; pointer-events: none; }
+        
+        /* Roads */
+        .road {
+            position: absolute;
+            background-color: #334155;
+            z-index: 5;
+            transform: translateZ(1px); /* Slightly above grid floor */
+        }
+        .road-h {
+            background-image: linear-gradient(90deg, transparent 50%, #facc15 50%);
+            background-size: 40px 4px;
+            background-position: center;
+            background-repeat: repeat-x;
+        }
+        .road-v {
+            background-image: linear-gradient(0deg, transparent 50%, #facc15 50%);
+            background-size: 4px 40px;
+            background-position: center;
+            background-repeat: repeat-y;
+        }
+
+        /* 1. iCraftds HQ */
+        .b-hq { transform-style: preserve-3d; }
+        .hq-part { position: absolute; transform-style: preserve-3d; }
+        .hq-face { position: absolute; box-sizing: border-box; background: rgba(248, 250, 252, 0.95); border: 1px solid rgba(147, 197, 253, 0.4); }
+        .hq-parking { top: 0; left: 0; width: 250px; height: 600px; background: #f1f5f9; border: 2px solid #93c5fd; background-image: repeating-linear-gradient(to bottom, transparent, transparent 35px, rgba(147, 197, 253, 0.5) 35px, rgba(147, 197, 253, 0.5) 40px); transform: translateZ(1px); }
+        .hq-tier-1 { left: 250px; top: 100px; width: 350px; height: 400px; }
+        .t1-top { width: 350px; height: 400px; transform: translateZ(80px); background: #f8fafc; }
+        .t1-front { width: 350px; height: 80px; top: 400px; transform-origin: top; transform: rotateX(-90deg); background: #e2e8f0; }
+        .t1-right { width: 80px; height: 400px; left: 350px; transform-origin: left; transform: rotateY(90deg); background: #e2e8f0; }
+        .t1-left { width: 80px; height: 400px; left: -80px; transform-origin: right; transform: rotateY(-90deg); background: #f8fafc; border-top: 3px solid #93c5fd; }
+        .t1-back { width: 350px; height: 80px; top: -80px; transform-origin: bottom; transform: rotateX(90deg); background: #e2e8f0; }
+        .hq-tower { left: 400px; top: 150px; width: 150px; height: 150px; }
+        .tow-top { width: 150px; height: 150px; transform: translateZ(350px); background: radial-gradient(circle, #bfdbfe 10%, #f8fafc 70%); border: 3px solid #60a5fa; }
+        .tow-front { width: 150px; height: 350px; top: 150px; transform-origin: top; transform: rotateX(-90deg); background: repeating-linear-gradient(to bottom, #f1f5f9, #f1f5f9 10px, rgba(147,197,253,0.2) 10px, rgba(147,197,253,0.2) 15px); }
+        .tow-right { width: 350px; height: 150px; left: 150px; transform-origin: left; transform: rotateY(90deg); background: repeating-linear-gradient(to bottom, #f1f5f9, #f1f5f9 10px, rgba(147,197,253,0.2) 10px, rgba(147,197,253,0.2) 15px); }
+        .tow-left { width: 350px; height: 150px; left: -350px; transform-origin: right; transform: rotateY(-90deg); background: #f8fafc; border-right: 4px solid #93c5fd; }
+        .tow-back { width: 150px; height: 350px; top: -350px; transform-origin: bottom; transform: rotateX(90deg); background: #e2e8f0; }
+        .hq-sign { position: absolute; width: 200px; height: 60px; left: -25px; top: 150px; transform-origin: top; transform: rotateX(-90deg) translateZ(260px) translateY(10px); background: rgba(255,255,255,0.9); border: 2px solid #60a5fa; border-radius: 6px; box-shadow: 0 0 20px rgba(96,165,250,0.4); display: flex; justify-content: center; align-items: center; color: #1e3a8a; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 26px; }
+        .car { width: 25px; height: 45px; }
+        .car-body { width: 25px; height: 45px; transform: translateZ(10px); background: #cbd5e1; border-radius: 4px; }
+        .car-front { width: 25px; height: 10px; top: 45px; transform-origin: top; transform: rotateX(-90deg); background: #94a3b8; }
+        .car-left { width: 10px; height: 45px; left: -10px; transform-origin: right; transform: rotateY(-90deg); background: #64748b; }
+        .car-right { width: 10px; height: 45px; left: 25px; transform-origin: left; transform: rotateY(90deg); background: #cbd5e1; }
+        .car-back { width: 25px; height: 10px; top: -10px; transform-origin: bottom; transform: rotateX(90deg); background: #475569; }
+        .car-roof { width: 19px; height: 25px; left: 3px; top: 10px; transform: translateZ(18px); background: #e2e8f0; }
+        .car.c1 { left: 100px; top: 60px; filter: hue-rotate(180deg) saturate(2); }
+        .car.c2 { left: 100px; top: 140px; filter: hue-rotate(40deg) saturate(2); }
+
+        /* 2. Data Center */
+        .b-dc { transform-style: preserve-3d; }
+        .dc-part { position: absolute; transform-style: preserve-3d; }
+        .dc-face { position: absolute; box-sizing: border-box; background: #0f172a; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .dc-base { width: 300px; height: 200px; transform: translateZ(80px); }
+        .dc-top { width: 300px; height: 200px; background: #1e293b; background-image: radial-gradient(rgba(16,185,129,0.2) 2px, transparent 2px); background-size: 20px 20px; }
+        .dc-front { width: 300px; height: 80px; top: 200px; transform-origin: top; transform: rotateX(-90deg); background: repeating-linear-gradient(90deg, #0f172a, #0f172a 20px, #10b981 20px, #10b981 25px); }
+        .dc-back { width: 300px; height: 80px; top: -80px; transform-origin: bottom; transform: rotateX(90deg); background: #1e293b; }
+        .dc-left { width: 80px; height: 200px; left: -80px; transform-origin: right; transform: rotateY(-90deg); background: #0f172a; }
+        .dc-right { width: 80px; height: 200px; left: 300px; transform-origin: left; transform: rotateY(90deg); background: #1e293b; }
+
+        /* 3. Tech Lab Tower */
+        .b-lab { transform-style: preserve-3d; }
+        .lab-part { position: absolute; transform-style: preserve-3d; }
+        .lab-face { position: absolute; box-sizing: border-box; background: #fdfdfd; border: 2px solid #38bdf8; }
+        .lab-tower { width: 120px; height: 120px; transform: translateZ(300px); }
+        .lab-top { width: 120px; height: 120px; background: #e2e8f0; }
+        .lab-front { width: 120px; height: 300px; top: 120px; transform-origin: top; transform: rotateX(-90deg); background: linear-gradient(to bottom, rgba(224,242,254,0.9), rgba(186,230,253,0.9)); }
+        .lab-back { width: 120px; height: 300px; top: -300px; transform-origin: bottom; transform: rotateX(90deg); background: #e2e8f0; }
+        .lab-left { width: 300px; height: 120px; left: -300px; transform-origin: right; transform: rotateY(-90deg); background: linear-gradient(to right, rgba(224,242,254,0.9), rgba(186,230,253,0.9)); }
+        .lab-right { width: 300px; height: 120px; left: 120px; transform-origin: left; transform: rotateY(90deg); background: #cbd5e1; }
+
+        /* 4. Tech Park */
+        .b-park { transform-style: preserve-3d; }
+        .park-part { position: absolute; transform-style: preserve-3d; }
+        .park-face { position: absolute; box-sizing: border-box; }
+        .park-base { width: 250px; height: 250px; transform: translateZ(10px); }
+        .park-top { width: 250px; height: 250px; background: #dcfce7; border: 2px solid #86efac; }
+        .park-front { width: 250px; height: 10px; top: 250px; transform-origin: top; transform: rotateX(-90deg); background: #bbf7d0; }
+        .park-back { width: 250px; height: 10px; top: -10px; transform-origin: bottom; transform: rotateX(90deg); background: #86efac; }
+        .park-left { width: 10px; height: 250px; left: -10px; transform-origin: right; transform: rotateY(-90deg); background: #bbf7d0; }
+        .park-right { width: 10px; height: 250px; left: 250px; transform-origin: left; transform: rotateY(90deg); background: #86efac; }
+        
+        .tree { width: 40px; height: 40px; }
+        .trunk { width: 10px; height: 10px; left: 15px; top: 15px; transform: translateZ(20px); }
+        .tr-top { width: 10px; height: 10px; background: #78350f; }
+        .tr-f { width: 10px; height: 20px; top: 10px; transform-origin: top; transform: rotateX(-90deg); background: #92400e; }
+        .tr-b { width: 10px; height: 20px; top: -20px; transform-origin: bottom; transform: rotateX(90deg); background: #78350f; }
+        .tr-l { width: 20px; height: 10px; left: -20px; transform-origin: right; transform: rotateY(-90deg); background: #92400e; }
+        .tr-r { width: 20px; height: 10px; left: 10px; transform-origin: left; transform: rotateY(90deg); background: #78350f; }
+        
+        .leaves { width: 30px; height: 30px; left: 5px; top: 5px; transform: translateZ(50px); }
+        .lf-top { width: 30px; height: 30px; background: #22c55e; border: 1px solid #166534; }
+        .lf-f { width: 30px; height: 30px; top: 30px; transform-origin: top; transform: rotateX(-90deg); background: #16a34a; border: 1px solid #166534; }
+        .lf-b { width: 30px; height: 30px; top: -30px; transform-origin: bottom; transform: rotateX(90deg); background: #15803d; border: 1px solid #166534; }
+        .lf-l { width: 30px; height: 30px; left: -30px; transform-origin: right; transform: rotateY(-90deg); background: #16a34a; border: 1px solid #166534; }
+        .lf-r { width: 30px; height: 30px; left: 30px; transform-origin: left; transform: rotateY(90deg); background: #15803d; border: 1px solid #166534; }
+        
+        .t1 { left: 40px; top: 40px; }
+        .t2 { left: 150px; top: 60px; }
+        .t3 { left: 80px; top: 160px; }
+
+        /* 5. Solar Farm */
+        .b-solar { transform-style: preserve-3d; }
+        .solar-part { position: absolute; transform-style: preserve-3d; }
+        .solar-face { position: absolute; box-sizing: border-box; }
+        .s-base { width: 250px; height: 150px; transform: translateZ(5px); }
+        .s-top { width: 250px; height: 150px; background: #e2e8f0; border: 2px solid #cbd5e1; }
+        .s-front { width: 250px; height: 5px; top: 150px; transform-origin: top; transform: rotateX(-90deg); background: #94a3b8; }
+        .s-left { width: 5px; height: 150px; left: -5px; transform-origin: right; transform: rotateY(-90deg); background: #94a3b8; }
+        .panel { width: 80px; height: 100px; }
+        .p-top { width: 80px; height: 100px; background: repeating-linear-gradient(0deg, #1e3a8a, #1e3a8a 10px, #3b82f6 10px, #3b82f6 12px); border: 2px solid #94a3b8; }
+        .p-front { width: 80px; height: 2px; top: 100px; transform-origin: top; transform: rotateX(-90deg); background: #475569; }
+        .p1 { left: 30px; top: 25px; transform: translateZ(20px) rotateX(20deg); }
+        .p2 { left: 140px; top: 25px; transform: translateZ(20px) rotateX(20deg); }
+
+        /* 6. Helipad */
+        .b-helipad { transform-style: preserve-3d; }
+        .h-part { position: absolute; transform-style: preserve-3d; }
+        .h-face { position: absolute; box-sizing: border-box; border: 1px solid #475569; }
+        .h-base { width: 160px; height: 160px; transform: translateZ(200px); }
+        .h-top { width: 160px; height: 160px; background: #1e293b; }
+        .h-front { width: 160px; height: 200px; top: 160px; transform-origin: top; transform: rotateX(-90deg); background: #334155; }
+        .h-back { width: 160px; height: 200px; top: -200px; transform-origin: bottom; transform: rotateX(90deg); background: #0f172a; }
+        .h-left { width: 200px; height: 160px; left: -200px; transform-origin: right; transform: rotateY(-90deg); background: #1e293b; }
+        .h-right { width: 200px; height: 160px; left: 160px; transform-origin: left; transform: rotateY(90deg); background: #475569; }
+        .h-pad { width: 120px; height: 120px; left: 20px; top: 20px; transform: translateZ(201px); }
+        .hp-top { width: 120px; height: 120px; background: #facc15; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 80px; font-weight: bold; color: #1e293b; }
+
+        /* 7. Factory */
+        .b-factory { transform-style: preserve-3d; }
+        .f-part { position: absolute; transform-style: preserve-3d; }
+        .f-face { position: absolute; box-sizing: border-box; border: 1px solid #94a3b8; }
+        .f-base { width: 200px; height: 200px; transform: translateZ(60px); }
+        .f-top { width: 200px; height: 200px; background: #e2e8f0; }
+        .f-front { width: 200px; height: 60px; top: 200px; transform-origin: top; transform: rotateX(-90deg); background: #cbd5e1; }
+        .f-back { width: 200px; height: 60px; top: -60px; transform-origin: bottom; transform: rotateX(90deg); background: #94a3b8; }
+        .f-left { width: 60px; height: 200px; left: -60px; transform-origin: right; transform: rotateY(-90deg); background: #cbd5e1; }
+        .f-right { width: 60px; height: 200px; left: 200px; transform-origin: left; transform: rotateY(90deg); background: #94a3b8; }
+        .pipe { width: 30px; height: 30px; }
+        .pp-top { width: 30px; height: 30px; background: #991b1b; }
+        .pp-front { width: 30px; height: 100px; top: 30px; transform-origin: top; transform: rotateX(-90deg); background: #dc2626; }
+        .pp-left { width: 100px; height: 30px; left: -100px; transform-origin: right; transform: rotateY(-90deg); background: #b91c1c; }
+        .pipe.p1 { left: 40px; top: 80px; transform: translateZ(160px); }
+        .pipe.p2 { left: 130px; top: 80px; transform: translateZ(160px); }
     </style>
 </head>
 
@@ -807,47 +901,12 @@
                     <!-- Letter containers will be injected here via JS -->
                 </div>
 
-                <!-- Creative Scattered Menu -->
-                <nav class="scattered-menu">
-                    <a href="#" class="menu-item" style="top: -60px; left: -20px; --rz: -10deg;">
-                        <span class="menu-indicator"></span>
-                        Bnearda
-                    </a>
-                    <a href="index.html" class="menu-item" style="bottom: -70px; left: 40px; --rz: 5deg;">
-                        <span class="menu-indicator"></span>
-                        Hotsing Pircing
-                    </a>
-                    <a href="#" class="menu-item" style="top: -40px; right: -40px; --rz: 15deg;">
-                        <span class="menu-indicator"></span>
-                        Ptrofolio
-                    </a>
-                    
-                    <!-- Easter Egg Trigger Menu -->
-                    <a href="#" id="dont-click-text" class="menu-item" style="top: -600px; left: 450px; --rz: -25deg; opacity: 0.7; pointer-events: auto; cursor: pointer;">
-                        <span class="menu-indicator"></span>
-                        jangan diklik
-                    </a>
-                    <a href="#" class="menu-item" style="bottom: -80px; right: 20px; --rz: -8deg;">
-                        <span class="menu-indicator"></span>
-                        Cnotact Su
-                    </a>
-                    <a href="#" class="menu-item" style="top: -90px; left: 180px; --rz: -5deg;">
-                        <span class="menu-indicator"></span>
-                        Intrenshpi
-                    </a>
-                    <a href="#" class="menu-item" style="bottom: -110px; left: 260px; --rz: 8deg;">
-                        <span class="menu-indicator"></span>
-                        Bouat
-                    </a>
-                    <a href="#" class="menu-item" style="top: 20px; right: -100px; --rz: -14deg;">
-                        <span class="menu-indicator"></span>
-                        Oru Clinet
-                    </a>
+                <!-- Menus are injected directly into buildings via JS -->
 
-
-                    <!-- Social Media Icons (scattered between Bnearda & Ptrofolio, higher up) -->
+                <div id="social-container" style="position: absolute; transform-style: preserve-3d; z-index: 20;">
+                    <!-- Social Media Icons -->
                     <a href="https://instagram.com/icraft.ds" target="_blank" class="social-item"
-                        style="top: -120px; left: 120px; --rz: 8deg;" title="Instagram">
+                        style="position: absolute; top: -120px; left: 120px; --rz: 8deg;" title="Instagram">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2" y="2" width="20" height="20" rx="5" />
@@ -856,27 +915,27 @@
                         </svg>
                     </a>
                     <a href="https://wa.me/6281234567890" target="_blank" class="social-item"
-                        style="top: -180px; left: 260px; --rz: -5deg;" title="WhatsApp">
+                        style="position: absolute; top: -180px; left: 260px; --rz: -5deg;" title="WhatsApp">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="#64748b">
                             <path
                                 d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                         </svg>
                     </a>
                     <a href="https://github.com/icraft" target="_blank" class="social-item"
-                        style="top: -100px; left: 420px; --rz: 12deg;" title="GitHub">
+                        style="position: absolute; top: -100px; left: 420px; --rz: 12deg;" title="GitHub">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="#64748b">
                             <path
                                 d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                         </svg>
                     </a>
                     <a href="https://linkedin.com/company/icraft" target="_blank" class="social-item"
-                        style="top: -155px; left: 190px; --rz: -12deg;" title="LinkedIn">
+                        style="position: absolute; top: -155px; left: 190px; --rz: -12deg;" title="LinkedIn">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="#64748b">
                             <path
                                 d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
                         </svg>
                     </a>
-                </nav>
+                </div>
             </div>
         </div>
     </div><!-- /#world -->
@@ -1198,55 +1257,184 @@
             logoCont.appendChild(topLogoLayer);
             container.appendChild(logoCont);
 
-            // Generate 3D City Map Background
-            const cityLayer = document.createElement('div');
-            cityLayer.className = 'city-layer';
-            cityLayer.style.position = 'absolute';
-            cityLayer.style.top = '0';
-            cityLayer.style.left = '0';
-            cityLayer.style.width = '100%';
-            cityLayer.style.height = '100%';
-            cityLayer.style.transformStyle = 'preserve-3d';
-            
-            // Procedurally generate buildings
-            const numBuildings = 60;
-            for (let i = 0; i < numBuildings; i++) {
-                // Scatter widely around the map
-                const x = (Math.random() - 0.5) * 4500; 
-                const y = (Math.random() - 0.5) * 4500;
-                
-                // Keep a very large radius clear for the iCraft logo and scattered menu
-                if (Math.abs(x) < 1200 && Math.abs(y) < 1000) continue;
-                
-                const w = 40 + Math.random() * 80; // width
-                const h = 40 + Math.random() * 80; // depth
-                const z = 30 + Math.random() * 250; // height
-                
+            // 3D City Builder Factory
+            const templates = {
+                hq: `
+                    <div class="b-hq">
+                        <div class="hq-part hq-parking">
+                            <div class="hq-part car c1"><div class="hq-face car-body"></div><div class="hq-face car-front"></div><div class="hq-face car-back"></div><div class="hq-face car-left"></div><div class="hq-face car-right"></div><div class="hq-face car-roof"></div></div>
+                            <div class="hq-part car c2"><div class="hq-face car-body"></div><div class="hq-face car-front"></div><div class="hq-face car-back"></div><div class="hq-face car-left"></div><div class="hq-face car-right"></div><div class="hq-face car-roof"></div></div>
+                        </div>
+                        <div class="hq-part hq-tier-1">
+                            <div class="hq-face t1-top"></div><div class="hq-face t1-front"></div><div class="hq-face t1-back"></div><div class="hq-face t1-left"></div><div class="hq-face t1-right"></div>
+                        </div>
+                        <div class="hq-part hq-tower">
+                            <div class="hq-face tow-top"></div><div class="hq-face tow-front"></div><div class="hq-face tow-back"></div><div class="hq-face tow-left"></div><div class="hq-face tow-right"></div>
+                            <div class="hq-sign">iCraftds</div>
+                        </div>
+                    </div>
+                `,
+                datacenter: `
+                    <div class="b-dc">
+                        <div class="dc-part dc-base">
+                            <div class="dc-face dc-top"></div><div class="dc-face dc-front"></div><div class="dc-face dc-back"></div><div class="dc-face dc-left"></div><div class="dc-face dc-right"></div>
+                        </div>
+                    </div>
+                `,
+                tower: `
+                    <div class="b-lab">
+                        <div class="lab-part lab-tower">
+                            <div class="lab-face lab-top"></div><div class="lab-face lab-front"></div><div class="lab-face lab-back"></div><div class="lab-face lab-left"></div><div class="lab-face lab-right"></div>
+                        </div>
+                    </div>
+                `,
+                park: `
+                    <div class="b-park">
+                        <div class="park-part park-base">
+                            <div class="park-face park-top"></div><div class="park-face park-front"></div><div class="park-face park-back"></div><div class="park-face park-left"></div><div class="park-face park-right"></div>
+                        </div>
+                        <div class="park-part tree t1">
+                            <div class="park-part trunk"><div class="park-face tr-top"></div><div class="park-face tr-f"></div><div class="park-face tr-b"></div><div class="park-face tr-l"></div><div class="park-face tr-r"></div></div>
+                            <div class="park-part leaves"><div class="park-face lf-top"></div><div class="park-face lf-f"></div><div class="park-face lf-b"></div><div class="park-face lf-l"></div><div class="park-face lf-r"></div></div>
+                        </div>
+                        <div class="park-part tree t2">
+                            <div class="park-part trunk"><div class="park-face tr-top"></div><div class="park-face tr-f"></div><div class="park-face tr-b"></div><div class="park-face tr-l"></div><div class="park-face tr-r"></div></div>
+                            <div class="park-part leaves"><div class="park-face lf-top"></div><div class="park-face lf-f"></div><div class="park-face lf-b"></div><div class="park-face lf-l"></div><div class="park-face lf-r"></div></div>
+                        </div>
+                        <div class="park-part tree t3">
+                            <div class="park-part trunk"><div class="park-face tr-top"></div><div class="park-face tr-f"></div><div class="park-face tr-b"></div><div class="park-face tr-l"></div><div class="park-face tr-r"></div></div>
+                            <div class="park-part leaves"><div class="park-face lf-top"></div><div class="park-face lf-f"></div><div class="park-face lf-b"></div><div class="park-face lf-l"></div><div class="park-face lf-r"></div></div>
+                        </div>
+                    </div>
+                `,
+                solar: `
+                    <div class="b-solar">
+                        <div class="solar-part s-base"><div class="solar-face s-top"></div><div class="solar-face s-front"></div><div class="solar-face s-back"></div><div class="solar-face s-left"></div><div class="solar-face s-right"></div></div>
+                        <div class="solar-part panel p1"><div class="solar-face p-top"></div><div class="solar-face p-front"></div><div class="solar-face p-left"></div><div class="solar-face p-right"></div></div>
+                        <div class="solar-part panel p2"><div class="solar-face p-top"></div><div class="solar-face p-front"></div><div class="solar-face p-left"></div><div class="solar-face p-right"></div></div>
+                    </div>
+                `,
+                helipad: `
+                    <div class="b-helipad">
+                        <div class="h-part h-base"><div class="h-face h-top"></div><div class="h-face h-front"></div><div class="h-face h-back"></div><div class="h-face h-left"></div><div class="h-face h-right"></div></div>
+                        <div class="h-part h-pad"><div class="h-face hp-top">H</div><div class="h-face hp-front"></div><div class="h-face hp-left"></div><div class="h-face hp-right"></div></div>
+                    </div>
+                `,
+                factory: `
+                    <div class="b-factory">
+                        <div class="f-part f-base"><div class="f-face f-top"></div><div class="f-face f-front"></div><div class="f-face f-back"></div><div class="f-face f-left"></div><div class="f-face f-right"></div></div>
+                        <div class="f-part pipe p1"><div class="f-face pp-top"></div><div class="f-face pp-front"></div><div class="f-face pp-left"></div><div class="f-face pp-right"></div></div>
+                        <div class="f-part pipe p2"><div class="f-face pp-top"></div><div class="f-face pp-front"></div><div class="f-face pp-left"></div><div class="f-face pp-right"></div></div>
+                    </div>
+                `
+            };
+
+            const createBuilding = (type, left, top, scale, menuHtml) => {
                 const b = document.createElement('div');
-                b.className = 'building';
-                b.style.left = `${x}px`;
-                b.style.top = `${y}px`;
-                b.style.setProperty('--w', `${w}px`);
-                b.style.setProperty('--h', `${h}px`);
-                b.style.setProperty('--z', `${z}px`);
+                b.className = 'city-object';
+                b.style.left = `${left}px`;
+                b.style.top = `${top}px`;
+                b.style.transform = `scale(${scale})`;
                 
-                // Randomly add a bit of tech color glow to some buildings
-                if (Math.random() > 0.8) {
-                    b.innerHTML = `
-                        <div class="b-face b-top" style="box-shadow: inset 0 0 20px rgba(239,68,68,0.5);"></div>
-                        <div class="b-face b-front"></div>
-                        <div class="b-face b-right"></div>
-                    `;
-                } else {
-                    b.innerHTML = `
-                        <div class="b-face b-top"></div>
-                        <div class="b-face b-front"></div>
-                        <div class="b-face b-right"></div>
-                    `;
+                // Construct the building HTML
+                let inner = templates[type];
+                
+                // Inject the menu floating next to the building
+                if (menuHtml) {
+                    inner += menuHtml;
                 }
-                cityLayer.appendChild(b);
-            }
-            container.parentElement.insertBefore(cityLayer, container);
+                
+                b.innerHTML = inner;
+                container.parentElement.insertBefore(b, container);
+            };
+
+            // --- ROADS ---
+            const createRoad = (type, left, top, width, height) => {
+                const r = document.createElement('div');
+                r.className = `road road-${type}`;
+                r.style.left = `${left}px`;
+                r.style.top = `${top}px`;
+                r.style.width = `${width}px`;
+                r.style.height = `${height}px`;
+                container.parentElement.insertBefore(r, container);
+            };
+            
+            createRoad('h', -1500, 0, 3000, 80);    /* Main Street */
+            createRoad('h', -1500, 400, 3000, 80);  /* South Street */
+            createRoad('v', -400, -1000, 80, 2000); /* West Ave */
+            createRoad('v', 1050, -1000, 80, 2000); /* East Ave */
+
+            // 7 EXACTLY UNIQUE OBJECTS WITH 7 MENUS DISTRIBUTED AMONG THEM
+            
+            // 1. HQ Building (Main)
+            createBuilding('hq', 1100, -200, 1.2, `
+                <div style="position: absolute; left: 100px; top: 600px; transform: translateZ(100px); transform-style: preserve-3d; pointer-events: none;">
+                    <a href="index.html" class="menu-item" style="--rz: 5deg;">
+                        <span class="menu-indicator"></span>
+                        Hotsing Pircing
+                    </a>
+                </div>
+            `);
+            
+            // 2. Data Center (Right)
+            createBuilding('datacenter', 800, -450, 1.0, `
+                <div style="position: absolute; left: -100px; top: -50px; transform: translateZ(120px); transform-style: preserve-3d; pointer-events: none;">
+                    <a href="#" class="menu-item" style="--rz: -10deg;">
+                        <span class="menu-indicator"></span>
+                        Bnearda
+                    </a>
+                </div>
+            `);
+            
+            // 3. Tech Park (Right)
+            createBuilding('park', 1350, 200, 1.2, `
+                <div style="position: absolute; left: 50px; top: 300px; transform: translateZ(80px); transform-style: preserve-3d; pointer-events: none;">
+                    <a href="#" class="menu-item" style="--rz: -8deg;">
+                        <span class="menu-indicator"></span>
+                        Cnotact Su
+                    </a>
+                </div>
+            `);
+            
+            // 4. Tech Lab Tower (Left)
+            createBuilding('tower', -600, -350, 1.1, `
+                <div style="position: absolute; left: -150px; top: 50px; transform: translateZ(280px); transform-style: preserve-3d; pointer-events: none;">
+                    <a href="portfolio.html" class="menu-item" style="--rz: 15deg;">
+                        <span class="menu-indicator"></span>
+                        Ptrofolio
+                    </a>
+                </div>
+            `);
+            
+            // 5. Solar Farm (Left)
+            createBuilding('solar', -900, 100, 0.9, `
+                <div style="position: absolute; left: 250px; top: 200px; transform: translateZ(100px); transform-style: preserve-3d; pointer-events: none;">
+                    <a href="#" class="menu-item" style="--rz: -14deg;">
+                        <span class="menu-indicator"></span>
+                        Oru Clinet
+                    </a>
+                </div>
+            `);
+            
+            // 6. Helipad (Left)
+            createBuilding('helipad', -400, 500, 1.3, `
+                <div style="position: absolute; left: -100px; top: -50px; transform: translateZ(250px); transform-style: preserve-3d; pointer-events: none;">
+                    <a href="#" class="menu-item" style="--rz: 8deg;">
+                        <span class="menu-indicator"></span>
+                        Bouat
+                    </a>
+                </div>
+            `);
+            
+            // 7. Factory (Left)
+            createBuilding('factory', -850, 650, 1.2, `
+                <div style="position: absolute; left: 250px; top: -50px; transform: translateZ(200px); transform-style: preserve-3d; pointer-events: none;">
+                    <a href="#" class="menu-item" style="--rz: -5deg;">
+                        <span class="menu-indicator"></span>
+                        Intrenshpi
+                    </a>
+                </div>
+            `);
 
             // Populate char data for scanners
             const letters = document.querySelectorAll('.letter-container');
@@ -1496,9 +1684,11 @@
 
         let clickStage = 0;
 
-        dontClickText.addEventListener('click', () => {
-            popup.style.display = 'flex';
-        });
+        if (dontClickText) {
+            dontClickText.addEventListener('click', () => {
+                popup.style.display = 'flex';
+            });
+        }
 
         popupBtn1.addEventListener('click', () => {
             if (clickStage === 0) {
