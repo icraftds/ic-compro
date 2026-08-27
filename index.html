@@ -4,10 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>iCraft 3D Isometric</title>
+    <title>iCraft DS</title>
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
     <style>
         body,
         html {
@@ -124,9 +125,94 @@
         .top-layer {
             /* Crisp edges on top */
             -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4);
-            filter: drop-shadow(0 0 8px rgba(20, 114, 255, 0.4));
-            color: #1472FF;
+            filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.4));
+            color: #ef4444;
         }
+
+        /* ══════ GLITCH & BROKEN EFFECTS ══════ */
+        .glitch-layer {
+            animation: glitch-anim 3s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0%, 5%, 10%, 15%, 100% { transform: translateZ(var(--z, 0)) translateX(0) skewX(0deg); opacity: 1; filter: none; }
+            2% { transform: translateZ(var(--z, 0)) translateX(-2px) skewX(-10deg); filter: drop-shadow(2px 0 red) drop-shadow(-2px 0 cyan); }
+            7% { transform: translateZ(var(--z, 0)) translateX(3px) skewX(5deg); opacity: 0.8; filter: drop-shadow(-2px 0 red); }
+            12% { transform: translateZ(var(--z, 0)) translateX(-1px) skewX(-3deg); filter: drop-shadow(1px 0 cyan); }
+        }
+        
+        .broken-char {
+            transform: translateZ(calc(var(--wave-char) - 10px)) rotateZ(-8deg) rotateY(15deg) !important;
+            opacity: 0.8;
+            transform-origin: bottom center;
+        }
+
+        .letter-container.extreme-jump.wave-hit-char {
+            --wave-char: 120px !important;
+        }
+        .letter-container.extreme-jump.wave-hit-char .shadow-layer {
+            filter: blur(50px) drop-shadow(0 0 50px rgba(239, 68, 68, 1)) !important;
+            opacity: 1 !important;
+            transform: translateZ(calc(-120px)) translateX(-25px) translateY(25px) scale(1.5);
+        }
+        .letter-container.extreme-jump.wave-hit-char .top-layer {
+            animation: extreme-glitch 0.1s infinite !important;
+        }
+        @keyframes extreme-glitch {
+            0% { transform: translateZ(35px) translateX(-15px) skewX(-30deg); filter: drop-shadow(15px 0 red); }
+            100% { transform: translateZ(35px) translateX(15px) skewX(30deg); filter: drop-shadow(-15px 0 cyan); }
+        }
+
+        .bot-worker {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            z-index: 999;
+            animation: bot-bounce 1s infinite alternate cubic-bezier(0.5, 0, 0.5, 1);
+            transform-style: preserve-3d;
+            transform-origin: bottom;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+        }
+        .bot-worker svg { width: 100%; height: 100%; color: #facc15; }
+        @keyframes bot-bounce {
+            0% { transform: translateZ(35px) translateY(0) scaleY(0.9); }
+            100% { transform: translateZ(35px) translateY(-15px) scaleY(1.1); }
+        }
+        
+        .bot-spark {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: #facc15;
+            border-radius: 50%;
+            top: 50%; left: 50%;
+            opacity: 0;
+            animation: sparking 2s infinite;
+        }
+        @keyframes sparking {
+            0%, 90% { opacity: 0; transform: translate(0, 0) scale(1); }
+            92% { opacity: 1; transform: translate(-10px, -10px) scale(1.5); }
+            95% { opacity: 0; transform: translate(-15px, -5px) scale(0); }
+            100% { opacity: 0; }
+        }
+
+        .under-construction-banner {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%) translateZ(40px) rotateX(-15deg);
+            background: repeating-linear-gradient(45deg, #fbbf24, #fbbf24 10px, #0f172a 10px, #0f172a 20px);
+            padding: 8px 30px;
+            color: #ffffff;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            border-radius: 6px;
+            white-space: nowrap;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            border: 2px solid #0f172a;
+        }
+
 
         /* The floating square logo element */
         .floating-logo {
@@ -144,15 +230,15 @@
         }
 
         .box-cyan {
-            background: #00f0ff;
+            background: #fca5a5;
         }
 
         .box-blue {
-            background: #1472FF;
+            background: #ef4444;
         }
 
         .box-dark {
-            background: #0b57d0;
+            background: #991b1b;
         }
 
         .box-blank {
@@ -167,7 +253,7 @@
             color: #111;
             font-weight: 600;
             letter-spacing: 0.5px;
-            font-family: 'Fredoka', sans-serif;
+            font-family: 'Inter', sans-serif;
         }
 
         .ui-bottom-left {
@@ -197,41 +283,47 @@
 
         .scattered-menu .menu-item {
             position: absolute;
-            pointer-events: auto;
-            text-decoration: none;
-            color: #475569;
-            font-size: 16px;
-            font-weight: 600;
-            padding: 12px 24px;
-            background: rgba(255, 255, 255, 0.85);
-            /* Replaced expensive backdrop-filter */
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            border-radius: 12px;
-            transform-style: preserve-3d;
-            transform: translateZ(2px) rotateZ(var(--rz, 0deg)) rotateX(0deg);
-            transform-origin: bottom center;
-            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s, color 0.3s;
-            box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.1);
             display: flex;
             align-items: center;
-            gap: 10px;
-            will-change: transform;
+            gap: 8px;
+            color: #ef4444; /* Changed to red */
+            text-decoration: none;
+            font-family: 'JetBrains Mono', monospace; /* Changed font */
+            font-size: 15px;
+            font-weight: 600;
+            padding: 10px 20px;
+            background: rgba(15, 23, 42, 0.85); /* Dark background */
+            border: 1px dashed rgba(239, 68, 68, 0.5); /* Dashed red border */
+            border-radius: 4px;
+            transform-style: preserve-3d;
+            transform-origin: bottom center;
+            transform: translateZ(2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) skew(-10deg);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s;
+            pointer-events: auto;
+            box-shadow: 2px 2px 0 rgba(239, 68, 68, 0.3);
+            opacity: 0.7;
+            animation: weird-float 3s infinite alternate ease-in-out;
+        }
+
+        @keyframes weird-float {
+            0% { opacity: 0.5; filter: hue-rotate(0deg); }
+            100% { opacity: 0.9; filter: hue-rotate(45deg); transform: translateZ(10px) rotateZ(calc(var(--rz, 0deg) - 5deg)) rotateX(-80deg) skew(10deg); }
         }
 
         .scattered-menu .menu-item.wave-hit {
             transform: translateZ(40px) rotateZ(var(--rz, 0deg)) rotateX(0deg);
-            box-shadow: 0 20px 40px rgba(0, 240, 255, 0.3);
-            border-color: rgba(0, 240, 255, 0.8);
+            box-shadow: 0 20px 40px rgba(252, 165, 165, 0.3);
+            border-color: rgba(252, 165, 165, 0.8);
             background: rgba(255, 255, 255, 0.8);
         }
 
         .scattered-menu .menu-item:hover {
             background: rgba(255, 255, 255, 0.95);
-            color: #1472FF;
-            border-color: #00f0ff;
+            color: #ef4444;
+            border-color: #fca5a5;
             /* Stand up perfectly vertical relative to the grid */
             transform: translateZ(2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) !important;
-            box-shadow: 0 15px 30px rgba(0, 240, 255, 0.2);
+            box-shadow: 0 15px 30px rgba(252, 165, 165, 0.2);
         }
 
         .menu-indicator {
@@ -243,8 +335,8 @@
         }
 
         .scattered-menu .menu-item:hover .menu-indicator {
-            background: #00f0ff;
-            box-shadow: 0 0 10px #00f0ff;
+            background: #fca5a5;
+            box-shadow: 0 0 10px #fca5a5;
             transform: scale(1.5);
         }
 
@@ -252,8 +344,8 @@
         .scanner-h,
         .scanner-v {
             position: absolute;
-            background: rgba(0, 240, 255, 0.8);
-            box-shadow: 0 0 15px #00f0ff, 0 0 30px #1472FF;
+            background: rgba(252, 165, 165, 0.8);
+            box-shadow: 0 0 15px #fca5a5, 0 0 30px #ef4444;
             transition: none;
             /* Driven by JS */
         }
@@ -270,6 +362,54 @@
             height: 100%;
             top: 0;
             left: -10%;
+        }
+
+        /* 3D City Buildings */
+        .building {
+            position: absolute;
+            transform-style: preserve-3d;
+            pointer-events: none; /* Don't interfere with dragging */
+        }
+        .b-face {
+            position: absolute;
+            top: 0; left: 0;
+            border: 1px solid rgba(239, 68, 68, 0.3); /* Stronger tech border */
+            box-sizing: border-box;
+        }
+        .b-top {
+            width: var(--w); height: var(--h);
+            background: 
+                radial-gradient(circle at center, rgba(239, 68, 68, 0.1) 0%, transparent 60%),
+                rgba(250, 250, 255, 0.95);
+            transform: translateZ(var(--z));
+            display: flex; justify-content: center; align-items: center;
+        }
+        .b-top::after {
+            content: '';
+            width: 6px; height: 6px;
+            background: #fca5a5;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ef4444;
+        }
+        .b-front {
+            width: var(--w); height: var(--z);
+            top: var(--h);
+            background: 
+                linear-gradient(to bottom, rgba(239, 68, 68, 0.1) 2px, transparent 2px),
+                rgba(240, 240, 245, 0.95);
+            background-size: 100% 12px; /* Horizontal floor lines */
+            transform-origin: top;
+            transform: rotateX(-90deg);
+        }
+        .b-right {
+            width: var(--z); height: var(--h);
+            left: var(--w);
+            background: 
+                linear-gradient(to right, rgba(239, 68, 68, 0.1) 2px, transparent 2px),
+                rgba(225, 225, 230, 0.95);
+            background-size: 12px 100%; /* Horizontal floor lines (because of rotateY) */
+            transform-origin: left;
+            transform: rotateY(90deg);
         }
 
         /* Terminal UI */
@@ -308,7 +448,7 @@
         }
 
         .terminal-header span:nth-child(3) {
-            background: #22c55e;
+            background: #dc2626;
             margin-right: 0;
         }
 
@@ -316,7 +456,7 @@
             padding: 12px;
             font-family: monospace;
             font-size: 11px;
-            color: #00f0ff;
+            color: #fca5a5;
             line-height: 1.5;
         }
 
@@ -324,7 +464,7 @@
             display: inline-block;
             width: 6px;
             height: 12px;
-            background: #00f0ff;
+            background: #fca5a5;
             animation: blink 1s step-end infinite;
             vertical-align: middle;
             margin-left: 2px;
@@ -368,28 +508,25 @@
 
         #zoom-icon {
             font-size: 15px;
-            color: #1472FF;
+            color: #ef4444;
             line-height: 1;
         }
 
         /* Bottom Center Capsule */
         #bottom-capsule {
             position: fixed;
-            bottom: 24px;
+            bottom: 36px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 9999999;
+            z-index: 100;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 12px;
+            gap: 10px;
             background: rgba(255, 255, 255, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.95);
             border-radius: 999px;
-            padding: 12px 20px 20px 20px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1), inset 0 2px 4px rgba(255, 255, 255, 1);
-            backdrop-filter: blur(20px);
-            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            padding: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         }
         .capsule-btn {
             display: flex;
@@ -397,7 +534,7 @@
             gap: 8px;
             padding: 10px 20px;
             border-radius: 999px;
-            font-family: 'Fredoka', sans-serif;
+            font-family: 'Inter', sans-serif;
             font-size: 14px;
             font-weight: 600;
             text-decoration: none;
@@ -407,7 +544,24 @@
             width: 18px;
             height: 18px;
         }
-
+        .btn-market {
+            background: linear-gradient(135deg, #ef4444, #fca5a5);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.25);
+        }
+        .btn-market:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+        .btn-coffee {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25);
+        }
+        .btn-coffee:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
 
         /* Social Media Scattered Items */
         .scattered-menu .social-item {
@@ -433,21 +587,21 @@
 
         .scattered-menu .social-item:hover {
             transform: translateZ(2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) !important;
-            box-shadow: 0 12px 24px rgba(0, 240, 255, 0.25);
-            border-color: #00f0ff;
+            box-shadow: 0 12px 24px rgba(252, 165, 165, 0.25);
+            border-color: #fca5a5;
         }
 
         .scattered-menu .social-item.wave-hit {
             transform: translateZ(40px) rotateZ(var(--rz, 0deg)) rotateX(0deg);
-            box-shadow: 0 20px 40px rgba(0, 240, 255, 0.3);
-            border-color: rgba(0, 240, 255, 0.8);
+            box-shadow: 0 20px 40px rgba(252, 165, 165, 0.3);
+            border-color: rgba(252, 165, 165, 0.8);
         }
 
         /* Enhanced Corner UI */
         .corner-card {
             position: absolute;
             z-index: 10;
-            font-family: 'Fredoka', sans-serif;
+            font-family: 'Inter', sans-serif;
         }
 
         .stat-row {
@@ -498,7 +652,7 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #22c55e;
+            background: #dc2626;
             margin-right: 6px;
             animation: pulse-glow 2s ease-in-out infinite;
             vertical-align: middle;
@@ -508,11 +662,11 @@
 
             0%,
             100% {
-                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5);
             }
 
             50% {
-                box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+                box-shadow: 0 0 0 6px rgba(220, 38, 38, 0);
             }
         }
 
@@ -527,7 +681,7 @@
         .mini-graph .bar {
             width: 4px;
             border-radius: 2px;
-            background: linear-gradient(to top, #1472FF, #00f0ff);
+            background: linear-gradient(to top, #ef4444, #fca5a5);
             animation: bar-grow 1.5s ease-out forwards;
         }
 
@@ -536,278 +690,110 @@
                 height: 0;
             }
         }
-        
-        .terminal-box {
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 12px;
-            padding: 16px;
-            width: 280px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+
+        /* ══════ RESPONSIVE QUERIES ══════ */
+        @media (max-width: 768px) {
+            .isometric-container {
+                transform: rotateX(50deg) rotateZ(25deg) scale(0.6) !important;
+                margin-left: 0 !important;
+            }
+            .corner-card[style*="top: 36px; left: 40px"] { /* TOP-LEFT */
+                top: 20px !important;
+                left: 20px !important;
+                transform-origin: top left;
+                transform: scale(0.85);
+            }
+            .corner-card[style*="top: 36px; right: 40px"] { /* TOP-RIGHT */
+                top: 20px !important;
+                right: 20px !important;
+                transform-origin: top right;
+                transform: scale(0.85);
+            }
+            .corner-card[style*="bottom: 36px; left: 40px"] { /* BOTTOM-LEFT (Terminal) */
+                bottom: 20px !important;
+                left: 20px !important;
+                transform-origin: bottom left;
+                transform: scale(0.7);
+            }
+            .corner-card[style*="bottom: 36px; right: 40px"] { /* BOTTOM-RIGHT (Brand) */
+                bottom: 20px !important;
+                right: 20px !important;
+                transform-origin: bottom right;
+                transform: scale(0.7);
+            }
+            #bottom-capsule {
+                bottom: 20px !important;
+                transform: translateX(-50%) scale(0.9) !important;
+            }
+            #zoom-indicator {
+                top: 15px !important;
+                transform: translateX(-50%) scale(0.8) !important;
+            }
         }
 
-        .terminal-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
+        @media (max-width: 480px) {
+            .isometric-container {
+                transform: rotateX(50deg) rotateZ(25deg) scale(0.5) !important;
+            }
+            
+            /* TOP-LEFT: Keep visible but smaller */
+            .corner-card[style*="top: 36px; left: 40px"] {
+                top: 15px !important;
+                left: 15px !important;
+                transform: scale(0.65);
+            }
+            .corner-card[style*="top: 36px; left: 40px"] .tech-badges {
+                display: none !important; /* Hide badges to save space */
+            }
 
-        .terminal-header span {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-right: 6px;
-        }
+            /* TOP-RIGHT: Hide completely on phones to avoid overlap */
+            .corner-card[style*="top: 36px; right: 40px"] {
+                display: none !important;
+            }
 
-        .terminal-header span:nth-child(1) {
-            background: #ef4444;
-        }
+            /* BOTTOM-LEFT (Terminal): Hide to save space */
+            .corner-card[style*="bottom: 36px; left: 40px"] { 
+                display: none !important;
+            }
 
-        .terminal-header span:nth-child(2) {
-            background: #f59e0b;
-        }
+            /* BOTTOM-RIGHT (Brand): Keep visible, bottom right */
+            .corner-card[style*="bottom: 36px; right: 40px"] { 
+                bottom: 15px !important;
+                right: 15px !important;
+                transform: scale(0.6);
+            }
+            .corner-card[style*="bottom: 36px; right: 40px"] .stat-row {
+                display: none !important; /* Hide stats, keep just brand name */
+            }
 
-        .terminal-header span:nth-child(3) {
-            background: #22c55e;
+            /* Move capsule higher */
+            #bottom-capsule {
+                bottom: 30px !important; 
+                transform: translateX(-50%) scale(0.75) !important;
+                flex-direction: column;
+                gap: 6px;
+            }
+            
+            /* Make scattered menu tighter */
+            .scattered-menu {
+                transform: scale(0.7) !important;
+                transform-origin: center center !important;
+            }
         }
-
-        .terminal-content {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            line-height: 1.6;
-            color: #a5b4fc;
-            min-height: 60px;
-        }
-
-        .zoom-controls {
-            position: absolute;
-            bottom: 36px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 8px 16px;
-            border-radius: 20px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            z-index: 10;
-        }
-
-        #zoom-value {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            font-weight: 500;
-            color: #0f172a;
-        }
-
-        #zoom-icon {
-            color: #64748b;
-            font-size: 14px;
-        }
-        
-
-        
-        /* Hide capsule when bottom sheet is open */
-        body.sheet-open #bottom-capsule {
-            transform: translateX(-50%) translateY(-330px);
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .capsule-btn {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            border-radius: 999px;
-            padding: 12px 24px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #111111;
-            text-decoration: none;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .capsule-btn svg { width: 18px; height: 18px; }
-        .capsule-btn:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 15px 35px rgba(20, 114, 255, 0.15);
-        }
-        .btn-market { color: #1472FF; }
-        .btn-coffee { color: #f97316; }
-
-        /* Bottom Sheet Modal */
-        .bs-overlay {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);
-            z-index: 999999; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
-        }
-        .bs-overlay.active {
-            opacity: 1; pointer-events: auto;
-        }
-        .bs-container {
-            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%);
-            width: 100%; max-width: 1000px; background: rgba(255,255,255,0.95);
-            border: 1px solid rgba(0,0,0,0.08); border-bottom: none; border-radius: 40px 40px 0 0;
-            padding: 30px 50px 50px; box-sizing: border-box; box-shadow: 0 -20px 50px rgba(0,0,0,0.1);
-            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-            color: #111;
-        }
-        .bs-overlay.active .bs-container {
-            transform: translateX(-50%) translateY(0);
-        }
-        .bs-drag {
-            width: 60px; height: 6px; background: rgba(0,0,0,0.15);
-            border-radius: 10px; margin: 0 auto 30px auto; cursor: pointer;
-        }
-        .bs-header { text-align: center; margin-bottom: 40px; }
-        .bs-header h1 { font-size: 2.5rem; margin: 0 0 10px 0; color: #111; }
-        .bs-header h1 span { color: #1472FF; }
-        .bs-header p { color: #444; margin: 0; }
-        
-        .bs-content { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
-        .bs-info-card {
-            background: #fff; border: 1px solid rgba(0,0,0,0.05); border-radius: 20px;
-            padding: 20px; display: flex; align-items: center; gap: 20px; transition: all 0.3s;
-        }
-        .bs-info-card:hover { transform: translateX(10px); border-color: rgba(20,114,255,0.3); box-shadow: 0 10px 20px rgba(20,114,255,0.1); }
-        .bs-icon {
-            width: 50px; height: 50px; border-radius: 15px; background: rgba(20,114,255,0.1); flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #1472FF;
-        }
-        .bs-details h3 { font-size: 1.1rem; margin: 0 0 5px 0; }
-        .bs-details p { margin: 0; color: #444; font-size: 0.95rem; }
-        
-        .bs-form .form-control {
-            width: 100%; 
-            background: rgba(255, 255, 255, 0.6); 
-            border: 1px solid rgba(0, 0, 0, 0.06); 
-            border-radius: 16px;
-            padding: 16px 16px 16px 48px; 
-            margin-bottom: 20px; 
-            font-family: 'Fredoka', sans-serif; 
-            font-size: 1rem;
-            color: #111;
-            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); 
-            box-sizing: border-box;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02), 0 2px 10px rgba(0,0,0,0.02);
-            backdrop-filter: blur(10px);
-        }
-        .bs-form .form-control::placeholder { color: #888; font-weight: 400; }
-        .bs-form .form-control:focus { 
-            outline: none; 
-            border-color: #1472FF; 
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.01), 0 8px 20px rgba(20,114,255,0.15); 
-            background: #ffffff; 
-            transform: translateY(-2px);
-        }
-        .bs-input-wrapper { position: relative; }
-        .bs-input-icon { 
-            position: absolute; left: 18px; top: 18px; 
-            color: #a1a1aa; font-size: 1.1rem; transition: color 0.4s ease; z-index: 10; pointer-events: none; 
-        }
-        .bs-form .form-control:focus ~ .bs-input-icon, 
-        .bs-form .form-control:focus + .bs-input-icon {
-            color: #1472FF;
-        }
-        .bs-btn-submit {
-            width: 100%; padding: 16px; background: linear-gradient(135deg, #111, #333); color: #fff; border: none; border-radius: 16px;
-            font-family: 'Fredoka', sans-serif; font-size: 1.05rem; font-weight: 600; cursor: pointer; transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        .bs-btn-submit:hover { 
-            background: linear-gradient(135deg, #1472FF, #00f0ff); 
-            transform: translateY(-3px); 
-            box-shadow: 0 10px 25px rgba(20,114,255,0.3); 
-        }
-        
-        @media(max-width: 768px) {
-            .bs-content { grid-template-columns: 1fr; gap: 20px; }
-            .bs-container { max-height: 85vh; overflow-y: auto; padding: 20px 25px 30px; border-radius: 30px 30px 0 0; }
-        }
-
-
-        #bottom-capsule.capsule-elevated {
-            z-index: 9999999 !important; /* Ensure it stays above the overlay when needed */
-        }
-
-
-        /* Climbing Coffee Animation */
-        @keyframes climbBack {
-            0% { transform: translate(var(--dx), var(--dy)) rotate(45deg); }
-            12% { transform: translate(calc(var(--dx) * 0.88), calc(var(--dy) * 0.88)) rotate(15deg); }
-            25% { transform: translate(calc(var(--dx) * 0.75), calc(var(--dy) * 0.75)) rotate(-15deg); }
-            37% { transform: translate(calc(var(--dx) * 0.62), calc(var(--dy) * 0.62)) rotate(15deg); }
-            50% { transform: translate(calc(var(--dx) * 0.50), calc(var(--dy) * 0.50)) rotate(-15deg); }
-            62% { transform: translate(calc(var(--dx) * 0.38), calc(var(--dy) * 0.38)) rotate(15deg); }
-            75% { transform: translate(calc(var(--dx) * 0.25), calc(var(--dy) * 0.25)) rotate(-15deg); }
-            88% { transform: translate(calc(var(--dx) * 0.12), calc(var(--dy) * 0.12)) rotate(15deg); }
-            100% { transform: translate(0, 0) rotate(0deg); }
-        }
-        .climbing-coffee {
-            animation: climbBack 2s linear forwards !important;
-        }
-
-
-        /* --- OUR CLIENTS IN-PAGE BOTTOM SHEET --- */
-        #ourClientSheetOverlay {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0,0,0,0.4); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-            z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
-        }
-        #ourClientSheetOverlay.active { opacity: 1; pointer-events: auto; }
-
-        #ourClientSheet {
-            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%);
-            width: 100%; max-width: 1100px; max-height: 85vh; overflow-y: auto;
-            background: #ffffff;
-            border-radius: 40px 40px 0 0;
-            padding: 30px 40px 60px; box-sizing: border-box;
-            box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.1);
-            z-index: 1001; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-            font-family: 'Fredoka', sans-serif;
-        }
-        #ourClientSheet.active { transform: translateX(-50%) translateY(0); }
-        #ourClientSheet::-webkit-scrollbar { width: 6px; }
-        #ourClientSheet::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
-
-        .sheet-drag-handle { width: 50px; height: 5px; background: #e2e8f0; border-radius: 10px; margin: 0 auto 30px; cursor: pointer; transition: background 0.3s; }
-        .sheet-drag-handle:hover { background: #cbd5e1; }
-        .sheet-header-box { text-align: center; margin-bottom: 40px; }
-        .sheet-header-box h2 { font-family: 'Fredoka', sans-serif; font-size: 2.5rem; color: #0f172a; margin: 0 0 10px; }
-        .sheet-header-box p { font-size: 1.05rem; color: #64748b; max-width: 600px; margin: 0 auto; line-height: 1.6; }
-
-        /* Marquee / Logos */
-        .sheet-marquee { display: flex; overflow: hidden; gap: 40px; padding: 20px 0; margin-bottom: 50px; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
-        .sheet-marquee-inner { display: flex; gap: 40px; animation: scroll-left 25s linear infinite; }
-        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(calc(-50% - 20px)); } }
-        .sheet-logo-item { display: flex; align-items: center; gap: 12px; font-family: 'Fredoka', sans-serif; font-size: 1.4rem; font-weight: 600; color: #cbd5e1; transition: all 0.3s ease; }
-        .sheet-logo-item i { font-size: 2rem; }
-        .sheet-logo-item:hover { color: #1472FF; transform: scale(1.05); }
-
-        /* Bento Cards */
-        .sheet-bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-        .sheet-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s ease; }
-        .sheet-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.04); border-color: #cbd5e1; background: #ffffff; }
-        .sheet-card.large { grid-column: span 2; }
-        .sheet-quote-icon { font-size: 1.5rem; color: #1472FF; opacity: 0.3; margin-bottom: 15px; }
-        .sheet-review { font-size: 1.05rem; color: #334155; line-height: 1.7; font-style: normal; font-weight: 500; margin-bottom: 25px; }
-        .sheet-author { display: flex; align-items: center; gap: 15px; }
-        .sheet-avatar { width: 45px; height: 45px; border-radius: 50%; background: #eff6ff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #1472FF; font-weight: 700; font-family: 'Fredoka', sans-serif; }
-        .sheet-author-info h4 { margin: 0 0 3px; font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: #0f172a; }
-        .sheet-author-info p { margin: 0; font-size: 0.85rem; color: #64748b; }
-        @media (max-width: 768px) { .sheet-bento { grid-template-columns: 1fr; } .sheet-card.large { grid-column: span 1; } }
     </style>
-
 </head>
 
 <body>
+    <!-- Easter Egg Elements -->
+    <div id="jumpscare-popup" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; justify-content:center; align-items:center; flex-direction:column; text-align:center; color:white; font-family:'Fredoka', sans-serif;">
+        <div id="popup-content" style="background:#1e293b; padding:40px; border-radius:12px; border:2px solid #ef4444; max-width:400px; box-shadow: 0 0 40px rgba(239, 68, 68, 0.4);">
+            <h2 id="popup-text" style="margin-top:0; color:#fca5a5; font-size:24px;">jangan diklik!!</h2>
+            <button id="popup-btn1" style="margin-top:20px; padding:10px 20px; background:#ef4444; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-family:'Inter', sans-serif;">udah ini juga jangan diklik</button>
+        </div>
+        <img id="jumpscare-img" src="poto.png" style="display:none; width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; z-index:10000;" alt="Surprise!">
+        <!-- Using a public scream audio file as placeholder -->
+        <audio id="jumpscare-audio" src="https://www.myinstants.com/media/sounds/fnaf-2-jumpscare-sound.mp3"></audio>
+    </div>
 
     <div id="world">
         <div class="grid-bg">
@@ -825,61 +811,67 @@
                 <nav class="scattered-menu">
                     <a href="#" class="menu-item" style="top: -60px; left: -20px; --rz: -10deg;">
                         <span class="menu-indicator"></span>
-                        Beranda
+                        Bnearda
                     </a>
-                    <a href="pricing.html" class="menu-item" style="bottom: -70px; left: 40px; --rz: 5deg;">
+                    <a href="index.html" class="menu-item" style="bottom: -70px; left: 40px; --rz: 5deg;">
                         <span class="menu-indicator"></span>
-                        Hosting Pricing
+                        Hotsing Pircing
                     </a>
-                    <a href="portfolio.html" class="menu-item" style="top: -40px; right: -40px; --rz: 15deg;">
+                    <a href="#" class="menu-item" style="top: -40px; right: -40px; --rz: 15deg;">
                         <span class="menu-indicator"></span>
-                        Portfolio
+                        Ptrofolio
                     </a>
-                    <a id="open-contact-sheet" class="menu-item" style="bottom: -80px; right: 20px; --rz: -8deg; cursor: pointer;">
+                    
+                    <!-- Easter Egg Trigger Menu -->
+                    <a href="#" id="dont-click-text" class="menu-item" style="top: -600px; left: 450px; --rz: -25deg; opacity: 0.7; pointer-events: auto; cursor: pointer;">
                         <span class="menu-indicator"></span>
-                        Contact Us
+                        jangan diklik
                     </a>
-                    <a href="internship.html" class="menu-item" style="top: -90px; left: 180px; --rz: -5deg;">
+                    <a href="#" class="menu-item" style="bottom: -80px; right: 20px; --rz: -8deg;">
                         <span class="menu-indicator"></span>
-                        Internship
+                        Cnotact Su
                     </a>
-                    <a href="about.html" class="menu-item" style="bottom: -110px; left: 260px; --rz: 8deg;">
+                    <a href="#" class="menu-item" style="top: -90px; left: 180px; --rz: -5deg;">
                         <span class="menu-indicator"></span>
-                        About
+                        Intrenshpi
                     </a>
-                    <a href="#" onclick="openOurClients(event)" class="menu-item" style="top: 20px; right: -100px; --rz: -14deg;">
+                    <a href="#" class="menu-item" style="bottom: -110px; left: 260px; --rz: 8deg;">
                         <span class="menu-indicator"></span>
-                        Our Client
+                        Bouat
+                    </a>
+                    <a href="#" class="menu-item" style="top: 20px; right: -100px; --rz: -14deg;">
+                        <span class="menu-indicator"></span>
+                        Oru Clinet
                     </a>
 
 
-                    <!-- Social Media Icons (scattered between Beranda & Portfolio, higher up) -->
+                    <!-- Social Media Icons (scattered between Bnearda & Ptrofolio, higher up) -->
                     <a href="https://instagram.com/icraft.ds" target="_blank" class="social-item"
                         style="top: -120px; left: 120px; --rz: 8deg;" title="Instagram">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4405F" stroke-width="2"
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2" y="2" width="20" height="20" rx="5" />
                             <circle cx="12" cy="12" r="5" />
-                            <circle cx="17.5" cy="6.5" r="1.5" fill="#E4405F" stroke="none" />
+                            <circle cx="17.5" cy="6.5" r="1.5" fill="#64748b" stroke="none" />
                         </svg>
                     </a>
                     <a href="https://wa.me/6281234567890" target="_blank" class="social-item"
                         style="top: -180px; left: 260px; --rz: -5deg;" title="WhatsApp">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#64748b">
                             <path
                                 d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                         </svg>
                     </a>
                     <a href="https://github.com/icraft" target="_blank" class="social-item"
                         style="top: -100px; left: 420px; --rz: 12deg;" title="GitHub">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#333">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#64748b">
                             <path
                                 d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
                         </svg>
                     </a>
                     <a href="https://linkedin.com/company/icraft" target="_blank" class="social-item"
                         style="top: -155px; left: 190px; --rz: -12deg;" title="LinkedIn">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#0A66C2">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#64748b">
                             <path
                                 d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
                         </svg>
@@ -896,33 +888,43 @@
     </div>
 
     <!-- ═══════ BOTTOM-CENTER: Action Capsule ═══════ -->
+    <div id="bottom-capsule">
+        <a href="#" class="capsule-btn btn-market">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            ssstt
+        </a>
+        <a href="#" class="capsule-btn btn-coffee">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+            ngpoi ludu gias
+        </a>
+    </div>
 
     <!-- ═══════ TOP-LEFT: Brand Hero ═══════ -->
     <div class="corner-card" style="top: 36px; left: 40px; max-width: 320px;">
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
             <div
-                style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #1472FF, #00f0ff); display: flex; align-items: center; justify-content: center;">
+                style="width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #ef4444, #fca5a5); display: flex; align-items: center; justify-content: center;">
                 <span
                     style="color: white; font-weight: 700; font-size: 16px; font-family: 'Fredoka', sans-serif;">iC</span>
             </div>
             <div>
                 <div
-                    style="font-size: 11px; color: #1472FF; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
-                    Software House</div>
+                    style="font-size: 11px; color: #ef4444; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
+                    CRTIICAL ERORR</div>
                 <div style="font-size: 10px; color: #94a3b8; font-family: 'JetBrains Mono', monospace;">Bandung,
                     Indonesia</div>
             </div>
         </div>
         <div
             style="font-size: 26px; font-family: 'Fredoka', sans-serif; color: #0f172a; line-height: 1.25; margin-bottom: 14px;">
-            Crafting Digital<br>Experiences.
+            Stysme Erorr:<br>Croe offilne.
         </div>
         <div class="tech-badges">
-            <span class="tech-badge" style="background: rgba(20,114,255,0.1); color: #1472FF;">React</span>
-            <span class="tech-badge" style="background: rgba(0,240,255,0.1); color: #0891b2;">Next.js</span>
-            <span class="tech-badge" style="background: rgba(34,197,94,0.1); color: #16a34a;">Node.js</span>
-            <span class="tech-badge" style="background: rgba(139,92,246,0.1); color: #7c3aed;">Flutter</span>
-            <span class="tech-badge" style="background: rgba(249,115,22,0.1); color: #ea580c;">Laravel</span>
+            <span class="tech-badge" style="background: rgba(239, 68, 68,0.1); color: #ef4444;">hai</span>
+            <span class="tech-badge" style="background: rgba(252, 165, 165,0.1); color: #0891b2;">tunggu ya</span>
+            <span class="tech-badge" style="background: rgba(220, 38, 38,0.1); color: #16a34a;">kita akan bertemu nanti</span>
+            <span class="tech-badge" style="background: rgba(139,92,246,0.1); color: #7c3aed;">lopyu ol</span>
+            <span class="tech-badge" style="background: rgba(249,115,22,0.1); color: #ea580c;">kanzlerisasi</span>
         </div>
     </div>
 
@@ -931,7 +933,7 @@
         <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 12px;">
             <span class="pulse-dot"></span>
             <span
-                style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #22c55e; font-weight: 500;">ALL
+                style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #dc2626; font-weight: 500;">ALL
                 SYSTEMS OPERATIONAL</span>
         </div>
         <div id="live-clock"
@@ -942,210 +944,68 @@
             WIB (UTC+7)</div>
         <div class="stat-row" style="justify-content: flex-end;">
             <div class="stat-box">
-                <div class="stat-value" style="color: #1472FF;">99.9<span style="font-size: 12px;">%</span></div>
+                <div class="stat-value" style="color: #ef4444;">99.9<span style="font-size: 12px;">%</span></div>
                 <div class="stat-label">Uptime</div>
             </div>
             <div class="stat-box">
-                <div class="stat-value" style="color: #22c55e;">42<span style="font-size: 12px;">ms</span></div>
+                <div class="stat-value" style="color: #dc2626;">42<span style="font-size: 12px;">ms</span></div>
                 <div class="stat-label">Latency</div>
             </div>
         </div>
     </div>
 
-
+    <!-- ═══════ BOTTOM-LEFT: Terminal ═══════ -->
+    <div class="corner-card" style="bottom: 36px; left: 40px;">
+        <div class="terminal-box">
+            <div class="terminal-header">
+                <span></span><span></span><span></span>
+                <div
+                    style="margin-left: 10px; color: #94a3b8; font-size: 10px; font-family: 'JetBrains Mono', monospace;">
+                    bash — icraft-core</div>
+            </div>
+            <div class="terminal-content" id="typing-text"></div>
+        </div>
+    </div>
 
     <!-- ═══════ BOTTOM-RIGHT: Brand + Stats ═══════ -->
     <div class="corner-card" style="bottom: 36px; right: 40px; text-align: right;">
         <div
             style="font-size: 28px; font-weight: 700; color: #0f172a; font-family: 'Fredoka', sans-serif; line-height: 1;">
-            iCraft<span style="color: #1472FF;">.id</span></div>
+            iCraft<span style="color: #ef4444;">.id</span></div>
         <div style="color: #64748b; font-size: 11px; font-weight: 500; margin-top: 4px; letter-spacing: 0.5px;">
             Development Collective — Est. 2020</div>
 
         <div class="stat-row" style="justify-content: flex-end; margin-top: 14px;">
             <div class="stat-box">
-                <div class="stat-value" style="color: #1472FF;">50<span style="color: #64748b;">+</span></div>
+                <div class="stat-value" id="client-counter">0</div>
+                <div class="stat-label">Clients</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">120<span style="font-size: 12px; color: #94a3b8;">+</span></div>
                 <div class="stat-label">Projects</div>
             </div>
             <div class="stat-box">
-                <div class="stat-value" style="color: #1472FF;">20<span style="color: #64748b;">+</span></div>
-                <div class="stat-label">Clients</div>
+                <div class="stat-value">4.9<span style="font-size: 12px;">★</span></div>
+                <div class="stat-label">Rating</div>
             </div>
         </div>
-    </div>
 
-
-    
-
-
-    <div class="zoom-controls">
-        <span id="zoom-icon">⊕</span>
-        <span id="zoom-value">1.0×</span>
-    </div>
-
-    <style>
-        .btn-3d-pill {
-            background: linear-gradient(90deg, #188bf6 0%, #00d2ff 100%);
-            border: 4px solid #ffffff;
-            border-radius: 999px;
-            padding: 12px 24px;
-            font-family: 'Fredoka', sans-serif;
-            cursor: pointer;
-            color: #ffffff !important;
-            font-weight: 800;
-            font-size: 15px;
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 6px 0 #0093e9, 0 10px 20px rgba(24,139,246,0.25);
-            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
-            text-decoration: none;
-            white-space: nowrap;
-        }
-        .btn-3d-pill:hover {
-            transform: translateY(2px);
-            box-shadow: 0 4px 0 #0093e9, 0 12px 24px rgba(24,139,246,0.35);
-            filter: brightness(1.05);
-        }
-        .btn-3d-pill:active {
-            transform: translateY(6px);
-            box-shadow: 0 0px 0 #0093e9, 0 4px 8px rgba(24,139,246,0.25);
-        }
-        .btn-3d-pill i, .btn-3d-pill svg {
-            font-size: 20px;
-            width: 20px;
-            height: 20px;
-        }
-        
-        .btn-3d-pill.btn-market {
-            background: linear-gradient(90deg, #8B5CF6 0%, #C084FC 100%);
-            box-shadow: 0 6px 0 #6D28D9, 0 10px 20px rgba(139,92,246,0.25);
-        }
-        .btn-3d-pill.btn-market:hover {
-            box-shadow: 0 4px 0 #6D28D9, 0 12px 24px rgba(139,92,246,0.35);
-        }
-        .btn-3d-pill.btn-market:active {
-            box-shadow: 0 0px 0 #6D28D9, 0 4px 8px rgba(139,92,246,0.25);
-        }
-        
-        .btn-3d-pill.btn-coffee {
-            background: linear-gradient(90deg, #F97316 0%, #FBBF24 100%);
-            box-shadow: 0 6px 0 #C2410C, 0 10px 20px rgba(249,115,22,0.25);
-        }
-        .btn-3d-pill.btn-coffee:hover {
-            box-shadow: 0 4px 0 #D97706, 0 12px 24px rgba(245,158,11,0.35);
-        }
-        .btn-3d-pill.btn-coffee:active {
-            box-shadow: 0 0px 0 #C2410C, 0 4px 8px rgba(249,115,22,0.25);
-        }
-
-        /* --- OUR CLIENTS IN-PAGE BOTTOM SHEET --- */
-        #ourClientSheetOverlay {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0,0,0,0.4); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-            z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
-        }
-        #ourClientSheetOverlay.active { opacity: 1; pointer-events: auto; }
-
-        #ourClientSheet {
-            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%);
-            width: 100%; max-width: 1100px; max-height: calc(100vh - 180px); overflow-y: auto;
-            background: #ffffff;
-            border-radius: 40px 40px 0 0;
-            padding: 30px 40px 60px; box-sizing: border-box;
-            box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.1);
-            z-index: 1001; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-            font-family: 'Fredoka', sans-serif;
-        }
-        #ourClientSheet.active { transform: translateX(-50%) translateY(0); }
-        #ourClientSheet::-webkit-scrollbar { width: 6px; }
-        #ourClientSheet::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
-
-        .sheet-drag-handle { width: 50px; height: 5px; background: #e2e8f0; border-radius: 10px; margin: 0 auto 30px; cursor: pointer; transition: background 0.3s; }
-        .sheet-drag-handle:hover { background: #cbd5e1; }
-        .sheet-header-box { text-align: center; margin-bottom: 40px; }
-        .sheet-header-box h2 { font-family: 'Fredoka', sans-serif; font-size: 2.5rem; color: #0f172a; margin: 0 0 10px; }
-        .sheet-header-box p { font-size: 1.05rem; color: #64748b; max-width: 600px; margin: 0 auto; line-height: 1.6; }
-
-        /* Marquee / Logos */
-        .sheet-marquee { display: flex; overflow: hidden; gap: 40px; padding: 20px 0; margin-bottom: 50px; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
-        .sheet-marquee-inner { display: flex; gap: 40px; animation: scroll-left 25s linear infinite; }
-        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(calc(-50% - 20px)); } }
-        .sheet-logo-item { display: flex; align-items: center; gap: 12px; font-family: 'Fredoka', sans-serif; font-size: 1.4rem; font-weight: 600; color: #cbd5e1; transition: all 0.3s ease; }
-        .sheet-logo-item i { font-size: 2rem; }
-        .sheet-logo-item:hover { color: #1472FF; transform: scale(1.05); }
-
-        /* Bento Cards */
-        .sheet-bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-        .sheet-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s ease; }
-        .sheet-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.04); border-color: #cbd5e1; background: #ffffff; }
-        .sheet-card.large { grid-column: span 2; }
-        .sheet-quote-icon { font-size: 1.5rem; color: #1472FF; opacity: 0.3; margin-bottom: 15px; }
-        .sheet-review { font-size: 1.05rem; color: #334155; line-height: 1.7; font-style: normal; font-weight: 500; margin-bottom: 25px; }
-        .sheet-author { display: flex; align-items: center; gap: 15px; }
-        .sheet-avatar { width: 45px; height: 45px; border-radius: 50%; background: #eff6ff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #1472FF; font-weight: 700; font-family: 'Fredoka', sans-serif; }
-        .sheet-author-info h4 { margin: 0 0 3px; font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: #0f172a; }
-        .sheet-author-info p { margin: 0; font-size: 0.85rem; color: #64748b; }
-        @media (max-width: 768px) { .sheet-bento { grid-template-columns: 1fr; } .sheet-card.large { grid-column: span 1; } }
-    </style>
-
-    <!-- ═══════ BOTTOM-CENTER: Action Capsule ═══════ -->
-    <div id="bottom-capsule">
-        <a href="icgamez.html" class="btn-3d-pill btn-market">
-            <i class="fa-solid fa-rocket" style="transform: rotate(-15deg);"></i> IC GAME-Z
-        </a>
-        <a href="icmarket.html" class="btn-3d-pill">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-            IC MARKET
-        </a>
-        <a href="buyuscoffee.html" class="btn-3d-pill btn-coffee">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
-            BUY US COFFEE
-        </a>
-    </div>
-
-    <!-- Bottom Sheet Overlay -->
-    <div class="bs-overlay" id="bs-overlay">
-        <div class="bs-container" id="bs-container">
-            <div class="bs-drag" id="bs-drag"></div>
-            <div class="bs-header">
-                <h1>Hubungi <span>Kami</span></h1>
-                <p>Ada proyek luar biasa yang ingin dibangun? Mari diskusikan bersama.</p>
-            </div>
-            <div class="bs-content">
-                <div class="bs-info">
-                    <div class="bs-info-card" style="margin-bottom: 15px;">
-                        <div class="bs-icon"><i class="fa-solid fa-envelope"></i></div>
-                        <div class="bs-details"><h3>Email</h3><p>icraft.digitals@gmail.com</p></div>
-                    </div>
-                    <div class="bs-info-card" style="margin-bottom: 15px;">
-                        <div class="bs-icon"><i class="fa-brands fa-whatsapp"></i></div>
-                        <div class="bs-details"><h3>WhatsApp</h3><p>+62 851-7426-4123</p></div>
-                    </div>
-                    <div class="bs-info-card">
-                        <div class="bs-icon"><i class="fa-solid fa-building"></i></div>
-                        <div class="bs-details"><h3>Alamat Kantor</h3><p style="line-height: 1.4; font-size: 0.85rem;">Jl. Mitra Sejati Raya C2 No.5, Cinunuk, Kec. Cileunyi, Kab. Bandung, Jawa Barat 40624</p></div>
-                    </div>
-                </div>
-                <div class="bs-form">
-                    <div class="bs-input-wrapper">
-                        <input type="text" class="form-control" placeholder="Nama Lengkap">
-                        <i class="fa-solid fa-user bs-input-icon"></i>
-                    </div>
-                    <div class="bs-input-wrapper">
-                        <input type="email" class="form-control" placeholder="Alamat Email">
-                        <i class="fa-regular fa-envelope bs-input-icon"></i>
-                    </div>
-                    <div class="bs-input-wrapper">
-                        <textarea class="form-control" placeholder="Pesan atau detail proyek..." style="min-height: 100px; resize: none;"></textarea>
-                        <i class="fa-regular fa-message bs-input-icon"></i>
-                    </div>
-                    <button class="bs-btn-submit">Kirim Pesan <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i></button>
-                </div>
-            </div>
+        <div class="mini-graph">
+            <div class="bar" style="height: 12px; animation-delay: 0s;"></div>
+            <div class="bar" style="height: 18px; animation-delay: 0.05s;"></div>
+            <div class="bar" style="height: 10px; animation-delay: 0.1s;"></div>
+            <div class="bar" style="height: 24px; animation-delay: 0.15s;"></div>
+            <div class="bar" style="height: 16px; animation-delay: 0.2s;"></div>
+            <div class="bar" style="height: 28px; animation-delay: 0.25s;"></div>
+            <div class="bar" style="height: 20px; animation-delay: 0.3s;"></div>
+            <div class="bar" style="height: 14px; animation-delay: 0.35s;"></div>
+            <div class="bar" style="height: 22px; animation-delay: 0.4s;"></div>
+            <div class="bar" style="height: 30px; animation-delay: 0.45s;"></div>
+            <div class="bar" style="height: 18px; animation-delay: 0.5s;"></div>
+            <div class="bar" style="height: 26px; animation-delay: 0.55s;"></div>
+        </div>
+        <div id="current-date"
+            style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #94a3b8; margin-top: 8px; letter-spacing: 1px;">
         </div>
     </div>
 
@@ -1155,9 +1015,7 @@
         const today = new Date();
         const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-        if (dateEl) {
-            dateEl.textContent = `${days[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
-        }
+        dateEl.textContent = `${days[today.getDay()]}, ${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
 
         // Live clock
         function updateClock() {
@@ -1175,7 +1033,6 @@
         let counterTarget = 85;
         let counterVal = 0;
         function animateCounter() {
-            if (!counterEl) return;
             if (counterVal < counterTarget) {
                 counterVal += Math.ceil((counterTarget - counterVal) / 12);
                 if (counterVal > counterTarget) counterVal = counterTarget;
@@ -1189,7 +1046,7 @@
         document.fonts.ready.then(() => {
             const container = document.getElementById('text-container');
             const depth = 35;
-            const textStr = 'iCraft';
+            const textStr = 'iCarft';
 
             // Measure text metrics with EXACT font styling
             const hiddenWord = document.createElement('div');
@@ -1231,7 +1088,7 @@
 
                 const shadow = document.createElement('div');
                 shadow.className = 'text-layer shadow-layer';
-                shadow.innerHTML = `<span style="letter-spacing: 0.05em; color: transparent; text-shadow: 0px 0px 20px rgba(20,114,255, 0.6), -30px 30px 50px rgba(0,240,255, 0.4), 20px -20px 50px rgba(11,87,208, 0.3);">${metric.char}</span>`;
+                shadow.innerHTML = `<span style="letter-spacing: 0.05em; color: transparent; text-shadow: 0px 0px 20px rgba(239, 68, 68, 0.6), -30px 30px 50px rgba(252, 165, 165, 0.4), 20px -20px 50px rgba(153, 27, 27, 0.3);">${metric.char}</span>`;
                 letterCont.appendChild(shadow);
 
                 for (let i = 1; i < depth; i++) {
@@ -1242,7 +1099,7 @@
                     const progress = i / depth;
                     const bgSize = `${wordWidth * 3}px 100%`;
                     const bgPosX = -metric.left + (progress * wordWidth * 1.2);
-                    const bgStyle = `background: linear-gradient(90deg, #0b57d0 0%, #1472FF 50%, #0b57d0 100%); background-size: ${bgSize}; background-position: ${bgPosX}px 0; -webkit-background-clip: text; color: transparent; display: inline-block;`;
+                    const bgStyle = `background: linear-gradient(90deg, #991b1b 0%, #ef4444 50%, #991b1b 100%); background-size: ${bgSize}; background-position: ${bgPosX}px 0; -webkit-background-clip: text; color: transparent; display: inline-block;`;
 
                     layer.innerHTML = `
                     <div style="position:relative; display:flex; justify-content:center; align-items:center; width:100%; height:100%;">
@@ -1253,10 +1110,12 @@
                 }
 
                 const topLayer = document.createElement('div');
-                topLayer.className = 'text-layer top-layer';
+                let extraClass = '';
+                if (idx === 1 || idx === 3) extraClass = 'glitch-layer';
+                topLayer.className = `text-layer top-layer ${extraClass}`;
                 topLayer.style.transform = `translateZ(${depth}px)`;
 
-                let topStyle = metric.char === 'i' ? `background: linear-gradient(to bottom, #00f0ff 0%, #00f0ff 32%, #1472FF 32%, #1472FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;` : `color: #1472FF;`;
+                let topStyle = metric.char === 'i' ? `background: linear-gradient(to bottom, #fca5a5 0%, #fca5a5 32%, #ef4444 32%, #ef4444 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;` : `color: #ef4444;`;
 
                 topLayer.innerHTML = `
                 <div style="position:relative; display:flex; justify-content:center; align-items:center; width:100%; height:100%;">
@@ -1264,8 +1123,40 @@
                 </div>
             `;
                 letterCont.appendChild(topLayer);
+                
+                // Add extreme jump to C and r
+                if (metric.char.toLowerCase() === 'c' || metric.char.toLowerCase() === 'r') {
+                    letterCont.classList.add('extreme-jump');
+                }
+
+                // Make some letters completely broken
+                if (idx === 2 || idx === 4) {
+                    letterCont.classList.add('broken-char');
+                }
+
+                // Add tiny playing/fixing bots on some letters
+                if (idx === 1 || idx === 4) {
+                    const bot = document.createElement('div');
+                    bot.className = 'bot-worker';
+                    bot.style.top = '10px';
+                    bot.style.left = idx === 1 ? '50px' : '30px';
+                    bot.innerHTML = `
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v2h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-2H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2V8a2 2 0 0 1 2-2h3V4a2 2 0 0 1 2-2zm-3 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
+                        </svg>
+                        <div class="bot-spark"></div>
+                    `;
+                    letterCont.appendChild(bot);
+                }
+
                 container.appendChild(letterCont);
             });
+
+            // Under construction banner
+            const banner = document.createElement('div');
+            banner.className = 'under-construction-banner';
+            banner.textContent = 'THE WBE IS UDENR CNOTSRUCTION';
+            container.appendChild(banner);
 
             // Add independent container for floating logo
             const lastMetric = letterMetrics[letterMetrics.length - 1];
@@ -1285,8 +1176,8 @@
                 layer.innerHTML = `
                 <div style="position:relative; width:100%; height:100%;">
                     <div class="floating-logo" style="top: 25px; left: 0;">
-                        <div class="box-blank"></div><div style="background: #00c4d1;"></div><div style="background: #00c4d1;"></div>
-                        <div style="background: #073a8c;"></div><div style="background: #0b57d0;"></div><div style="background: #00c4d1;"></div>
+                        <div class="box-blank"></div><div style="background: #fca5a5;"></div><div style="background: #fca5a5;"></div>
+                        <div style="background: #073a8c;"></div><div style="background: #991b1b;"></div><div style="background: #fca5a5;"></div>
                     </div>
                 </div>
             `;
@@ -1307,6 +1198,56 @@
             logoCont.appendChild(topLogoLayer);
             container.appendChild(logoCont);
 
+            // Generate 3D City Map Background
+            const cityLayer = document.createElement('div');
+            cityLayer.className = 'city-layer';
+            cityLayer.style.position = 'absolute';
+            cityLayer.style.top = '0';
+            cityLayer.style.left = '0';
+            cityLayer.style.width = '100%';
+            cityLayer.style.height = '100%';
+            cityLayer.style.transformStyle = 'preserve-3d';
+            
+            // Procedurally generate buildings
+            const numBuildings = 60;
+            for (let i = 0; i < numBuildings; i++) {
+                // Scatter widely around the map
+                const x = (Math.random() - 0.5) * 4500; 
+                const y = (Math.random() - 0.5) * 4500;
+                
+                // Keep a very large radius clear for the iCraft logo and scattered menu
+                if (Math.abs(x) < 1200 && Math.abs(y) < 1000) continue;
+                
+                const w = 40 + Math.random() * 80; // width
+                const h = 40 + Math.random() * 80; // depth
+                const z = 30 + Math.random() * 250; // height
+                
+                const b = document.createElement('div');
+                b.className = 'building';
+                b.style.left = `${x}px`;
+                b.style.top = `${y}px`;
+                b.style.setProperty('--w', `${w}px`);
+                b.style.setProperty('--h', `${h}px`);
+                b.style.setProperty('--z', `${z}px`);
+                
+                // Randomly add a bit of tech color glow to some buildings
+                if (Math.random() > 0.8) {
+                    b.innerHTML = `
+                        <div class="b-face b-top" style="box-shadow: inset 0 0 20px rgba(239,68,68,0.5);"></div>
+                        <div class="b-face b-front"></div>
+                        <div class="b-face b-right"></div>
+                    `;
+                } else {
+                    b.innerHTML = `
+                        <div class="b-face b-top"></div>
+                        <div class="b-face b-front"></div>
+                        <div class="b-face b-right"></div>
+                    `;
+                }
+                cityLayer.appendChild(b);
+            }
+            container.parentElement.insertBefore(cityLayer, container);
+
             // Populate char data for scanners
             const letters = document.querySelectorAll('.letter-container');
             const containerLeft = container.offsetLeft;
@@ -1322,7 +1263,35 @@
             });
         });
 
-        
+        // Terminal Typing Effect
+        const lines = [
+            "> Initializing iCraft Engine...",
+            "> Loading dependencies...",
+            "> Compiling robust architectures...",
+            "> FTAL: Mmoery croruption dteected.",
+            "> ERORR: Cnonection Lsot..."
+        ];
+        let currentLine = 0;
+        let currentChar = 0;
+        const terminalEl = document.getElementById('typing-text');
+
+        function typeText() {
+            if (currentLine < lines.length) {
+                if (currentChar < lines[currentLine].length) {
+                    let currentHtml = lines.slice(0, currentLine).join('<br>');
+                    if (currentLine > 0) currentHtml += '<br>';
+                    currentHtml += lines[currentLine].substring(0, currentChar + 1);
+                    terminalEl.innerHTML = currentHtml + '<span class="terminal-cursor"></span>';
+                    currentChar++;
+                    setTimeout(typeText, Math.random() * 50 + 30);
+                } else {
+                    currentLine++;
+                    currentChar = 0;
+                    setTimeout(typeText, 400);
+                }
+            }
+        }
+        setTimeout(typeText, 1000);
 
         // Grid Laser Scanner & Wave Collision Logic
         const grid = document.querySelector('.grid-bg');
@@ -1400,121 +1369,52 @@
         }
         requestAnimationFrame(updateScanners);
 
-        // ═══════ Smooth Scroll — World Camera Zoom ═══════
-        // Scales the entire #world (grid + scene) together, like a camera moving
-        // forward/backward. Corner UI cards are outside #world so they stay fixed.
-
-        // Bottom Sheet Logic
-        const btnContactUs = document.getElementById('open-contact-sheet');
-        const bsOverlay = document.getElementById('bs-overlay');
-        const bsContainer = document.getElementById('bs-container');
-        const bsDrag = document.getElementById('bs-drag');
-
-        let coffeeAnimTimeout1, coffeeAnimTimeout2, coffeeAnimTimeout3;
-
-        function openSheet(e) {
-            if (e) e.preventDefault();
-            bsOverlay.classList.add('active');
-            
-            // Calculate height of the bottom sheet
-            const sheetHeight = bsContainer.offsetHeight;
-            const capsule = document.getElementById('bottom-capsule');
-            // Move capsule up by the height of the sheet + 20px padding
-            capsule.style.transform = `translateX(-50%) translateY(-${sheetHeight + 20}px)`;
-            
-            // START COFFEE ANIMATION
-            clearTimeout(coffeeAnimTimeout1);
-            clearTimeout(coffeeAnimTimeout2);
-            clearTimeout(coffeeAnimTimeout3);
-            
-            coffeeAnimTimeout1 = setTimeout(() => {
-                const coffeeBtn = document.querySelector('.btn-coffee');
-                const inputs = document.querySelectorAll('.bs-input-wrapper');
-                if(!inputs || inputs.length < 2) return;
-                
-                const rect1 = inputs[0].getBoundingClientRect(); // Nama Lengkap
-                const rect2 = inputs[1].getBoundingClientRect(); // Email
-                const btnRect = coffeeBtn.getBoundingClientRect();
-                
-                // Gap between input 1 and 2
-                const gapY = rect1.bottom + ((rect2.top - rect1.bottom) / 2);
-                const gapX = rect1.left + (rect1.width / 2);
-                
-                const deltaX = gapX - (btnRect.left + btnRect.width/2);
-                const deltaY = gapY - (btnRect.top + btnRect.height/2);
-                
-                // Fall animation
-                coffeeBtn.style.transition = 'transform 0.8s cubic-bezier(0.5, 0, 0.75, 0)';
-                coffeeBtn.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(45deg)`;
-                
-                // Wait 1.5s down there, then climb
-                coffeeAnimTimeout2 = setTimeout(() => {
-                    coffeeBtn.style.transition = 'none';
-                    coffeeBtn.style.setProperty('--dx', deltaX + 'px');
-                    coffeeBtn.style.setProperty('--dy', deltaY + 'px');
-                    coffeeBtn.classList.add('climbing-coffee');
-                    
-                    // Reset after climb finishes (2s)
-                    coffeeAnimTimeout3 = setTimeout(() => {
-                        coffeeBtn.classList.remove('climbing-coffee');
-                        coffeeBtn.style.transform = '';
-                        coffeeBtn.style.transition = 'all 0.3s ease';
-                    }, 2000);
-                }, 1500);
-            }, 500); // 0.5s delay
-        }
-
-        function closeSheet() {
-            bsOverlay.classList.remove('active');
-            const capsule = document.getElementById('bottom-capsule');
-            // Reset position
-            capsule.style.transform = `translateX(-50%) translateY(0)`;
-            
-            // Abort animation if sheet is closed
-            clearTimeout(coffeeAnimTimeout1);
-            clearTimeout(coffeeAnimTimeout2);
-            clearTimeout(coffeeAnimTimeout3);
-            const coffeeBtn = document.querySelector('.btn-coffee');
-            if(coffeeBtn) {
-                coffeeBtn.classList.remove('climbing-coffee');
-                coffeeBtn.style.transform = '';
-                coffeeBtn.style.transition = 'all 0.3s ease';
-            }
-        }
-
-        btnContactUs.addEventListener('click', openSheet);
-        
-        // Close on overlay click
-        bsOverlay.addEventListener('click', (e) => {
-            if (e.target === bsOverlay) closeSheet();
-        });
-        
-        // Close on drag handle click
-        bsDrag.addEventListener('click', closeSheet);
-
-
-
-
+        // ═══════ Smooth Scroll — World Camera Zoom & Pan ═══════
+        // Scales and pans the entire #world (grid + scene) together.
         const worldEl = document.getElementById('world');
-        const MIN_SCALE = 0.5;
-        const MAX_SCALE = 2.0;
+        const MIN_SCALE = 0.7;
+        const MAX_SCALE = 1.3;
         const LERP_SPEED = 0.09;
 
         let targetScale = 1.0;
         let currentScale = 1.0;
-        let zoomRafId = null;
+        
+        let targetX = 0;
+        let targetY = 0;
+        let currentX = 0;
+        let currentY = 0;
 
-        function lerpZoom() {
-            const diff = targetScale - currentScale;
-            if (Math.abs(diff) < 0.0003) {
+        let zoomRafId = null;
+        let isDragging = false;
+        let startClientX = 0;
+        let startClientY = 0;
+
+        // Set initial cursor style
+        worldEl.style.cursor = 'grab';
+
+        function updateCamera() {
+            const diffScale = targetScale - currentScale;
+            const diffX = targetX - currentX;
+            const diffY = targetY - currentY;
+            
+            const needsUpdate = Math.abs(diffScale) > 0.0003 || Math.abs(diffX) > 0.1 || Math.abs(diffY) > 0.1;
+            
+            if (!needsUpdate) {
                 currentScale = targetScale;
+                currentX = targetX;
+                currentY = targetY;
                 zoomRafId = null;
                 return;
             }
-            currentScale += diff * LERP_SPEED;
-            worldEl.style.transform = `scale(${currentScale})`;
-            zoomValueEl.textContent = currentScale.toFixed(1) + '×';
-            zoomRafId = requestAnimationFrame(lerpZoom);
+            
+            currentScale += diffScale * LERP_SPEED;
+            currentX += diffX * LERP_SPEED;
+            currentY += diffY * LERP_SPEED;
+            
+            worldEl.style.transform = `translate(${currentX}px, ${currentY}px) scale(${currentScale})`;
+            if (zoomValueEl) zoomValueEl.textContent = currentScale.toFixed(1) + '×';
+            
+            zoomRafId = requestAnimationFrame(updateCamera);
         }
 
         const zoomIndicatorEl = document.getElementById('zoom-indicator');
@@ -1522,113 +1422,99 @@
         let zoomFadeTimer = null;
 
         function showZoomIndicator() {
+            if(!zoomIndicatorEl) return;
             zoomIndicatorEl.classList.add('visible');
             clearTimeout(zoomFadeTimer);
             zoomFadeTimer = setTimeout(() => zoomIndicatorEl.classList.remove('visible'), 1800);
         }
 
+        // --- Zooming ---
         window.addEventListener('wheel', (e) => {
-            if (document.getElementById('bs-overlay').classList.contains('active') || 
-                (document.getElementById('ourClientSheetOverlay') && document.getElementById('ourClientSheetOverlay').classList.contains('active'))) {
-                return; // Let normal scrolling happen inside bottom sheets
-            }
+            if (e.target.closest('.corner-card') || e.target.closest('#bottom-capsule')) return;
             e.preventDefault();
             const delta = e.deltaMode === 1 ? e.deltaY * 20 : e.deltaY;
-            // Scroll up = zoom in (scale grows), scroll down = zoom out (scale shrinks)
             targetScale -= delta * 0.001;
             targetScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, targetScale));
             showZoomIndicator();
-            if (!zoomRafId) zoomRafId = requestAnimationFrame(lerpZoom);
+            if (!zoomRafId) zoomRafId = requestAnimationFrame(updateCamera);
         }, { passive: false });
-    </script>
 
-    <!-- OUR CLIENTS IN-PAGE BOTTOM SHEET -->
-    <div id="ourClientSheetOverlay" onclick="closeOurClients()"></div>
-    <div id="ourClientSheet">
-        <div class="sheet-drag-handle" onclick="closeOurClients()"></div>
-        <div class="sheet-header-box">
-            <h2>Dipercaya oleh Inovator Global</h2>
-            <p>Dari perusahaan teknologi terkemuka hingga startup disruptif, kami membangun ekosistem digital berskala enterprise dengan standar tertinggi.</p>
-        </div>
-        
-        <div class="sheet-marquee">
-            <div class="sheet-marquee-inner">
-                <!-- Set 1 -->
-                <div class="sheet-logo-item"><i class="fa-brands fa-apple"></i> Apple</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-google"></i> Google</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-aws"></i> AWS</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-microsoft"></i> Microsoft</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-stripe"></i> Stripe</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-figma"></i> Figma</div>
-                <!-- Set 2 -->
-                <div class="sheet-logo-item"><i class="fa-brands fa-apple"></i> Apple</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-google"></i> Google</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-aws"></i> AWS</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-microsoft"></i> Microsoft</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-stripe"></i> Stripe</div>
-                <div class="sheet-logo-item"><i class="fa-brands fa-figma"></i> Figma</div>
-            </div>
-        </div>
-
-        <div class="sheet-bento">
-            <div class="sheet-card large">
-                <i class="fa-solid fa-quote-left sheet-quote-icon"></i>
-                <div class="sheet-review">"iCraft membantu kami bermigrasi dari sistem monolitik lama ke arsitektur microservices modern tanpa downtime sedikitpun. Kecepatan loading meningkat 400% dan latensi turun drastis. Kode yang mereka tulis sangat rapi layaknya standar Silicon Valley."</div>
-                <div class="sheet-author">
-                    <div class="sheet-avatar">S</div>
-                    <div class="sheet-author-info">
-                        <h4>Sarah Jenkins</h4>
-                        <p>CTO, CloudTech Solutions</p>
-                    </div>
-                </div>
-            </div>
+        // --- Drag to Pan ---
+        function startDrag(e) {
+            // Ignore if clicking on UI cards
+            if (e.target.closest('.corner-card') || e.target.closest('#bottom-capsule') || e.target.closest('#jumpscare-popup')) return;
             
-            <div class="sheet-card">
-                <i class="fa-solid fa-quote-left sheet-quote-icon"></i>
-                <div class="sheet-review">"Desain UI/UX yang mereka hasilkan sangat luar biasa elegan dan intuitif. Konversi pengguna aktif kami meningkat 45% dalam sebulan pertama sejak peluncuran ulang aplikasi."</div>
-                <div class="sheet-author">
-                    <div class="sheet-avatar">M</div>
-                    <div class="sheet-author-info">
-                        <h4>Michael Chen</h4>
-                        <p>Product Lead, CreativStudio</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="sheet-card">
-                <i class="fa-solid fa-quote-left sheet-quote-icon"></i>
-                <div class="sheet-review">"Infrastruktur backend yang sangat cepat dan aman. Mereka memastikan integrasi payment gateway kami berjalan tanpa hambatan dengan keamanan tingkat bank."</div>
-                <div class="sheet-author">
-                    <div class="sheet-avatar">B</div>
-                    <div class="sheet-author-info">
-                        <h4>Budi Santoso</h4>
-                        <p>VP of Engineering, PayNusantara</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        function openOurClients(e) {
-            if (e) e.preventDefault();
-            document.getElementById('ourClientSheetOverlay').classList.add('active');
-            const sheet = document.getElementById('ourClientSheet');
-            sheet.classList.add('active');
+            isDragging = true;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
             
-            setTimeout(() => {
-                const sheetHeight = sheet.offsetHeight;
-                const capsule = document.getElementById('bottom-capsule');
-                capsule.style.transform = `translateX(-50%) translateY(-${sheetHeight + 20}px)`;
-            }, 50);
+            startClientX = clientX - targetX;
+            startClientY = clientY - targetY;
+            
+            worldEl.style.cursor = 'grabbing';
         }
-        function closeOurClients() {
-            document.getElementById('ourClientSheetOverlay').classList.remove('active');
-            document.getElementById('ourClientSheet').classList.remove('active');
+
+        function moveDrag(e) {
+            if (!isDragging) return;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
             
-            const capsule = document.getElementById('bottom-capsule');
-            capsule.style.transform = `translateX(-50%) translateY(0)`;
+            let newTargetX = clientX - startClientX;
+            let newTargetY = clientY - startClientY;
+            
+            // Map Bounds to prevent getting lost
+            const BOUND_X = 600; // Tighter bounds so the laser is still visible
+            const BOUND_Y = 400;
+            targetX = Math.max(-BOUND_X, Math.min(BOUND_X, newTargetX));
+            targetY = Math.max(-BOUND_Y, Math.min(BOUND_Y, newTargetY));
+            
+            if (!zoomRafId) zoomRafId = requestAnimationFrame(updateCamera);
         }
+
+        function endDrag() {
+            isDragging = false;
+            worldEl.style.cursor = 'grab';
+        }
+
+        window.addEventListener('mousedown', startDrag);
+        window.addEventListener('mousemove', moveDrag);
+        window.addEventListener('mouseup', endDrag);
+        window.addEventListener('mouseleave', endDrag);
+
+        window.addEventListener('touchstart', startDrag, { passive: true });
+        window.addEventListener('touchmove', moveDrag, { passive: true });
+        window.addEventListener('touchend', endDrag);
+        window.addEventListener('touchcancel', endDrag);
+
+        // Easter Egg Interactions
+        const dontClickText = document.getElementById('dont-click-text');
+        const popup = document.getElementById('jumpscare-popup');
+        const popupText = document.getElementById('popup-text');
+        const popupBtn1 = document.getElementById('popup-btn1');
+        const jumpscareImg = document.getElementById('jumpscare-img');
+        const jumpscareAudio = document.getElementById('jumpscare-audio');
+
+        let clickStage = 0;
+
+        dontClickText.addEventListener('click', () => {
+            popup.style.display = 'flex';
+        });
+
+        popupBtn1.addEventListener('click', () => {
+            if (clickStage === 0) {
+                popupText.textContent = 'nakal banget ye lu!';
+                popupBtn1.textContent = 'yauda pencet ini';
+                clickStage = 1;
+            } else if (clickStage === 1) {
+                // Trigger Jumpscare
+                document.getElementById('popup-content').style.display = 'none';
+                jumpscareImg.style.display = 'block';
+                jumpscareAudio.play();
+                
+                // Let the audio play, don't close it automatically so they suffer :)
+            }
+        });
+
     </script>
 </body>
 
