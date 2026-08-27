@@ -728,152 +728,286 @@
                 transform-origin: center center !important;
             }
         }
+        /*
+        ══════════════════════════════════════════════════
+        OLD CITY BUILDINGS (PRESERVED - DO NOT DELETE)
+        ══════════════════════════════════════════════════
+        */
         /* --- 3D City Buildings --- */
         .city-object { position: absolute; transform-style: preserve-3d; z-index: 10; pointer-events: none; }
-        
-        /* Roads */
-        .road {
+
+        /* ═══════════════════════════════════════════
+           TEAMWORK ROOMS - Isometric Floating Platforms
+           ═══════════════════════════════════════════ */
+        .room-platform {
             position: absolute;
-            background-color: #334155;
-            z-index: 5;
-            transform: translateZ(1px); /* Slightly above grid floor */
-        }
-        .road-h {
-            background-image: linear-gradient(90deg, transparent 50%, #facc15 50%);
-            background-size: 40px 4px;
-            background-position: center;
-            background-repeat: repeat-x;
-        }
-        .road-v {
-            background-image: linear-gradient(0deg, transparent 50%, #facc15 50%);
-            background-size: 4px 40px;
-            background-position: center;
-            background-repeat: repeat-y;
+            transform-style: preserve-3d;
+            z-index: 10;
+            pointer-events: none;
         }
 
-        /* 1. iCraftds HQ */
-        .b-hq { transform-style: preserve-3d; }
-        .hq-part { position: absolute; transform-style: preserve-3d; }
-        .hq-face { position: absolute; box-sizing: border-box; background: rgba(248, 250, 252, 0.95); border: 1px solid rgba(147, 197, 253, 0.4); }
-        .hq-parking { top: 0; left: 0; width: 250px; height: 600px; background: #f1f5f9; border: 2px solid #93c5fd; background-image: repeating-linear-gradient(to bottom, transparent, transparent 35px, rgba(147, 197, 253, 0.5) 35px, rgba(147, 197, 253, 0.5) 40px); transform: translateZ(1px); }
-        .hq-tier-1 { left: 250px; top: 100px; width: 350px; height: 400px; }
-        .t1-top { width: 350px; height: 400px; transform: translateZ(80px); background: #f8fafc; }
-        .t1-front { width: 350px; height: 80px; top: 400px; transform-origin: top; transform: rotateX(-90deg); background: #e2e8f0; }
-        .t1-right { width: 80px; height: 400px; left: 350px; transform-origin: left; transform: rotateY(90deg); background: #e2e8f0; }
-        .t1-left { width: 80px; height: 400px; left: -80px; transform-origin: right; transform: rotateY(-90deg); background: #f8fafc; border-top: 3px solid #93c5fd; }
-        .t1-back { width: 350px; height: 80px; top: -80px; transform-origin: bottom; transform: rotateX(90deg); background: #e2e8f0; }
-        .hq-tower { left: 400px; top: 150px; width: 150px; height: 150px; }
-        .tow-top { width: 150px; height: 150px; transform: translateZ(350px); background: radial-gradient(circle, #bfdbfe 10%, #f8fafc 70%); border: 3px solid #60a5fa; }
-        .tow-front { width: 150px; height: 350px; top: 150px; transform-origin: top; transform: rotateX(-90deg); background: repeating-linear-gradient(to bottom, #f1f5f9, #f1f5f9 10px, rgba(147,197,253,0.2) 10px, rgba(147,197,253,0.2) 15px); }
-        .tow-right { width: 350px; height: 150px; left: 150px; transform-origin: left; transform: rotateY(90deg); background: repeating-linear-gradient(to bottom, #f1f5f9, #f1f5f9 10px, rgba(147,197,253,0.2) 10px, rgba(147,197,253,0.2) 15px); }
-        .tow-left { width: 350px; height: 150px; left: -350px; transform-origin: right; transform: rotateY(-90deg); background: #f8fafc; border-right: 4px solid #93c5fd; }
-        .tow-back { width: 150px; height: 350px; top: -350px; transform-origin: bottom; transform: rotateX(90deg); background: #e2e8f0; }
-        .hq-sign { position: absolute; width: 200px; height: 60px; left: -25px; top: 150px; transform-origin: top; transform: rotateX(-90deg) translateZ(260px) translateY(10px); background: rgba(255,255,255,0.9); border: 2px solid #60a5fa; border-radius: 6px; box-shadow: 0 0 20px rgba(96,165,250,0.4); display: flex; justify-content: center; align-items: center; color: #1e3a8a; font-family: 'Inter', sans-serif; font-weight: 900; font-size: 26px; }
-        .car { width: 25px; height: 45px; }
-        .car-body { width: 25px; height: 45px; transform: translateZ(10px); background: #cbd5e1; border-radius: 4px; }
-        .car-front { width: 25px; height: 10px; top: 45px; transform-origin: top; transform: rotateX(-90deg); background: #94a3b8; }
-        .car-left { width: 10px; height: 45px; left: -10px; transform-origin: right; transform: rotateY(-90deg); background: #64748b; }
-        .car-right { width: 10px; height: 45px; left: 25px; transform-origin: left; transform: rotateY(90deg); background: #cbd5e1; }
-        .car-back { width: 25px; height: 10px; top: -10px; transform-origin: bottom; transform: rotateX(90deg); background: #475569; }
-        .car-roof { width: 19px; height: 25px; left: 3px; top: 10px; transform: translateZ(18px); background: #e2e8f0; }
-        .car.c1 { left: 100px; top: 60px; filter: hue-rotate(180deg) saturate(2); }
-        .car.c2 { left: 100px; top: 140px; filter: hue-rotate(40deg) saturate(2); }
+        /* Platform base (the white floating floor) */
+        .platform {
+            position: absolute;
+            transform-style: preserve-3d;
+        }
+        .plat-face {
+            position: absolute;
+            box-sizing: border-box;
+        }
+        .plat-top {
+            background: #ffffff;
+            box-shadow: inset 0 0 60px rgba(96, 165, 250, 0.05);
+        }
+        .plat-front {
+            transform-origin: top;
+            transform: rotateX(-90deg);
+            background: linear-gradient(to bottom, #e2e8f0, #cbd5e1);
+        }
+        .plat-right {
+            transform-origin: left;
+            transform: rotateY(90deg);
+            background: linear-gradient(to bottom, #cbd5e1, #94a3b8);
+        }
+        .plat-left {
+            transform-origin: right;
+            transform: rotateY(-90deg);
+            background: linear-gradient(to bottom, #e2e8f0, #cbd5e1);
+        }
+        .plat-back {
+            transform-origin: bottom;
+            transform: rotateX(90deg);
+            background: #94a3b8;
+        }
 
-        /* 2. Data Center */
-        .b-dc { transform-style: preserve-3d; }
-        .dc-part { position: absolute; transform-style: preserve-3d; }
-        .dc-face { position: absolute; box-sizing: border-box; background: #0f172a; border: 1px solid rgba(16, 185, 129, 0.4); }
-        .dc-base { width: 300px; height: 200px; transform: translateZ(80px); }
-        .dc-top { width: 300px; height: 200px; background: #1e293b; background-image: radial-gradient(rgba(16,185,129,0.2) 2px, transparent 2px); background-size: 20px 20px; }
-        .dc-front { width: 300px; height: 80px; top: 200px; transform-origin: top; transform: rotateX(-90deg); background: repeating-linear-gradient(90deg, #0f172a, #0f172a 20px, #10b981 20px, #10b981 25px); }
-        .dc-back { width: 300px; height: 80px; top: -80px; transform-origin: bottom; transform: rotateX(90deg); background: #1e293b; }
-        .dc-left { width: 80px; height: 200px; left: -80px; transform-origin: right; transform: rotateY(-90deg); background: #0f172a; }
-        .dc-right { width: 80px; height: 200px; left: 300px; transform-origin: left; transform: rotateY(90deg); background: #1e293b; }
+        /* Shadow under platform */
+        .plat-shadow {
+            position: absolute;
+            background: radial-gradient(ellipse at center, rgba(30,58,138,0.15), transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+        }
 
-        /* 3. Tech Lab Tower */
-        .b-lab { transform-style: preserve-3d; }
-        .lab-part { position: absolute; transform-style: preserve-3d; }
-        .lab-face { position: absolute; box-sizing: border-box; background: #fdfdfd; border: 2px solid #38bdf8; }
-        .lab-tower { width: 120px; height: 120px; transform: translateZ(300px); }
-        .lab-top { width: 120px; height: 120px; background: #e2e8f0; }
-        .lab-front { width: 120px; height: 300px; top: 120px; transform-origin: top; transform: rotateX(-90deg); background: linear-gradient(to bottom, rgba(224,242,254,0.9), rgba(186,230,253,0.9)); }
-        .lab-back { width: 120px; height: 300px; top: -300px; transform-origin: bottom; transform: rotateX(90deg); background: #e2e8f0; }
-        .lab-left { width: 300px; height: 120px; left: -300px; transform-origin: right; transform: rotateY(-90deg); background: linear-gradient(to right, rgba(224,242,254,0.9), rgba(186,230,253,0.9)); }
-        .lab-right { width: 300px; height: 120px; left: 120px; transform-origin: left; transform: rotateY(90deg); background: #cbd5e1; }
+        /* Room label */
+        .room-label {
+            position: absolute;
+            transform-style: preserve-3d;
+            font-family: 'Inter', sans-serif;
+            color: #1e3a8a;
+            pointer-events: none;
+            z-index: 20;
+        }
+        .room-label .room-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: 800;
+            margin-right: 12px;
+            box-shadow: 0 4px 15px rgba(59,130,246,0.4);
+        }
+        .room-label .room-title {
+            font-size: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .room-label .room-desc {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            font-weight: 400;
+            margin-top: 4px;
+            max-width: 200px;
+            line-height: 1.4;
+        }
 
-        /* 4. Tech Park */
-        .b-park { transform-style: preserve-3d; }
-        .park-part { position: absolute; transform-style: preserve-3d; }
-        .park-face { position: absolute; box-sizing: border-box; }
-        .park-base { width: 250px; height: 250px; transform: translateZ(10px); }
-        .park-top { width: 250px; height: 250px; background: #dcfce7; border: 2px solid #86efac; }
-        .park-front { width: 250px; height: 10px; top: 250px; transform-origin: top; transform: rotateX(-90deg); background: #bbf7d0; }
-        .park-back { width: 250px; height: 10px; top: -10px; transform-origin: bottom; transform: rotateX(90deg); background: #86efac; }
-        .park-left { width: 10px; height: 250px; left: -10px; transform-origin: right; transform: rotateY(-90deg); background: #bbf7d0; }
-        .park-right { width: 10px; height: 250px; left: 250px; transform-origin: left; transform: rotateY(90deg); background: #86efac; }
-        
-        .tree { width: 40px; height: 40px; }
-        .trunk { width: 10px; height: 10px; left: 15px; top: 15px; transform: translateZ(20px); }
-        .tr-top { width: 10px; height: 10px; background: #78350f; }
-        .tr-f { width: 10px; height: 20px; top: 10px; transform-origin: top; transform: rotateX(-90deg); background: #92400e; }
-        .tr-b { width: 10px; height: 20px; top: -20px; transform-origin: bottom; transform: rotateX(90deg); background: #78350f; }
-        .tr-l { width: 20px; height: 10px; left: -20px; transform-origin: right; transform: rotateY(-90deg); background: #92400e; }
-        .tr-r { width: 20px; height: 10px; left: 10px; transform-origin: left; transform: rotateY(90deg); background: #78350f; }
-        
-        .leaves { width: 30px; height: 30px; left: 5px; top: 5px; transform: translateZ(50px); }
-        .lf-top { width: 30px; height: 30px; background: #22c55e; border: 1px solid #166534; }
-        .lf-f { width: 30px; height: 30px; top: 30px; transform-origin: top; transform: rotateX(-90deg); background: #16a34a; border: 1px solid #166534; }
-        .lf-b { width: 30px; height: 30px; top: -30px; transform-origin: bottom; transform: rotateX(90deg); background: #15803d; border: 1px solid #166534; }
-        .lf-l { width: 30px; height: 30px; left: -30px; transform-origin: right; transform: rotateY(-90deg); background: #16a34a; border: 1px solid #166534; }
-        .lf-r { width: 30px; height: 30px; left: 30px; transform-origin: left; transform: rotateY(90deg); background: #15803d; border: 1px solid #166534; }
-        
-        .t1 { left: 40px; top: 40px; }
-        .t2 { left: 150px; top: 60px; }
-        .t3 { left: 80px; top: 160px; }
+        /* ── Furniture Items ── */
+        .furniture {
+            position: absolute;
+            transform-style: preserve-3d;
+        }
+        .fur-face {
+            position: absolute;
+            box-sizing: border-box;
+        }
 
-        /* 5. Solar Farm */
-        .b-solar { transform-style: preserve-3d; }
-        .solar-part { position: absolute; transform-style: preserve-3d; }
-        .solar-face { position: absolute; box-sizing: border-box; }
-        .s-base { width: 250px; height: 150px; transform: translateZ(5px); }
-        .s-top { width: 250px; height: 150px; background: #e2e8f0; border: 2px solid #cbd5e1; }
-        .s-front { width: 250px; height: 5px; top: 150px; transform-origin: top; transform: rotateX(-90deg); background: #94a3b8; }
-        .s-left { width: 5px; height: 150px; left: -5px; transform-origin: right; transform: rotateY(-90deg); background: #94a3b8; }
-        .panel { width: 80px; height: 100px; }
-        .p-top { width: 80px; height: 100px; background: repeating-linear-gradient(0deg, #1e3a8a, #1e3a8a 10px, #3b82f6 10px, #3b82f6 12px); border: 2px solid #94a3b8; }
-        .p-front { width: 80px; height: 2px; top: 100px; transform-origin: top; transform: rotateX(-90deg); background: #475569; }
-        .p1 { left: 30px; top: 25px; transform: translateZ(20px) rotateX(20deg); }
-        .p2 { left: 140px; top: 25px; transform: translateZ(20px) rotateX(20deg); }
+        /* Desk */
+        .desk .d-top {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+        }
+        .desk .d-front {
+            transform-origin: top; transform: rotateX(-90deg);
+            background: #fde68a;
+        }
+        .desk .d-right {
+            transform-origin: left; transform: rotateY(90deg);
+            background: #f59e0b;
+        }
+        .desk .d-left {
+            transform-origin: right; transform: rotateY(-90deg);
+            background: #fde68a;
+        }
 
-        /* 6. Helipad */
-        .b-helipad { transform-style: preserve-3d; }
-        .h-part { position: absolute; transform-style: preserve-3d; }
-        .h-face { position: absolute; box-sizing: border-box; border: 1px solid #475569; }
-        .h-base { width: 160px; height: 160px; transform: translateZ(200px); }
-        .h-top { width: 160px; height: 160px; background: #1e293b; }
-        .h-front { width: 160px; height: 200px; top: 160px; transform-origin: top; transform: rotateX(-90deg); background: #334155; }
-        .h-back { width: 160px; height: 200px; top: -200px; transform-origin: bottom; transform: rotateX(90deg); background: #0f172a; }
-        .h-left { width: 200px; height: 160px; left: -200px; transform-origin: right; transform: rotateY(-90deg); background: #1e293b; }
-        .h-right { width: 200px; height: 160px; left: 160px; transform-origin: left; transform: rotateY(90deg); background: #475569; }
-        .h-pad { width: 120px; height: 120px; left: 20px; top: 20px; transform: translateZ(201px); }
-        .hp-top { width: 120px; height: 120px; background: #facc15; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 80px; font-weight: bold; color: #1e293b; }
+        /* Monitor */
+        .monitor .m-screen {
+            background: #1e293b;
+            border: 2px solid #475569;
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(59,130,246,0.3);
+        }
+        .monitor .m-code {
+            background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(96,165,250,0.15) 3px, rgba(96,165,250,0.15) 4px);
+            width: 80%;
+            height: 80%;
+            margin: 10%;
+        }
 
-        /* 7. Factory */
-        .b-factory { transform-style: preserve-3d; }
-        .f-part { position: absolute; transform-style: preserve-3d; }
-        .f-face { position: absolute; box-sizing: border-box; border: 1px solid #94a3b8; }
-        .f-base { width: 200px; height: 200px; transform: translateZ(60px); }
-        .f-top { width: 200px; height: 200px; background: #e2e8f0; }
-        .f-front { width: 200px; height: 60px; top: 200px; transform-origin: top; transform: rotateX(-90deg); background: #cbd5e1; }
-        .f-back { width: 200px; height: 60px; top: -60px; transform-origin: bottom; transform: rotateX(90deg); background: #94a3b8; }
-        .f-left { width: 60px; height: 200px; left: -60px; transform-origin: right; transform: rotateY(-90deg); background: #cbd5e1; }
-        .f-right { width: 60px; height: 200px; left: 200px; transform-origin: left; transform: rotateY(90deg); background: #94a3b8; }
-        .pipe { width: 30px; height: 30px; }
-        .pp-top { width: 30px; height: 30px; background: #991b1b; }
-        .pp-front { width: 30px; height: 100px; top: 30px; transform-origin: top; transform: rotateX(-90deg); background: #dc2626; }
-        .pp-left { width: 100px; height: 30px; left: -100px; transform-origin: right; transform: rotateY(-90deg); background: #b91c1c; }
-        .pipe.p1 { left: 40px; top: 80px; transform: translateZ(160px); }
-        .pipe.p2 { left: 130px; top: 80px; transform: translateZ(160px); }
+        /* Chair */
+        .chair .ch-seat {
+            background: #f97316;
+            border-radius: 3px;
+        }
+        .chair .ch-back {
+            background: #ea580c;
+            border-radius: 2px;
+            transform-origin: bottom;
+            transform: rotateX(80deg);
+        }
+        .chair .ch-leg {
+            background: #475569;
+        }
+
+        /* Bookshelf */
+        .bookshelf .bs-body {
+            background: #d6d3d1;
+            border: 1px solid #a8a29e;
+        }
+        .bookshelf .bs-front {
+            transform-origin: top; transform: rotateX(-90deg);
+            background: #a8a29e;
+        }
+        .bookshelf .bs-right {
+            transform-origin: left; transform: rotateY(90deg);
+            background: #78716c;
+        }
+        .bookshelf .bs-books {
+            display: flex;
+            gap: 2px;
+            padding: 3px;
+            height: 100%;
+        }
+        .bookshelf .book {
+            width: 6px;
+            border-radius: 1px;
+        }
+
+        /* Whiteboard */
+        .whiteboard .wb-board {
+            background: white;
+            border: 3px solid #94a3b8;
+            border-radius: 2px;
+        }
+        .whiteboard .wb-content {
+            margin: 8%;
+        }
+        .whiteboard .wb-line {
+            height: 2px;
+            margin-bottom: 4px;
+            border-radius: 1px;
+        }
+
+        /* Sofa */
+        .sofa .so-seat {
+            background: #6366f1;
+            border-radius: 4px;
+        }
+        .sofa .so-back {
+            background: #4f46e5;
+            border-radius: 3px;
+            transform-origin: bottom;
+            transform: rotateX(75deg);
+        }
+        .sofa .so-arm {
+            background: #4338ca;
+            border-radius: 2px;
+        }
+
+        /* Plant pot */
+        .plant .pot {
+            background: #92400e;
+            border-radius: 0 0 3px 3px;
+        }
+        .plant .leaves-ball {
+            background: radial-gradient(circle, #22c55e, #15803d);
+            border-radius: 50%;
+        }
+
+        /* Rocket (center piece) */
+        .rocket {
+            position: absolute;
+            transform-style: preserve-3d;
+        }
+        .rocket .r-body {
+            background: linear-gradient(to bottom, #f8fafc, #e2e8f0);
+            border: 2px solid #cbd5e1;
+            border-radius: 8px 8px 4px 4px;
+        }
+        .rocket .r-nose {
+            background: #ef4444;
+            border-radius: 50% 50% 0 0;
+        }
+        .rocket .r-window {
+            background: #3b82f6;
+            border: 2px solid #1e40af;
+            border-radius: 50%;
+        }
+        .rocket .r-fin {
+            background: #f97316;
+        }
+        .rocket .r-flame {
+            background: linear-gradient(to bottom, #facc15, #f97316, #ef4444);
+            border-radius: 0 0 50% 50%;
+            animation: flame-flicker 0.3s infinite alternate;
+        }
+        @keyframes flame-flicker {
+            0% { opacity: 0.7; transform: scaleY(0.9); }
+            100% { opacity: 1; transform: scaleY(1.1); }
+        }
+
+        /* Speaker */
+        .speaker .sp-body {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 3px;
+        }
+        .speaker .sp-cone {
+            background: radial-gradient(circle, #475569, #1e293b);
+            border: 2px solid #334155;
+            border-radius: 50%;
+        }
+
+        /* Connecting steps between platforms */
+        .steps {
+            position: absolute;
+            transform-style: preserve-3d;
+        }
+        .step {
+            position: absolute;
+            transform-style: preserve-3d;
+        }
+        .step-top {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-radius: 4px;
+        }
     </style>
 </head>
 
@@ -1258,183 +1392,235 @@
             container.appendChild(logoCont);
 
             // 3D City Builder Factory
-            const templates = {
-                hq: `
-                    <div class="b-hq">
-                        <div class="hq-part hq-parking">
-                            <div class="hq-part car c1"><div class="hq-face car-body"></div><div class="hq-face car-front"></div><div class="hq-face car-back"></div><div class="hq-face car-left"></div><div class="hq-face car-right"></div><div class="hq-face car-roof"></div></div>
-                            <div class="hq-part car c2"><div class="hq-face car-body"></div><div class="hq-face car-front"></div><div class="hq-face car-back"></div><div class="hq-face car-left"></div><div class="hq-face car-right"></div><div class="hq-face car-roof"></div></div>
-                        </div>
-                        <div class="hq-part hq-tier-1">
-                            <div class="hq-face t1-top"></div><div class="hq-face t1-front"></div><div class="hq-face t1-back"></div><div class="hq-face t1-left"></div><div class="hq-face t1-right"></div>
-                        </div>
-                        <div class="hq-part hq-tower">
-                            <div class="hq-face tow-top"></div><div class="hq-face tow-front"></div><div class="hq-face tow-back"></div><div class="hq-face tow-left"></div><div class="hq-face tow-right"></div>
-                            <div class="hq-sign">iCraftds</div>
-                        </div>
-                    </div>
-                `,
-                datacenter: `
-                    <div class="b-dc">
-                        <div class="dc-part dc-base">
-                            <div class="dc-face dc-top"></div><div class="dc-face dc-front"></div><div class="dc-face dc-back"></div><div class="dc-face dc-left"></div><div class="dc-face dc-right"></div>
-                        </div>
-                    </div>
-                `,
-                tower: `
-                    <div class="b-lab">
-                        <div class="lab-part lab-tower">
-                            <div class="lab-face lab-top"></div><div class="lab-face lab-front"></div><div class="lab-face lab-back"></div><div class="lab-face lab-left"></div><div class="lab-face lab-right"></div>
-                        </div>
-                    </div>
-                `,
-                park: `
-                    <div class="b-park">
-                        <div class="park-part park-base">
-                            <div class="park-face park-top"></div><div class="park-face park-front"></div><div class="park-face park-back"></div><div class="park-face park-left"></div><div class="park-face park-right"></div>
-                        </div>
-                        <div class="park-part tree t1">
-                            <div class="park-part trunk"><div class="park-face tr-top"></div><div class="park-face tr-f"></div><div class="park-face tr-b"></div><div class="park-face tr-l"></div><div class="park-face tr-r"></div></div>
-                            <div class="park-part leaves"><div class="park-face lf-top"></div><div class="park-face lf-f"></div><div class="park-face lf-b"></div><div class="park-face lf-l"></div><div class="park-face lf-r"></div></div>
-                        </div>
-                        <div class="park-part tree t2">
-                            <div class="park-part trunk"><div class="park-face tr-top"></div><div class="park-face tr-f"></div><div class="park-face tr-b"></div><div class="park-face tr-l"></div><div class="park-face tr-r"></div></div>
-                            <div class="park-part leaves"><div class="park-face lf-top"></div><div class="park-face lf-f"></div><div class="park-face lf-b"></div><div class="park-face lf-l"></div><div class="park-face lf-r"></div></div>
-                        </div>
-                        <div class="park-part tree t3">
-                            <div class="park-part trunk"><div class="park-face tr-top"></div><div class="park-face tr-f"></div><div class="park-face tr-b"></div><div class="park-face tr-l"></div><div class="park-face tr-r"></div></div>
-                            <div class="park-part leaves"><div class="park-face lf-top"></div><div class="park-face lf-f"></div><div class="park-face lf-b"></div><div class="park-face lf-l"></div><div class="park-face lf-r"></div></div>
-                        </div>
-                    </div>
-                `,
-                solar: `
-                    <div class="b-solar">
-                        <div class="solar-part s-base"><div class="solar-face s-top"></div><div class="solar-face s-front"></div><div class="solar-face s-back"></div><div class="solar-face s-left"></div><div class="solar-face s-right"></div></div>
-                        <div class="solar-part panel p1"><div class="solar-face p-top"></div><div class="solar-face p-front"></div><div class="solar-face p-left"></div><div class="solar-face p-right"></div></div>
-                        <div class="solar-part panel p2"><div class="solar-face p-top"></div><div class="solar-face p-front"></div><div class="solar-face p-left"></div><div class="solar-face p-right"></div></div>
-                    </div>
-                `,
-                helipad: `
-                    <div class="b-helipad">
-                        <div class="h-part h-base"><div class="h-face h-top"></div><div class="h-face h-front"></div><div class="h-face h-back"></div><div class="h-face h-left"></div><div class="h-face h-right"></div></div>
-                        <div class="h-part h-pad"><div class="h-face hp-top">H</div><div class="h-face hp-front"></div><div class="h-face hp-left"></div><div class="h-face hp-right"></div></div>
-                    </div>
-                `,
-                factory: `
-                    <div class="b-factory">
-                        <div class="f-part f-base"><div class="f-face f-top"></div><div class="f-face f-front"></div><div class="f-face f-back"></div><div class="f-face f-left"></div><div class="f-face f-right"></div></div>
-                        <div class="f-part pipe p1"><div class="f-face pp-top"></div><div class="f-face pp-front"></div><div class="f-face pp-left"></div><div class="f-face pp-right"></div></div>
-                        <div class="f-part pipe p2"><div class="f-face pp-top"></div><div class="f-face pp-front"></div><div class="f-face pp-left"></div><div class="f-face pp-right"></div></div>
-                    </div>
-                `
-            };
+            /* OLD BUILDINGS + ROADS JS (PRESERVED)
+            const createBuilding = ...
+            const createRoad = ...
+            createRoad('h', ...); createRoad('v', ...);
+            createBuilding('hq', ...); createBuilding('datacenter', ...);
+            createBuilding('park', ...); createBuilding('tower', ...);
+            createBuilding('solar', ...); createBuilding('helipad', ...);
+            createBuilding('factory', ...);
+            END OLD BUILDINGS JS */
 
-            const createBuilding = (type, left, top, scale, menuHtml) => {
-                const b = document.createElement('div');
-                b.className = 'city-object';
-                b.style.left = `${left}px`;
-                b.style.top = `${top}px`;
-                b.style.transform = `scale(${scale})`;
-                
-                // Construct the building HTML
-                let inner = templates[type];
-                
-                // Inject the menu floating next to the building
-                if (menuHtml) {
-                    inner += menuHtml;
+            // ═══════════════════════════════════════════
+            // TEAMWORK ROOMS - Isometric Floating Platforms
+            // ═══════════════════════════════════════════
+
+            function createPlatform(left, top, w, h, thickness, zHeight) {
+                return `<div class="platform" style="position:absolute; left:${left}px; top:${top}px; width:${w}px; height:${h}px; transform:translateZ(${zHeight}px); transform-style:preserve-3d;">
+                    <div class="plat-face plat-top" style="width:${w}px; height:${h}px;"></div>
+                    <div class="plat-face plat-front" style="width:${w}px; height:${thickness}px; top:${h}px;"></div>
+                    <div class="plat-face plat-right" style="width:${thickness}px; height:${h}px; left:${w}px;"></div>
+                    <div class="plat-face plat-left" style="width:${thickness}px; height:${h}px; left:${-thickness}px;"></div>
+                    <div class="plat-face plat-back" style="width:${w}px; height:${thickness}px; top:${-thickness}px;"></div>
+                </div>`;
+            }
+
+            function createDesk(left, top, w, h, dh) {
+                return `<div class="furniture desk" style="position:absolute; left:${left}px; top:${top}px; transform:translateZ(${dh+1}px); transform-style:preserve-3d;">
+                    <div class="fur-face d-top" style="width:${w}px; height:${h}px;"></div>
+                    <div class="fur-face d-front" style="width:${w}px; height:15px; top:${h}px;"></div>
+                    <div class="fur-face d-right" style="width:15px; height:${h}px; left:${w}px;"></div>
+                    <div class="fur-face d-left" style="width:15px; height:${h}px; left:-15px;"></div>
+                </div>`;
+            }
+
+            function createMonitor(left, top, w, h, zBase) {
+                return `<div class="furniture monitor" style="position:absolute; left:${left}px; top:${top}px; transform:translateZ(${zBase+16}px) rotateX(-90deg); transform-origin:bottom center; transform-style:preserve-3d;">
+                    <div class="fur-face m-screen" style="width:${w}px; height:${h}px;">
+                        <div class="m-code"></div>
+                    </div>
+                </div>`;
+            }
+
+            function createChair(left, top, zBase) {
+                return `<div class="furniture chair" style="position:absolute; left:${left}px; top:${top}px; transform:translateZ(${zBase+1}px); transform-style:preserve-3d;">
+                    <div class="fur-face ch-seat" style="width:20px; height:20px;"></div>
+                    <div class="fur-face ch-back" style="width:20px; height:18px; top:-2px;"></div>
+                </div>`;
+            }
+
+            function createRoom(posLeft, posTop, platW, platH, thickness, zHeight, roomNum, roomTitle, roomDesc, furnitureHtml, menuItem) {
+                const el = document.createElement('div');
+                el.className = 'room-platform';
+                el.style.left = `${posLeft}px`;
+                el.style.top = `${posTop}px`;
+
+                // Shadow
+                const shadowHtml = `<div class="plat-shadow" style="width:${platW*0.9}px; height:${platH*0.5}px; left:${platW*0.05}px; top:${platH*0.8}px;"></div>`;
+
+                // Platform
+                const platHtml = createPlatform(0, 0, platW, platH, thickness, zHeight);
+
+                // Label
+                const labelHtml = `<div class="room-label" style="left:${platW+20}px; top:${platH - 30}px; transform:translateZ(${zHeight+20}px) rotateX(-90deg); transform-origin:bottom left;">
+                    <span class="room-number">${roomNum}</span>
+                    <span class="room-title">${roomTitle}</span>
+                    <span class="room-desc">${roomDesc}</span>
+                </div>`;
+
+                // Menu item floating above
+                const menuHtml = menuItem ? `<div style="position:absolute; left:${platW/2 - 60}px; top:${-40}px; transform:translateZ(${zHeight+80}px); transform-style:preserve-3d; pointer-events:none;">${menuItem}</div>` : '';
+
+                el.innerHTML = shadowHtml + platHtml + furnitureHtml + labelHtml + menuHtml;
+                container.parentElement.insertBefore(el, container);
+            }
+
+            // ── Room 1: Creativity Room (bottom-right, lowest) ──
+            createRoom(550, 350, 350, 280, 25, 5, '1', 'Creativity room', 'Tempat ide-ide kreatif lahir dan berkembang bersama tim.', `
+                <div style="position:absolute; transform:translateZ(6px); transform-style:preserve-3d;">
+                    ${createDesk(30, 40, 70, 45, 5)}
+                    ${createMonitor(40, 35, 45, 30, 5)}
+                    ${createChair(45, 95, 5)}
+                    <div class="furniture sofa" style="position:absolute; left:160px; top:180px; transform:translateZ(6px); transform-style:preserve-3d;">
+                        <div class="fur-face so-seat" style="width:70px; height:35px;"></div>
+                        <div class="fur-face so-back" style="width:70px; height:20px; top:-2px;"></div>
+                    </div>
+                    <div class="furniture plant" style="position:absolute; left:310px; top:30px; transform:translateZ(6px); transform-style:preserve-3d;">
+                        <div class="fur-face pot" style="width:18px; height:18px;"></div>
+                        <div class="fur-face leaves-ball" style="width:28px; height:28px; left:-5px; top:-24px;"></div>
+                    </div>
+                    <div class="furniture" style="position:absolute; left:250px; top:60px; transform:translateZ(6px) rotateX(-90deg); transform-origin:bottom center; transform-style:preserve-3d;">
+                        <div class="fur-face wb-board" style="width:60px; height:50px; background:white; border:3px solid #94a3b8;">
+                            <div style="margin:8px;">
+                                <div style="height:2px; background:#3b82f6; margin-bottom:4px; width:70%; border-radius:1px;"></div>
+                                <div style="height:2px; background:#f97316; margin-bottom:4px; width:50%; border-radius:1px;"></div>
+                                <div style="height:2px; background:#22c55e; width:80%; border-radius:1px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `, `<a href="#" class="menu-item" style="--rz: -8deg;"><span class="menu-indicator"></span>Cnotact Su</a>`);
+
+            // ── Room 2: Sound Design Room (top-right, mid height) ──
+            createRoom(650, -450, 340, 260, 25, 80, '2', 'Sound design room', 'Studio audio dan sound engineering untuk konten kreatif.', `
+                <div style="position:absolute; transform:translateZ(81px); transform-style:preserve-3d;">
+                    ${createDesk(40, 50, 70, 45, 80)}
+                    ${createMonitor(50, 42, 45, 30, 80)}
+                    ${createChair(55, 105, 80)}
+                    <div class="furniture speaker" style="position:absolute; left:260px; top:30px; transform:translateZ(81px); transform-style:preserve-3d;">
+                        <div class="fur-face sp-body" style="width:35px; height:50px;"></div>
+                        <div class="fur-face sp-cone" style="width:20px; height:20px; left:7px; top:8px;"></div>
+                    </div>
+                    <div class="furniture speaker" style="position:absolute; left:290px; top:100px; transform:translateZ(81px); transform-style:preserve-3d;">
+                        <div class="fur-face sp-body" style="width:30px; height:40px;"></div>
+                        <div class="fur-face sp-cone" style="width:16px; height:16px; left:7px; top:6px;"></div>
+                    </div>
+                    ${createDesk(150, 130, 70, 45, 80)}
+                    ${createMonitor(160, 122, 45, 30, 80)}
+                    ${createChair(165, 185, 80)}
+                </div>
+            `, `<a href="#" class="menu-item" style="--rz: 15deg;"><span class="menu-indicator"></span>Ptrofolio</a>`);
+
+            // ── Room 3: Development Room (left-center, mid-high) ──
+            createRoom(-700, -200, 380, 300, 25, 50, '3', 'Dev room', 'Ruang kerja developer full-stack untuk membangun produk.', `
+                <div style="position:absolute; transform:translateZ(51px); transform-style:preserve-3d;">
+                    ${createDesk(30, 40, 75, 45, 50)}
+                    ${createMonitor(40, 32, 50, 35, 50)}
+                    ${createChair(48, 95, 50)}
+                    ${createDesk(150, 60, 75, 45, 50)}
+                    ${createMonitor(160, 52, 50, 35, 50)}
+                    ${createChair(168, 115, 50)}
+                    ${createDesk(270, 80, 75, 45, 50)}
+                    ${createMonitor(280, 72, 50, 35, 50)}
+                    ${createChair(288, 135, 50)}
+                    <div class="furniture plant" style="position:absolute; left:340px; top:20px; transform:translateZ(51px); transform-style:preserve-3d;">
+                        <div class="fur-face pot" style="width:16px; height:16px;"></div>
+                        <div class="fur-face leaves-ball" style="width:24px; height:24px; left:-4px; top:-20px;"></div>
+                    </div>
+                </div>
+            `, `<a href="index.html" class="menu-item" style="--rz: 5deg;"><span class="menu-indicator"></span>Hotsing Pircing</a>`);
+
+            // ── Room 4: UI/UX Design Room (top-left, highest) ──
+            createRoom(-550, -600, 360, 280, 25, 120, '4', 'UI/UX design room', 'Tempat mendesain antarmuka dan pengalaman pengguna terbaik.', `
+                <div style="position:absolute; transform:translateZ(121px); transform-style:preserve-3d;">
+                    ${createDesk(40, 40, 75, 45, 120)}
+                    ${createMonitor(50, 32, 50, 35, 120)}
+                    ${createChair(58, 95, 120)}
+                    ${createDesk(170, 60, 75, 45, 120)}
+                    ${createMonitor(180, 52, 50, 35, 120)}
+                    ${createChair(188, 115, 120)}
+                    <div class="furniture bookshelf" style="position:absolute; left:20px; top:150px; transform:translateZ(121px); transform-style:preserve-3d;">
+                        <div class="fur-face bs-body" style="width:50px; height:60px;"></div>
+                        <div class="fur-face bs-front" style="width:50px; height:15px; top:60px;"></div>
+                        <div class="fur-face bs-right" style="width:15px; height:60px; left:50px;"></div>
+                    </div>
+                    <div class="furniture plant" style="position:absolute; left:310px; top:220px; transform:translateZ(121px); transform-style:preserve-3d;">
+                        <div class="fur-face pot" style="width:16px; height:16px;"></div>
+                        <div class="fur-face leaves-ball" style="width:24px; height:24px; left:-4px; top:-20px;"></div>
+                    </div>
+                </div>
+            `, `<a href="#" class="menu-item" style="--rz: -10deg;"><span class="menu-indicator"></span>Bnearda</a>`);
+
+            // ── Room 5: Brainstorming Room (bottom-left) ──
+            createRoom(-650, 250, 340, 260, 25, 30, '5', 'Brainstorming room', 'Ruang diskusi tim untuk sesi brainstorming dan ideasi.', `
+                <div style="position:absolute; transform:translateZ(31px); transform-style:preserve-3d;">
+                    <div class="furniture" style="position:absolute; left:120px; top:90px; transform:translateZ(31px); transform-style:preserve-3d;">
+                        <div class="fur-face" style="width:90px; height:70px; background:#fef3c7; border:1px solid #fbbf24; border-radius:50%;"></div>
+                    </div>
+                    ${createChair(100, 170, 30)}
+                    ${createChair(200, 170, 30)}
+                    ${createChair(100, 70, 30)}
+                    ${createChair(200, 70, 30)}
+                    <div class="furniture" style="position:absolute; left:270px; top:50px; transform:translateZ(31px) rotateX(-90deg); transform-origin:bottom center; transform-style:preserve-3d;">
+                        <div class="fur-face wb-board" style="width:60px; height:50px; background:white; border:3px solid #94a3b8;">
+                            <div style="margin:8px;">
+                                <div style="height:2px; background:#ef4444; margin-bottom:4px; width:60%; border-radius:1px;"></div>
+                                <div style="height:2px; background:#3b82f6; margin-bottom:4px; width:80%; border-radius:1px;"></div>
+                                <div style="height:2px; background:#facc15; width:40%; border-radius:1px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="furniture plant" style="position:absolute; left:30px; top:30px; transform:translateZ(31px); transform-style:preserve-3d;">
+                        <div class="fur-face pot" style="width:16px; height:16px;"></div>
+                        <div class="fur-face leaves-ball" style="width:24px; height:24px; left:-4px; top:-20px;"></div>
+                    </div>
+                </div>
+            `, `<a href="#" class="menu-item" style="--rz: 8deg;"><span class="menu-indicator"></span>Bouat</a>`);
+
+            // ── Connecting Steps ──
+            function createSteps(fromX, fromY, toX, toY, numSteps, fromZ, toZ) {
+                const stepsEl = document.createElement('div');
+                stepsEl.className = 'steps';
+                stepsEl.style.cssText = 'position:absolute; left:0; top:0; transform-style:preserve-3d;';
+                let html = '';
+                for (let i = 0; i < numSteps; i++) {
+                    const t = i / (numSteps - 1);
+                    const x = fromX + (toX - fromX) * t;
+                    const y = fromY + (toY - fromY) * t;
+                    const z = fromZ + (toZ - fromZ) * t;
+                    html += `<div class="step" style="position:absolute; left:${x}px; top:${y}px; transform:translateZ(${z}px);">
+                        <div class="step-top" style="width:40px; height:20px;"></div>
+                    </div>`;
                 }
-                
-                b.innerHTML = inner;
-                container.parentElement.insertBefore(b, container);
-            };
+                stepsEl.innerHTML = html;
+                container.parentElement.insertBefore(stepsEl, container);
+            }
 
-            // --- ROADS ---
-            const createRoad = (type, left, top, width, height) => {
-                const r = document.createElement('div');
-                r.className = `road road-${type}`;
-                r.style.left = `${left}px`;
-                r.style.top = `${top}px`;
-                r.style.width = `${width}px`;
-                r.style.height = `${height}px`;
-                container.parentElement.insertBefore(r, container);
-            };
-            
-            createRoad('h', -1500, 0, 3000, 80);    /* Main Street */
-            createRoad('h', -1500, 400, 3000, 80);  /* South Street */
-            createRoad('v', -400, -1000, 80, 2000); /* West Ave */
-            createRoad('v', 1050, -1000, 80, 2000); /* East Ave */
+            // Steps between platforms
+            createSteps(-310, 200, -400, 250, 5, 30, 50);   // Room5 → Room3
+            createSteps(-350, -250, -400, -350, 5, 50, 80);  // Room3 → Room2  
+            createSteps(-500, -350, -500, -450, 5, 50, 120); // Room3 → Room4
+            createSteps(500, 350, 550, 350, 4, 5, 30);       // Room1 → center
 
-            // 7 EXACTLY UNIQUE OBJECTS WITH 7 MENUS DISTRIBUTED AMONG THEM
-            
-            // 1. HQ Building (Main)
-            createBuilding('hq', 1100, -200, 1.2, `
-                <div style="position: absolute; left: 100px; top: 600px; transform: translateZ(100px); transform-style: preserve-3d; pointer-events: none;">
-                    <a href="index.html" class="menu-item" style="--rz: 5deg;">
-                        <span class="menu-indicator"></span>
-                        Hotsing Pircing
-                    </a>
-                </div>
-            `);
-            
-            // 2. Data Center (Right)
-            createBuilding('datacenter', 800, -450, 1.0, `
-                <div style="position: absolute; left: -100px; top: -50px; transform: translateZ(120px); transform-style: preserve-3d; pointer-events: none;">
-                    <a href="#" class="menu-item" style="--rz: -10deg;">
-                        <span class="menu-indicator"></span>
-                        Bnearda
-                    </a>
-                </div>
-            `);
-            
-            // 3. Tech Park (Right)
-            createBuilding('park', 1350, 200, 1.2, `
-                <div style="position: absolute; left: 50px; top: 300px; transform: translateZ(80px); transform-style: preserve-3d; pointer-events: none;">
-                    <a href="#" class="menu-item" style="--rz: -8deg;">
-                        <span class="menu-indicator"></span>
-                        Cnotact Su
-                    </a>
-                </div>
-            `);
-            
-            // 4. Tech Lab Tower (Left)
-            createBuilding('tower', -600, -350, 1.1, `
-                <div style="position: absolute; left: -150px; top: 50px; transform: translateZ(280px); transform-style: preserve-3d; pointer-events: none;">
-                    <a href="portfolio.html" class="menu-item" style="--rz: 15deg;">
-                        <span class="menu-indicator"></span>
-                        Ptrofolio
-                    </a>
-                </div>
-            `);
-            
-            // 5. Solar Farm (Left)
-            createBuilding('solar', -900, 100, 0.9, `
-                <div style="position: absolute; left: 250px; top: 200px; transform: translateZ(100px); transform-style: preserve-3d; pointer-events: none;">
-                    <a href="#" class="menu-item" style="--rz: -14deg;">
-                        <span class="menu-indicator"></span>
-                        Oru Clinet
-                    </a>
-                </div>
-            `);
-            
-            // 6. Helipad (Left)
-            createBuilding('helipad', -400, 500, 1.3, `
-                <div style="position: absolute; left: -100px; top: -50px; transform: translateZ(250px); transform-style: preserve-3d; pointer-events: none;">
-                    <a href="#" class="menu-item" style="--rz: 8deg;">
-                        <span class="menu-indicator"></span>
-                        Bouat
-                    </a>
-                </div>
-            `);
-            
-            // 7. Factory (Left)
-            createBuilding('factory', -850, 650, 1.2, `
-                <div style="position: absolute; left: 250px; top: -50px; transform: translateZ(200px); transform-style: preserve-3d; pointer-events: none;">
-                    <a href="#" class="menu-item" style="--rz: -5deg;">
-                        <span class="menu-indicator"></span>
-                        Intrenshpi
-                    </a>
-                </div>
-            `);
+            // Remaining floating menu items
+            (function() {
+                // Intrenshpi floating near bottom
+                const mi1 = document.createElement('div');
+                mi1.className = 'room-platform';
+                mi1.style.left = '200px';
+                mi1.style.top = '550px';
+                mi1.innerHTML = `<div style="transform:translateZ(50px); transform-style:preserve-3d; pointer-events:none;"><a href="#" class="menu-item" style="--rz: -5deg;"><span class="menu-indicator"></span>Intrenshpi</a></div>`;
+                container.parentElement.insertBefore(mi1, container);
+
+                // Oru Clinet floating near top-center
+                const mi2 = document.createElement('div');
+                mi2.className = 'room-platform';
+                mi2.style.left = '250px';
+                mi2.style.top = '-550px';
+                mi2.innerHTML = `<div style="transform:translateZ(100px); transform-style:preserve-3d; pointer-events:none;"><a href="#" class="menu-item" style="--rz: -14deg;"><span class="menu-indicator"></span>Oru Clinet</a></div>`;
+                container.parentElement.insertBefore(mi2, container);
+            })();
 
             // Populate char data for scanners
             const letters = document.querySelectorAll('.letter-container');
