@@ -248,7 +248,7 @@
                 const platHtml = createPlatform(0, 0, platW, platH, thickness, zHeight);
 
                 // Label
-                const labelHtml = `<div class="room-label" style="left:${platW+20}px; top:${platH - 30}px; transform:translateZ(${zHeight+20}px) rotateX(-90deg); transform-origin:bottom left;">
+                const labelHtml = `<div class="room-label" style="left:${platW+20}px; top:${platH - 30}px; transform:translateZ(${zHeight+20}px) rotateZ(-25deg) rotateX(-50deg); transform-origin:center center;">
                     <span class="room-number">${roomNum}</span>
                     <span class="room-title">${roomTitle}</span>
                     <span class="room-desc">${roomDesc}</span>
@@ -542,12 +542,13 @@
         // ═══════ Smooth Scroll — World Camera Zoom & Pan ═══════
         // Scales and pans the entire #world (grid + scene) together.
         const worldEl = document.getElementById('world');
-        const MIN_SCALE = 0.7;
-        const MAX_SCALE = 1.3;
+        const isMobile = window.innerWidth <= 768;
+        const MIN_SCALE = isMobile ? 0.4 : 0.7;
+        const MAX_SCALE = 1.5;
         const LERP_SPEED = 0.09;
 
-        let targetScale = 1.0;
-        let currentScale = 1.0;
+        let targetScale = isMobile ? 0.7 : 1.0;
+        let currentScale = targetScale;
         
         let targetX = 0;
         let targetY = 0;
@@ -561,6 +562,9 @@
 
         // Set initial cursor style
         worldEl.style.cursor = 'grab';
+
+        // Initial setup for scale
+        worldEl.style.transform = `translate(${currentX}px, ${currentY}px) scale(${currentScale})`;
 
         function updateCamera() {
             const diffScale = targetScale - currentScale;
@@ -609,12 +613,30 @@
             if (!zoomRafId) zoomRafId = requestAnimationFrame(updateCamera);
         }, { passive: false });
 
-        // --- Drag to Pan ---
+        // --- Drag to Pan & Pinch to Zoom ---
+        let initialPinchDistance = null;
+        let initialTargetScale = 1.0;
+
+        function getPinchDistance(e) {
+            return Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+        }
+
         function startDrag(e) {
             // Ignore if clicking on UI cards
             if (e.target.closest('.corner-card') || e.target.closest('#bottom-capsule') || e.target.closest('#jumpscare-popup')) return;
             
+            if (e.touches && e.touches.length === 2) {
+                isDragging = false;
+                initialPinchDistance = getPinchDistance(e);
+                initialTargetScale = targetScale;
+                return;
+            }
+
             isDragging = true;
+            initialPinchDistance = null;
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
             const clientY = e.touches ? e.touches[0].clientY : e.clientY;
             
@@ -625,6 +647,28 @@
         }
 
         function moveDrag(e) {
+            if (e.touches && e.touches.length === 2) {
+                if (e.cancelable) e.preventDefault();
+                
+                // Fallback initialization if startDrag missed the 2-finger event timing
+                if (!initialPinchDistance) {
+                    initialPinchDistance = getPinchDistance(e);
+                    initialTargetScale = targetScale;
+                    return;
+                }
+                
+                const currentDistance = getPinchDistance(e);
+                const scaleRatio = currentDistance / initialPinchDistance;
+                targetScale = initialTargetScale * scaleRatio;
+                targetScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, targetScale));
+                
+                if (zoomValueEl) zoomValueEl.textContent = targetScale.toFixed(1) + '×';
+                showZoomIndicator();
+                
+                if (!zoomRafId) zoomRafId = requestAnimationFrame(updateCamera);
+                return;
+            }
+
             if (!isDragging) return;
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
             const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -641,7 +685,10 @@
             if (!zoomRafId) zoomRafId = requestAnimationFrame(updateCamera);
         }
 
-        function endDrag() {
+        function endDrag(e) {
+            if (e && e.touches && e.touches.length < 2) {
+                initialPinchDistance = null;
+            }
             isDragging = false;
             worldEl.style.cursor = 'grab';
         }
@@ -651,8 +698,8 @@
         window.addEventListener('mouseup', endDrag);
         window.addEventListener('mouseleave', endDrag);
 
-        window.addEventListener('touchstart', startDrag, { passive: true });
-        window.addEventListener('touchmove', moveDrag, { passive: true });
+        window.addEventListener('touchstart', startDrag, { passive: false });
+        window.addEventListener('touchmove', moveDrag, { passive: false });
         window.addEventListener('touchend', endDrag);
         window.addEventListener('touchcancel', endDrag);
 

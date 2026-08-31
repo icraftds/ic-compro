@@ -24,10 +24,10 @@ body,
 
         .grid-bg {
             position: absolute;
-            top: -100%;
-            left: -100%;
-            width: 300%;
-            height: 300%;
+            top: -400%;
+            left: -400%;
+            width: 900%;
+            height: 900%;
             background-image:
                 linear-gradient(to right, #e5e5e5 1px, transparent 1px),
                 linear-gradient(to bottom, #e5e5e5 1px, transparent 1px);
@@ -187,7 +187,7 @@ body,
 
         .under-construction-banner {
             position: absolute;
-            bottom: -60px;
+            bottom: -150px;
             left: 50%;
             transform: translateX(-50%) translateZ(40px) rotateX(-15deg);
             background: repeating-linear-gradient(45deg, #fbbf24, #fbbf24 10px, #0f172a 10px, #0f172a 20px);
@@ -634,7 +634,7 @@ body,
         /* ══════ RESPONSIVE QUERIES ══════ */
         @media (max-width: 768px) {
             .isometric-container {
-                transform: rotateX(50deg) rotateZ(25deg) scale(0.6) !important;
+                transform: rotateX(50deg) rotateZ(25deg) !important;
                 margin-left: 0 !important;
             }
             .corner-card[style*="top: 36px; left: 40px"] { /* TOP-LEFT */
@@ -650,16 +650,10 @@ body,
                 transform: scale(0.85);
             }
             .corner-card[style*="bottom: 36px; left: 40px"] { /* BOTTOM-LEFT (Terminal) */
-                bottom: 20px !important;
-                left: 20px !important;
-                transform-origin: bottom left;
-                transform: scale(0.7);
+                display: none !important;
             }
             .corner-card[style*="bottom: 36px; right: 40px"] { /* BOTTOM-RIGHT (Brand) */
-                bottom: 20px !important;
-                right: 20px !important;
-                transform-origin: bottom right;
-                transform: scale(0.7);
+                display: none !important;
             }
             #bottom-capsule {
                 bottom: 20px !important;
@@ -673,7 +667,7 @@ body,
 
         @media (max-width: 480px) {
             .isometric-container {
-                transform: rotateX(50deg) rotateZ(25deg) scale(0.4) !important;
+                transform: rotateX(50deg) rotateZ(25deg) !important;
             }
             
             /* TOP-LEFT: Keep visible but smaller */
@@ -696,27 +690,14 @@ body,
                 transform: scale(0.55) !important;
             }
 
-            /* BOTTOM-LEFT (Terminal): Scale down significantly */
+            /* BOTTOM-LEFT (Terminal): Hide as requested */
             .corner-card[style*="bottom: 36px; left: 40px"] { 
-                bottom: 15px !important;
-                left: 15px !important;
-                transform-origin: bottom left;
-                transform: scale(0.55) !important;
-                max-width: 200px !important;
-            }
-            .corner-card[style*="bottom: 36px; left: 40px"] .terminal-box {
-                min-height: 120px !important;
+                display: none !important;
             }
 
-            /* BOTTOM-RIGHT (Brand): Scale down */
+            /* BOTTOM-RIGHT (Brand): Hide as requested */
             .corner-card[style*="bottom: 36px; right: 40px"] { 
-                bottom: 15px !important;
-                right: 15px !important;
-                transform-origin: bottom right;
-                transform: scale(0.6) !important;
-            }
-            .corner-card[style*="bottom: 36px; right: 40px"] .stat-row {
-                display: none !important; /* Hide stats, keep just brand name */
+                display: none !important;
             }
 
             /* Move capsule higher */
