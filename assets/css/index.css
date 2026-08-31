@@ -7,6 +7,8 @@ body,
             background-color: #f4f4f6;
             font-family: 'Fredoka', sans-serif;
             overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: none;
         }
 
         /* Isometric Grid Background */
@@ -58,6 +60,7 @@ body,
             height: 200px;
             margin-top: 0px;
             margin-left: -50px;
+            will-change: transform;
         }
 
         .text-layer {
@@ -329,14 +332,14 @@ body,
             background: rgba(252, 165, 165, 0.8);
             box-shadow: 0 0 15px #fca5a5, 0 0 30px #ef4444;
             transition: none;
-            /* Driven by JS */
+            will-change: transform;
+            contain: strict;
         }
 
         .scanner-h {
             width: 100%;
             height: 2px;
-            top: -10%;
-            left: 0;
+            transform: translateZ(0);
         }
 
         /* Removed Nature Sprites */
@@ -344,8 +347,7 @@ body,
         .scanner-v {
             width: 2px;
             height: 100%;
-            top: 0;
-            left: -10%;
+            transform: translateZ(0);
         }
 
         /* Terminal UI */
@@ -535,8 +537,10 @@ body,
 
         /* Enhanced Corner UI */
         .corner-card {
-            position: absolute;
-            z-index: 10;
+            position: fixed;
+            z-index: 100;
+            will-change: transform;
+            contain: layout style paint;
             font-family: 'Inter', sans-serif;
         }
 
@@ -669,34 +673,47 @@ body,
 
         @media (max-width: 480px) {
             .isometric-container {
-                transform: rotateX(50deg) rotateZ(25deg) scale(0.5) !important;
+                transform: rotateX(50deg) rotateZ(25deg) scale(0.4) !important;
             }
             
             /* TOP-LEFT: Keep visible but smaller */
             .corner-card[style*="top: 36px; left: 40px"] {
                 top: 15px !important;
                 left: 15px !important;
-                transform: scale(0.65);
+                transform-origin: top left;
+                transform: scale(0.6) !important;
+                max-width: 250px !important;
             }
             .corner-card[style*="top: 36px; left: 40px"] .tech-badges {
                 display: none !important; /* Hide badges to save space */
             }
 
-            /* TOP-RIGHT: Hide completely on phones to avoid overlap */
+            /* TOP-RIGHT: Scale down significantly but keep visible */
             .corner-card[style*="top: 36px; right: 40px"] {
-                display: none !important;
+                top: 15px !important;
+                right: 15px !important;
+                transform-origin: top right;
+                transform: scale(0.55) !important;
             }
 
-            /* BOTTOM-LEFT (Terminal): Hide to save space */
+            /* BOTTOM-LEFT (Terminal): Scale down significantly */
             .corner-card[style*="bottom: 36px; left: 40px"] { 
-                display: none !important;
+                bottom: 15px !important;
+                left: 15px !important;
+                transform-origin: bottom left;
+                transform: scale(0.55) !important;
+                max-width: 200px !important;
+            }
+            .corner-card[style*="bottom: 36px; left: 40px"] .terminal-box {
+                min-height: 120px !important;
             }
 
-            /* BOTTOM-RIGHT (Brand): Keep visible, bottom right */
+            /* BOTTOM-RIGHT (Brand): Scale down */
             .corner-card[style*="bottom: 36px; right: 40px"] { 
                 bottom: 15px !important;
                 right: 15px !important;
-                transform: scale(0.6);
+                transform-origin: bottom right;
+                transform: scale(0.6) !important;
             }
             .corner-card[style*="bottom: 36px; right: 40px"] .stat-row {
                 display: none !important; /* Hide stats, keep just brand name */
@@ -704,8 +721,8 @@ body,
 
             /* Move capsule higher */
             #bottom-capsule {
-                bottom: 30px !important; 
-                transform: translateX(-50%) scale(0.75) !important;
+                bottom: 15px !important; 
+                transform: translateX(-50%) scale(0.7) !important;
                 flex-direction: column;
                 gap: 6px;
             }

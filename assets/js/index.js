@@ -495,11 +495,12 @@
             scanX += 0.001;
             if (scanX > 1.1) scanX = -0.1;
 
-            scannerH.style.top = (scanY * 100) + '%';
-            scannerV.style.left = (scanX * 100) + '%';
-
             const gridH = window.innerHeight * 3;
             const gridW = window.innerWidth * 3;
+
+            // Optimize: Use hardware-accelerated translate3d instead of layout-triggering top/left
+            scannerH.style.transform = `translate3d(0, ${scanY * gridH}px, 0)`;
+            scannerV.style.transform = `translate3d(${scanX * gridW}px, 0, 0)`;
 
             const laserYLocal = (scanY * gridH) - (gridH / 2);
             const laserXLocal = (scanX * gridW) - (gridW / 2);
