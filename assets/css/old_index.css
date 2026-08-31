@@ -900,3 +900,11 @@ body,
         .sheet-author-info h4 { margin: 0 0 3px; font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: #0f172a; }
         .sheet-author-info p { margin: 0; font-size: 0.85rem; color: #64748b; }
         @media (max-width: 768px) { .sheet-bento { grid-template-columns: 1fr; } .sheet-card.large { grid-column: span 1; } }
+
+/* Prevent text selection globally */
+* {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
