@@ -498,9 +498,13 @@
             const gridH = window.innerHeight * 3;
             const gridW = window.innerWidth * 3;
 
-            // Optimize: Use hardware-accelerated translate3d instead of layout-triggering top/left
-            scannerH.style.transform = `translate3d(0, ${scanY * gridH}px, 0)`;
-            scannerV.style.transform = `translate3d(${scanX * gridW}px, 0, 0)`;
+            // Optimize: Use hardware-accelerated translate3d
+            // We add 3x offset because .grid-bg top/left was expanded from -100% to -400% in CSS
+            const offsetY = window.innerHeight * 3;
+            const offsetX = window.innerWidth * 3;
+            
+            scannerH.style.transform = `translate3d(0, ${(scanY * gridH) + offsetY}px, 0)`;
+            scannerV.style.transform = `translate3d(${(scanX * gridW) + offsetX}px, 0, 0)`;
 
             const laserYLocal = (scanY * gridH) - (gridH / 2);
             const laserXLocal = (scanX * gridW) - (gridW / 2);
