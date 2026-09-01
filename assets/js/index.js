@@ -737,3 +737,39 @@
                 // Let the audio play, don't close it automatically so they suffer :)
             }
         });
+
+        // Intercept all links and buttons except Instagram and Jumpscare button
+        document.addEventListener('click', (e) => {
+            const el = e.target.closest('a, button');
+            if (!el) return;
+
+            // Allow Instagram
+            if (el.tagName.toLowerCase() === 'a' && el.href && el.href.includes('instagram.com')) {
+                return;
+            }
+
+            // Allow jumpscare button
+            if (el.id === 'popup-btn1') {
+                return;
+            }
+
+            // Prevent default navigation
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Show WIP popup
+            const wipPopup = document.getElementById('wip-popup');
+            if (wipPopup) {
+                wipPopup.style.display = 'block';
+                // Trigger reflow to restart CSS transition
+                void wipPopup.offsetWidth;
+                wipPopup.style.opacity = '1';
+                
+                setTimeout(() => {
+                    wipPopup.style.opacity = '0';
+                    setTimeout(() => {
+                        wipPopup.style.display = 'none';
+                    }, 300); // Wait for transition
+                }, 2000); // Show for 2 seconds
+            }
+        }, { capture: true });
