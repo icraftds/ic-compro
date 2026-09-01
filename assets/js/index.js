@@ -422,10 +422,13 @@
             const containerLeft = container.offsetLeft;
             charData.length = 0;
             charElements.length = 0;
+            const isMobileView = window.innerWidth <= 768;
+            const marginOffset = isMobileView ? 0 : -50;
+            
             letters.forEach((el, i) => {
                 charData.push({
                     index: i,
-                    x: (containerLeft + el.offsetLeft) - 300 - 50,
+                    x: (containerLeft + el.offsetLeft) - 300 + marginOffset,
                     w: el.offsetWidth
                 });
                 charElements.push(el);
@@ -476,13 +479,16 @@
 
         // Pre-calculate positions to prevent layout thrashing in the animation loop
         setTimeout(() => {
+            const isMobileView = window.innerWidth <= 768;
+            const marginOffset = isMobileView ? 0 : -50;
+            
             const interactiveItems = document.querySelectorAll('.menu-item, .social-item');
             interactiveItems.forEach(el => {
                 waveData.push({
                     el: el,
                     w: el.offsetWidth,
                     h: el.offsetHeight,
-                    x: (el.offsetLeft - 300) - 50,
+                    x: (el.offsetLeft - 300) + marginOffset,
                     y: (el.offsetTop - 100)
                 });
             });
