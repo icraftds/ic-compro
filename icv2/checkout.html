@@ -14,11 +14,14 @@
 
     <!-- HEADER -->
     <header class="flow-header">
-        <a href="cart.html" class="flow-back"><i class="fa-solid fa-arrow-left"></i> Keranjang</a>
-        <div class="flow-logo"><span>IC</span> Market</div>
+        <a href="cart.html" class="flow-back"><i class="fa-solid fa-arrow-left"></i> Kembali ke Keranjang</a>
+        <div class="flow-logo" style="margin-left: auto; margin-right: auto; padding-right: 150px;"><span>IC</span> Market</div>
+    </header>
+
+    <div class="progress-container">
         <div class="progress-steps">
             <div class="step done">
-                <div class="step-num"><i class="fa-solid fa-check" style="font-size:.55rem;"></i></div>
+                <div class="step-num"><i class="fa-solid fa-check"></i></div>
                 <span class="step-label">Keranjang</span>
             </div>
             <div class="step-line done"></div>
@@ -37,7 +40,7 @@
                 <span class="step-label">Selesai</span>
             </div>
         </div>
-    </header>
+    </div>
 
     <!-- BODY -->
     <div class="flow-body">
@@ -181,11 +184,7 @@
                 </div>
             </div>
 
-            <!-- Terms -->
-            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.83rem;color:var(--muted);">
-                <input type="checkbox" id="agree-terms" style="margin-top:3px;accent-color:var(--accent);flex-shrink:0;">
-                Saya menyetujui <a href="#" style="color:var(--accent-2);font-weight:600;">Syarat & Ketentuan</a> dan <a href="#" style="color:var(--accent-2);font-weight:600;">Kebijakan Privasi</a> IC Market.
-            </label>
+            <!-- Terms dipindah ke kanan -->
 
         </div>
 
@@ -270,7 +269,13 @@
                     <span class="lbl">Total</span>
                     <span class="val">${formatRp(total)}</span>
                 </div>
-                <button class="flow-cta" id="place-order-btn" style="margin-top:8px;">
+                
+                <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:0.75rem;color:var(--muted);margin-top:16px;margin-bottom:12px;line-height:1.4;">
+                    <input type="checkbox" id="agree-terms" style="margin-top:2px;accent-color:var(--accent);flex-shrink:0;">
+                    <span>Saya menyetujui <a href="#" style="color:var(--accent-2);font-weight:600;">Syarat & Ketentuan</a> dan <a href="#" style="color:var(--accent-2);font-weight:600;">Kebijakan Privasi</a>.</span>
+                </label>
+
+                <button class="flow-cta" id="place-order-btn">
                     Konfirmasi Pesanan <i class="fa-solid fa-arrow-right"></i>
                 </button>
                 <div class="security-row">

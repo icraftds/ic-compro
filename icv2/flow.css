@@ -48,12 +48,20 @@
 }
 .flow-logo span { color: var(--accent-2); }
 
+/* ── Progress Container (Out of Navbar) ── */
+.progress-container {
+    background: var(--bg);
+    padding: 30px 20px 0;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid transparent;
+}
+
 /* ── Progress Steps ── */
 .progress-steps {
     display: flex;
     align-items: center;
     gap: 0;
-    margin: 0 auto;
     flex-shrink: 0;
 }
 
@@ -802,4 +810,12 @@
     .flow-box-body { padding: 18px 20px; }
     .form-row { grid-template-columns: 1fr; }
     .payment-methods-grid { grid-template-columns: 1fr; }
+    
+    /* Cart Item Mobile Layout */
+    .cart-item { flex-wrap: wrap; gap: 12px; position: relative; padding-bottom: 20px; }
+    .cart-item-thumb { order: 1; }
+    .cart-item-info { flex: 1; min-width: 0; order: 2; }
+    .cart-item-name { white-space: normal; line-height: 1.4; }
+    .cart-item-right { width: 100%; flex-direction: row; justify-content: space-between; align-items: center; order: 3; margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .cart-remove-btn { padding: 8px 12px; background: rgba(239, 68, 68, 0.08); color: var(--red); border-radius: 6px; font-weight: 600; }
 }
