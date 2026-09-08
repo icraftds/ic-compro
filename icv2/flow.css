@@ -9,6 +9,9 @@
     background: var(--bg);
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
 }
 
 /* ── Flow Header ── */
@@ -61,8 +64,9 @@
 .progress-steps {
     display: flex;
     align-items: center;
+    width: 100%;
+    max-width: 420px;
     gap: 0;
-    flex-shrink: 0;
 }
 
 .step {
@@ -74,6 +78,7 @@
     font-weight: 600;
     color: var(--muted);
     white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .step-num {
@@ -108,11 +113,10 @@
 .step.done { color: var(--muted); }
 
 .step-line {
-    width: 40px;
+    flex: 1;
     height: 1.5px;
     background: var(--border);
-    margin: 0 4px;
-    flex-shrink: 0;
+    margin: 0 8px;
 }
 .step-line.done { background: var(--green); }
 
@@ -375,8 +379,9 @@
 .flow-cta.green { background: var(--green); }
 
 /* ── Form Styles ── */
-.form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.form-group > * { min-width: 0; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-width: 0; }
 
 .form-label {
     font-family: 'Inter', sans-serif;
@@ -800,16 +805,17 @@
     .flow-body { grid-template-columns: 1fr; }
     .sticky-sidebar { position: static; }
     .progress-steps .step-label { display: none; }
-    .step-line { width: 24px; }
 }
 
 @media (max-width: 600px) {
     .flow-header { padding: 0 16px; }
+    .hide-mobile { display: none; }
     .flow-body { padding: 20px 16px; }
     .flow-box-header { padding: 16px 20px 14px; }
     .flow-box-body { padding: 18px 20px; }
     .form-row { grid-template-columns: 1fr; }
     .payment-methods-grid { grid-template-columns: 1fr; }
+    .bank-account-row { flex-wrap: wrap; gap: 8px; justify-content: center; }
     
     /* Cart Item Mobile Layout */
     .cart-item { flex-wrap: wrap; gap: 12px; position: relative; padding-bottom: 20px; }
@@ -819,3 +825,6 @@
     .cart-item-right { width: 100%; flex-direction: row; justify-content: space-between; align-items: center; order: 3; margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--border); }
     .cart-remove-btn { padding: 8px 12px; background: rgba(239, 68, 68, 0.08); color: var(--red); border-radius: 6px; font-weight: 600; }
 }
+
+/* Safe flex text wrap */
+label span { min-width: 0; }
