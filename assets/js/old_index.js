@@ -37,6 +37,7 @@
         document.fonts.ready.then(() => {
             const container = document.getElementById('text-container');
             const depth = 35;
+            const steps = 14; // Reduced from 35 to 14 layers for 60fps GPU performance while preserving solid 3D look
             const textStr = 'iCraft';
 
             // Measure text metrics with EXACT font styling
@@ -60,41 +61,46 @@
             container.style.width = `${wordWidth}px`;
             container.style.left = `calc(50% - ${wordWidth / 2}px)`;
 
+            const fragment = document.createDocumentFragment();
+
             letterMetrics.forEach((metric, idx) => {
                 const letterCont = document.createElement('div');
                 letterCont.className = `letter-container char-${idx}`;
                 letterCont.style.left = `${metric.left}px`;
                 letterCont.style.width = `${metric.width}px`;
 
+                // Only apply SVG mask on characters within the 140px swoosh region ('i' and 'C')
                 const maskPosX = -metric.left;
-                // Use &quot; instead of " to prevent breaking style attributes when setting innerHTML
-                const maskStyle = `
+                const maskStyle = metric.left < 140 ? `
                     -webkit-mask-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 50'%3E%3Cpath d='M 0 50 Q 70 38 140 15 Q 70 44 0 50 Z' fill='black' /%3E%3C/svg%3E&quot;), linear-gradient(black, black);
                     -webkit-mask-position: ${maskPosX}px calc(100% - 35px), 0 0;
                     -webkit-mask-size: 140px 50px, 100% 100%;
                     -webkit-mask-repeat: no-repeat;
                     -webkit-mask-composite: destination-out;
                     mask-composite: exclude;
-                `;
+                ` : '';
 
                 const shadow = document.createElement('div');
                 shadow.className = 'text-layer shadow-layer';
                 shadow.innerHTML = `<span style="letter-spacing: 0.05em; color: transparent; text-shadow: 0px 0px 20px rgba(20,114,255, 0.6), -30px 30px 50px rgba(0,240,255, 0.4), 20px -20px 50px rgba(11,87,208, 0.3);">${metric.char}</span>`;
                 letterCont.appendChild(shadow);
 
-                for (let i = 1; i < depth; i++) {
+                for (let s = 1; s < steps; s++) {
                     const layer = document.createElement('div');
                     layer.className = 'text-layer';
-                    layer.style.transform = `translateZ(${i}px)`;
+                    const z = ((s / steps) * depth).toFixed(2);
+                    layer.style.transform = `translateZ(${z}px)`;
 
-                    const progress = i / depth;
-                    const bgSize = `${wordWidth * 3}px 100%`;
-                    const bgPosX = -metric.left + (progress * wordWidth * 1.2);
-                    const bgStyle = `background: linear-gradient(90deg, #0b57d0 0%, #1472FF 50%, #0b57d0 100%); background-size: ${bgSize}; background-position: ${bgPosX}px 0; -webkit-background-clip: text; color: transparent; display: inline-block;`;
+                    // Use lightweight interpolated solid color instead of per-layer background-clip: text
+                    const progress = s / steps;
+                    const t = Math.sin(progress * Math.PI);
+                    const r = Math.round(11 + t * 9);
+                    const g = Math.round(87 + t * 27);
+                    const b = Math.round(208 + t * 47);
 
                     layer.innerHTML = `
                     <div style="position:relative; display:flex; justify-content:center; align-items:center; width:100%; height:100%;">
-                        <span style="${bgStyle} ${maskStyle} letter-spacing: 0.05em; display:inline-block;">${metric.char}</span>
+                        <span style="color: rgb(${r},${g},${b}); ${maskStyle} letter-spacing: 0.05em; display:inline-block;">${metric.char}</span>
                     </div>
                 `;
                     letterCont.appendChild(layer);
@@ -112,7 +118,7 @@
                 </div>
             `;
                 letterCont.appendChild(topLayer);
-                container.appendChild(letterCont);
+                fragment.appendChild(letterCont);
             });
 
             // Add independent container for floating logo
@@ -126,10 +132,11 @@
             logoShadow.className = 'text-layer shadow-layer';
             logoCont.appendChild(logoShadow);
 
-            for (let i = 1; i < depth; i++) {
+            for (let s = 1; s < steps; s++) {
                 const layer = document.createElement('div');
                 layer.className = 'text-layer';
-                layer.style.transform = `translateZ(${i}px)`;
+                const z = ((s / steps) * depth).toFixed(2);
+                layer.style.transform = `translateZ(${z}px)`;
                 layer.innerHTML = `
                 <div style="position:relative; width:100%; height:100%;">
                     <div class="floating-logo" style="top: 25px; left: 0;">
@@ -153,7 +160,8 @@
             </div>
         `;
             logoCont.appendChild(topLogoLayer);
-            container.appendChild(logoCont);
+            fragment.appendChild(logoCont);
+            container.appendChild(fragment);
 
             // Populate char data for scanners
             const letters = document.querySelectorAll('.letter-container');
@@ -164,7 +172,8 @@
                 charData.push({
                     index: i,
                     x: (containerLeft + el.offsetLeft) - 300 - 50,
-                    w: el.offsetWidth
+                    w: el.offsetWidth,
+                    hit: false
                 });
                 charElements.push(el);
             });
@@ -176,9 +185,18 @@
         const grid = document.querySelector('.grid-bg');
         const scannerH = document.querySelector('.scanner-h');
         const scannerV = document.querySelector('.scanner-v');
+        const textCont = document.getElementById('text-container');
 
         let scanY = -0.1;
         let scanX = -0.1;
+        let textContHit = false;
+
+        let gridH = window.innerHeight * 3;
+        let gridW = window.innerWidth * 3;
+        window.addEventListener('resize', () => {
+            gridH = window.innerHeight * 3;
+            gridW = window.innerWidth * 3;
+        }, { passive: true });
 
         let waveData = [];
         let charData = [];
@@ -193,55 +211,66 @@
                     w: el.offsetWidth,
                     h: el.offsetHeight,
                     x: (el.offsetLeft - 300) - 50,
-                    y: (el.offsetTop - 100)
+                    y: (el.offsetTop - 100),
+                    hit: false
                 });
             });
         }, 100);
 
+        let isSheetOpen = false;
+
         function updateScanners() {
-            scanY += 0.0015;
-            if (scanY > 1.1) scanY = -0.1;
+            if (!isSheetOpen) {
+                scanY += 0.0015;
+                if (scanY > 1.1) scanY = -0.1;
 
-            scanX += 0.001;
-            if (scanX > 1.1) scanX = -0.1;
+                scanX += 0.001;
+                if (scanX > 1.1) scanX = -0.1;
 
-            scannerH.style.top = (scanY * 100) + '%';
-            scannerV.style.left = (scanX * 100) + '%';
+                // GPU-accelerated transform instead of layout-triggering top/left
+                scannerH.style.transform = `translate3d(0, ${scanY * gridH}px, 0)`;
+                scannerV.style.transform = `translate3d(${scanX * gridW}px, 0, 0)`;
 
-            const gridH = window.innerHeight * 3;
-            const gridW = window.innerWidth * 3;
+                const laserYLocal = (scanY * gridH) - (gridH / 2);
+                const laserXLocal = (scanX * gridW) - (gridW / 2);
 
-            const laserYLocal = (scanY * gridH) - (gridH / 2);
-            const laserXLocal = (scanX * gridW) - (gridW / 2);
+                // Text Container logic (Horizontal scanner lifts whole word)
+                if (textCont) {
+                    const elH = 200;
+                    const elY = -100;
+                    const hitH = laserYLocal > (elY - 80) && laserYLocal < (elY + elH + 80);
+                    if (hitH !== textContHit) {
+                        textContHit = hitH;
+                        textCont.classList.toggle('wave-hit', hitH);
+                    }
+                }
 
-            // Text Container logic (Horizontal scanner lifts whole word)
-            const textCont = document.getElementById('text-container');
-            if (textCont) {
-                const elH = 200;
-                const elY = -100;
-                const hitH = laserYLocal > (elY - 80) && laserYLocal < (elY + elH + 80);
-                if (hitH) textCont.classList.add('wave-hit');
-                else textCont.classList.remove('wave-hit');
-            }
+                // Menu Items logic (Uses cached coordinates and state diffing for 60fps performance)
+                for (let i = 0; i < waveData.length; i++) {
+                    const wd = waveData[i];
+                    const pad = 80;
+                    const hitH = laserYLocal > (wd.y - pad) && laserYLocal < (wd.y + wd.h + pad);
+                    const hitV = laserXLocal > (wd.x - pad) && laserXLocal < (wd.x + wd.w + pad);
+                    const hit = hitH || hitV;
 
-            // Menu Items logic (Uses cached coordinates for 60fps performance)
-            waveData.forEach(wd => {
-                const pad = 80;
-                const hitH = laserYLocal > (wd.y - pad) && laserYLocal < (wd.y + wd.h + pad);
-                const hitV = laserXLocal > (wd.x - pad) && laserXLocal < (wd.x + wd.w + pad);
+                    if (hit !== wd.hit) {
+                        wd.hit = hit;
+                        wd.el.classList.toggle('wave-hit', hit);
+                    }
+                }
 
-                if (hitH || hitV) wd.el.classList.add('wave-hit');
-                else wd.el.classList.remove('wave-hit');
-            });
-
-            // Letters logic (Vertical scanner lifts individual letters)
-            if (charData.length > 0) {
-                const charPad = 40;
-                charData.forEach((cd, i) => {
-                    const hitV = laserXLocal > (cd.x - charPad) && laserXLocal < (cd.x + cd.w + charPad);
-                    if (hitV) charElements[i].classList.add('wave-hit-char');
-                    else charElements[i].classList.remove('wave-hit-char');
-                });
+                // Letters logic (Vertical scanner lifts individual letters)
+                if (charData.length > 0) {
+                    const charPad = 40;
+                    for (let i = 0; i < charData.length; i++) {
+                        const cd = charData[i];
+                        const hitV = laserXLocal > (cd.x - charPad) && laserXLocal < (cd.x + cd.w + charPad);
+                        if (hitV !== cd.hit) {
+                            cd.hit = hitV;
+                            charElements[i].classList.toggle('wave-hit-char', hitV);
+                        }
+                    }
+                }
             }
 
             requestAnimationFrame(updateScanners);
@@ -262,6 +291,7 @@
 
         function openSheet(e) {
             if (e) e.preventDefault();
+            isSheetOpen = true;
             bsOverlay.classList.add('active');
             
             // Calculate height of the bottom sheet
@@ -313,6 +343,7 @@
         }
 
         function closeSheet() {
+            isSheetOpen = false;
             bsOverlay.classList.remove('active');
             const capsule = document.getElementById('bottom-capsule');
             // Reset position
@@ -344,8 +375,8 @@
 
 
         const worldEl = document.getElementById('world');
-        const MIN_SCALE = 0.5;
-        const MAX_SCALE = 2.0;
+        const MIN_SCALE = 0.8;
+        const MAX_SCALE = 1.2;
         const LERP_SPEED = 0.09;
 
         let targetScale = 1.0;
@@ -376,8 +407,7 @@
         }
 
         window.addEventListener('wheel', (e) => {
-            if (document.getElementById('bs-overlay').classList.contains('active') || 
-                (document.getElementById('ourClientSheetOverlay') && document.getElementById('ourClientSheetOverlay').classList.contains('active'))) {
+            if (isSheetOpen) {
                 return; // Let normal scrolling happen inside bottom sheets
             }
             e.preventDefault();
@@ -392,6 +422,7 @@
 
         function openOurClients(e) {
             if (e) e.preventDefault();
+            isSheetOpen = true;
             document.getElementById('ourClientSheetOverlay').classList.add('active');
             const sheet = document.getElementById('ourClientSheet');
             sheet.classList.add('active');
@@ -403,6 +434,7 @@
             }, 50);
         }
         function closeOurClients() {
+            isSheetOpen = false;
             document.getElementById('ourClientSheetOverlay').classList.remove('active');
             document.getElementById('ourClientSheet').classList.remove('active');
             
