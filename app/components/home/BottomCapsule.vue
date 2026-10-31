@@ -246,12 +246,29 @@ defineExpose({
 
 @media (max-width: 640px) {
   #bottom-capsule {
-    padding: 8px 12px 14px;
-    gap: 8px;
+    bottom: 14px;
+    max-width: calc(100vw - 16px);
+    padding: 6px 8px 10px;
+    gap: 5px;
   }
   .btn-3d-pill {
-    padding: 8px 14px;
-    font-size: 11px;
+    padding: 7px 10px;
+    font-size: 10px;
+    gap: 5px;
+    border-width: 2.5px;
+    box-shadow: 0 4px 0 #0093e9, 0 6px 12px rgba(24, 139, 246, 0.2);
+  }
+  .btn-3d-pill.btn-market {
+    box-shadow: 0 4px 0 #6D28D9, 0 6px 12px rgba(139, 92, 246, 0.2);
+  }
+  .btn-3d-pill.btn-coffee {
+    box-shadow: 0 4px 0 #C2410C, 0 6px 12px rgba(249, 115, 22, 0.2);
+  }
+  .btn-3d-pill i,
+  .btn-3d-pill svg {
+    font-size: 13px;
+    width: 13px;
+    height: 13px;
   }
 }
 </style>

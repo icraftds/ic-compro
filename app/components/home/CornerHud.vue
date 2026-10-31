@@ -8,26 +8,26 @@
 
     <!-- ═══════ TOP-LEFT: Brand Hero ═══════ -->
     <div
-      class="corner-card top-4 left-4 md:top-9 md:left-10 max-w-[240px] md:max-w-[320px] scale-90 md:scale-100 origin-top-left"
+      class="corner-card top-3.5 left-3.5 md:top-9 md:left-10 max-w-[175px] sm:max-w-[240px] md:max-w-[320px]"
       :style="topCardStyle"
     >
-      <div class="flex items-center gap-2.5 mb-3.5">
+      <div class="flex items-center gap-2 md:gap-2.5 mb-2 md:mb-3.5">
         <div
-          class="w-9 h-9 rounded-[10px] flex items-center justify-center"
+          class="w-7 h-7 md:w-9 md:h-9 rounded-[8px] md:rounded-[10px] flex items-center justify-center shrink-0"
           style="background: linear-gradient(135deg, #1472FF, #00f0ff);"
         >
-          <span class="text-white font-bold text-base font-['Fredoka',sans-serif]">iC</span>
+          <span class="text-white font-bold text-xs md:text-base font-['Fredoka',sans-serif]">iC</span>
         </div>
         <div>
-          <div class="text-[11px] text-[#1472FF] font-bold tracking-[2px] uppercase">
-            Software House
+          <div class="text-[9px] md:text-[11px] text-[#1472FF] font-bold tracking-[1.2px] md:tracking-[2px] uppercase">
+            PT.NIRMALA KREASI BERSAMA
           </div>
-          <div class="text-[10px] text-[#94a3b8] font-['JetBrains_Mono',monospace]">
+          <div class="text-[9px] md:text-[10px] text-[#94a3b8] font-['JetBrains_Mono',monospace]">
             Bandung, Indonesia
           </div>
         </div>
       </div>
-      <div class="text-xl md:text-[26px] font-['Fredoka',sans-serif] text-[#0f172a] leading-[1.25] mb-3.5">
+      <div class="text-[15px] sm:text-xl md:text-[26px] font-['Fredoka',sans-serif] text-[#0f172a] leading-[1.2] mb-2 md:mb-3.5">
         Crafting Digital<br>Experiences.
       </div>
       <div class="tech-badges">
@@ -41,21 +41,21 @@
 
     <!-- ═══════ TOP-RIGHT: Live Status ═══════ -->
     <div
-      class="corner-card top-4 right-4 md:top-9 md:right-10 text-right scale-90 md:scale-100 origin-top-right"
+      class="corner-card top-3.5 right-3.5 md:top-9 md:right-10 text-right"
       :style="topCardStyle"
     >
-      <div class="flex items-center justify-end gap-2 mb-3">
+      <div class="flex items-center justify-end gap-1.5 md:gap-2 mb-1.5 md:mb-3">
         <span class="pulse-dot"></span>
-        <span class="font-['JetBrains_Mono',monospace] text-[10px] md:text-[11px] text-[#22c55e] font-medium">
+        <span class="font-['JetBrains_Mono',monospace] text-[8px] sm:text-[10px] md:text-[11px] text-[#22c55e] font-medium">
           ALL SYSTEMS OPERATIONAL
         </span>
       </div>
       <div
-        class="font-['JetBrains_Mono',monospace] text-xl md:text-[28px] font-medium text-[#0f172a] tracking-[2px] leading-none"
+        class="font-['JetBrains_Mono',monospace] text-base sm:text-xl md:text-[28px] font-medium text-[#0f172a] tracking-[1.5px] md:tracking-[2px] leading-none"
       >
         {{ currentTime }}
       </div>
-      <div class="font-['JetBrains_Mono',monospace] text-[10px] text-[#94a3b8] mt-1 tracking-[1px]">
+      <div class="font-['JetBrains_Mono',monospace] text-[9px] md:text-[10px] text-[#94a3b8] mt-1 tracking-[1px]">
         WIB (UTC+7)
       </div>
       <div class="stat-row justify-end">
@@ -286,5 +286,42 @@ onUnmounted(() => {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   z-index: 15;
   will-change: transform, opacity;
+}
+
+@media (max-width: 640px) {
+  .stat-row {
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .stat-value {
+    font-size: 16px;
+  }
+
+  .stat-label {
+    font-size: 8px;
+    margin-top: 2px;
+  }
+
+  .tech-badges {
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .tech-badge {
+    font-size: 8.5px;
+    padding: 2.5px 7px;
+  }
+
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .zoom-controls {
+    bottom: 72px;
+    padding: 5px 12px;
+    gap: 6px;
+  }
 }
 </style>

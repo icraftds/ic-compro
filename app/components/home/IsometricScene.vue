@@ -1,17 +1,19 @@
 <template>
   <div id="world" ref="worldRef">
-    <!-- 1. Background Isometric Grid & Laser Scanners — Placed at the very back (z-0) & flattened so 3D tilt never collides -->
+    <!-- 1. Background Isometric Grid & Laser Scanners — Full-viewport container so grid never clips into a box -->
     <div
       v-show="scrollProgress < 0.98"
       class="grid-stage fixed inset-0 pointer-events-none z-0 overflow-hidden"
       :style="{
-        transform: `scale(${effectiveZoom})`,
         opacity: Math.max(0, 1 - (expandProgress ?? 0) * 1.2)
       }"
     >
-      <div class="grid-bg" :style="{ transform: isoTransform }">
-        <div ref="scannerHRef" class="scanner-h"></div>
-        <div ref="scannerVRef" class="scanner-v"></div>
+      <!-- Zoom wrapper mirrors .world-canvas exactly (2D scale outside the perspective) so grid, laser, letters & buttons share one projection -->
+      <div class="grid-zoom" :style="{ transform: `scale(${effectiveZoom})` }">
+        <div class="grid-bg" :style="{ transform: isoTransform }">
+          <div ref="scannerHRef" class="scanner-h"></div>
+          <div ref="scannerVRef" class="scanner-v"></div>
+        </div>
       </div>
     </div>
 
@@ -27,21 +29,23 @@
         <div
           class="isometric-container"
           :style="{
-            transform: isoTransform,
-            marginLeft: `${-50 * (1 - scrollProgress)}px`
+            transform: isoTransform
           }"
         >
           <div
             id="text-container"
             ref="textContainerRef"
-            :class="{ 'wave-hit': isWordHit && scrollProgress < 0.5 }"
+            :class="{ 'wave-hit': isWordHit && scrollProgress < 0.05 }"
             :style="
               wordWidth
                 ? {
                     width: `${wordWidth}px`,
-                    left: `calc(50% - ${wordWidth / 2}px)`,
-                    transition: scrollProgress > 0.05 ? 'none' : undefined,
-                    transform: `translateZ(var(--wave-word)) translate3d(${-23 * (expandProgress ?? 0)}px, ${-scrollProgress * 20 - (expandProgress ?? 0) * 95}px, 0) scale(${textExpandScale})`
+                    left: `calc(50% - ${(wordWidth + 46) / 2}px)`,
+                    transition: scrollProgress > 0.02 ? 'none' : undefined,
+                    transform:
+                      scrollProgress > 0.02 || (expandProgress ?? 0) > 0
+                        ? `translate3d(0, ${-(expandProgress ?? 0) * 115}px, 0) scale(${textExpandScale})`
+                        : undefined
                   }
                 : {}
             "
@@ -51,20 +55,20 @@
               v-for="(metric, idx) in letters"
               :key="idx"
               class="letter-container"
-              :class="[`char-${idx}`, { 'wave-hit-char': metric.hit && scrollProgress < 0.5 }]"
+              :class="[`char-${idx}`, { 'wave-hit-char': metric.hit && scrollProgress < 0.05 }]"
               :style="{ left: `${metric.left}px`, width: `${metric.width}px` }"
             >
               <!-- Shadow Layer (hidden once flat & expanding behind Crystal) -->
-              <div v-show="scrollProgress < 0.98" class="text-layer shadow-layer">
+              <div v-show="scrollProgress < 0.94" class="text-layer shadow-layer">
                 <span
                   style="letter-spacing: 0.05em; color: transparent; text-shadow: 0px 0px 20px rgba(20,114,255, 0.6), -30px 30px 50px rgba(0,240,255, 0.4), 20px -20px 50px rgba(11,87,208, 0.3);"
                 >{{ metric.char }}</span>
               </div>
 
-              <!-- Extrusion Layers (1..13, hidden once camera is 100% front-facing so scaling is 120fps) -->
+              <!-- Extrusion Layers (1..13, hidden once camera is front-facing so scaling is 120fps) -->
               <div
                 v-for="layer in extrusionLayers"
-                v-show="scrollProgress < 0.98"
+                v-show="scrollProgress < 0.94"
                 :key="layer.step"
                 class="text-layer"
                 :style="{ transform: `translateZ(${layer.z}px)` }"
@@ -86,13 +90,13 @@
             <div
               v-if="letters.length > 0"
               class="letter-container char-logo"
-              :class="{ 'wave-hit-char': logoHit && scrollProgress < 0.5 }"
+              :class="{ 'wave-hit-char': logoHit && scrollProgress < 0.05 }"
               :style="{ left: `${logoLeft}px`, width: '46px' }"
             >
-              <div v-show="scrollProgress < 0.98" class="text-layer shadow-layer"></div>
+              <div v-show="scrollProgress < 0.94" class="text-layer shadow-layer"></div>
               <div
                 v-for="layer in extrusionLayers"
-                v-show="scrollProgress < 0.98"
+                v-show="scrollProgress < 0.94"
                 :key="`logo-${layer.step}`"
                 class="text-layer"
                 :style="{ transform: `translateZ(${layer.z}px)` }"
@@ -126,25 +130,47 @@
       </div>
     </div>
 
-    <!-- 3. Interactive Morphing Layer: Scattered 3D Menu -> Top Navbar & Left Social Dock (z-30) -->
-    <div class="scene nav-scene pointer-events-none" :style="{ transform: `scale(${effectiveZoom})` }">
+    <!-- 2.5 Top Navbar Full-Width Blurry Glass Backdrop (activates only once 3D rotation is complete so GPU never stalls) -->
+    <div
+      v-show="scrollProgress >= 0.94"
+      class="navbar-glass-backdrop pointer-events-none"
+      :style="{
+        opacity: Math.min(1, Math.max(0, (scrollProgress - 0.94) / 0.06))
+      }"
+    ></div>
+
+    <!-- 3. Interactive Morphing Layer: Scattered 3D Menu -> Top Navbar & Left Social Dock (z-30)
+         When scrollProgress >= 0.95 (.navbar-docked), 3D transforms & perspective on ancestors are removed
+         so CSS backdrop-filter: blur() on every navbar button samples the live page behind it! -->
+    <div
+      class="scene nav-scene pointer-events-none"
+      :class="{ 'navbar-docked': scrollProgress >= 0.95 }"
+      :style="scrollProgress >= 0.95 ? undefined : { transform: `scale(${effectiveZoom})` }"
+    >
       <div
         class="isometric-container pointer-events-none"
-        :style="{
-          transform: isoTransform,
-          marginLeft: `${-50 * (1 - scrollProgress)}px`
-        }"
+        :style="
+          scrollProgress >= 0.95
+            ? undefined
+            : {
+                transform: isoTransform
+              }
+        "
       >
-        <nav ref="menuContainerRef" class="scattered-menu">
-          <!-- Menu Items (Morph from scattered 3D positions to Top Navbar) -->
+        <nav
+          ref="menuContainerRef"
+          class="scattered-menu"
+          :class="{ 'scrolling-active': scrollProgress > 0.01 && scrollProgress < 0.98 }"
+        >
+          <!-- Menu Items (Morph from scattered 3D positions to Top Navbar using 100% GPU translate3d) -->
           <template v-for="(item, idx) in menuItems" :key="item.label">
             <NuxtLink
               v-if="item.to"
               :to="item.to"
               class="menu-item"
               :class="{
-                'wave-hit': item.hit && scrollProgress < 0.25,
-                'navbar-mode': scrollProgress > 0.75
+                'wave-hit': item.hit && scrollProgress < 0.05,
+                'navbar-mode': scrollProgress >= 0.95
               }"
               :style="getMenuItemStyle(item, idx)"
             >
@@ -157,8 +183,8 @@
               :target="item.external ? '_blank' : undefined"
               class="menu-item"
               :class="{
-                'wave-hit': item.hit && scrollProgress < 0.25,
-                'navbar-mode': scrollProgress > 0.75
+                'wave-hit': item.hit && scrollProgress < 0.05,
+                'navbar-mode': scrollProgress >= 0.95
               }"
               :style="getMenuItemStyle(item, idx)"
               @click="handleMenuClick($event, item)"
@@ -176,8 +202,8 @@
             target="_blank"
             class="social-item"
             :class="{
-              'wave-hit': soc.hit && scrollProgress < 0.25,
-              'dock-mode': scrollProgress > 0.75
+              'wave-hit': soc.hit && scrollProgress < 0.05,
+              'dock-mode': scrollProgress >= 0.95
             }"
             :title="soc.title"
             :style="getSocialItemStyle(soc, idx)"
@@ -250,8 +276,9 @@ interface MenuItemConfig {
   navOrigin?: string
   // Measured width of button for uniform Navbar spacing
   measuredW: number
-  // Calculated left position in Navbar mode
+  // Calculated left & top offset in Navbar mode
   navLeft: number
+  navTopOffset: number
   hit: boolean
 }
 
@@ -312,24 +339,42 @@ const isoTransform = computed(() => {
   return `rotateX(${rx}deg) rotateZ(${rz}deg)`
 })
 
-// Blend pinch zoom back to 1.0 as user scrolls into navbar/page mode
-const effectiveZoom = computed(() => {
-  return props.zoomScale * (1 - props.scrollProgress) + 1 * props.scrollProgress
+// Responsive base scale so the 3D scene & scattered buttons fit completely on mobile screens
+const baseIsoScale = computed(() => {
+  if (viewportW.value < 768) {
+    return Math.min(1, Math.max(0.54, (viewportW.value - 24) / 600))
+  }
+  if (viewportW.value < 1024) {
+    return Math.min(1, (viewportW.value - 32) / 960)
+  }
+  return 1
 })
 
-// Scale up the 3D iCraft word once buttons are docked at top/side so it becomes the giant backdrop behind the 3D Crystal
+// Blend (pinchZoom * baseIsoScale) back to 1.0 as user scrolls into navbar/page mode
+const effectiveZoom = computed(() => {
+  return props.zoomScale * baseIsoScale.value * (1 - props.scrollProgress) + 1 * props.scrollProgress
+})
+
+// Scale the 3D iCraft word once buttons are docked at top/side so it fits behind the 3D Crystal on both desktop & mobile
 const textExpandScale = computed(() => {
   const ep = props.expandProgress ?? 0
-  if (ep <= 0) return 1
-  const maxExtraScale = Math.min(1.25, Math.max(0.45, (viewportW.value * 0.78) / 520 - 1))
-  return Number((1 + ep * maxExtraScale).toFixed(3))
+  const isMobile = viewportW.value < 768
+  const baseW = (wordWidth.value || 480) + 46
+  // At ep=0 & p=1, on mobile keep iCraft scaled to fit viewport width; at ep=1, scale to 88% of viewport on mobile or up to 2.2x on desktop
+  const startScale = isMobile ? Math.min(1, (viewportW.value * 0.78) / baseW) : 1
+  const targetScale = isMobile
+    ? Math.min(1, (viewportW.value * 0.88) / baseW)
+    : Math.min(2.2, Math.max(1.2, (viewportW.value * 0.78) / 520))
+  const preExpand = 1 * (1 - props.scrollProgress) + startScale * props.scrollProgress
+  const finalScale = preExpand + (targetScale - preExpand) * ep
+  return Number(finalScale.toFixed(3))
 })
 
 // Menu items with exact original scattered positions (x0, y0, rz0) and dynamic uniform Navbar layout
 const menuItems = reactive<MenuItemConfig[]>([
-  { label: 'Beranda', action: 'top', x0: -20, y0: -60, rz0: -10, measuredW: 118, navLeft: -185, hit: false },
-  { label: 'About', action: 'about', x0: 260, y0: 262, rz0: 8, measuredW: 102, navLeft: -51, hit: false },
-  { label: 'Hosting Pricing', to: '/pricing', x0: 40, y0: 222, rz0: 5, measuredW: 168, navLeft: 67, hit: false },
+  { label: 'Beranda', action: 'top', x0: -20, y0: -60, rz0: -10, measuredW: 118, navLeft: -185, navTopOffset: 0, hit: false },
+  { label: 'About', action: 'about', x0: 260, y0: 262, rz0: 8, measuredW: 102, navLeft: -51, navTopOffset: 0, hit: false },
+  { label: 'Hosting Pricing', to: '/pricing', x0: 40, y0: 222, rz0: 5, measuredW: 168, navLeft: 67, navTopOffset: 0, hit: false },
   {
     label: 'Portfolio',
     to: '/portfolio',
@@ -340,11 +385,12 @@ const menuItems = reactive<MenuItemConfig[]>([
     navOrigin: '25px 50%',
     measuredW: 120,
     navLeft: 251,
+    navTopOffset: 0,
     hit: false
   },
-  { label: 'Internship', href: 'https://internship.icraftds.id/', external: true, x0: 180, y0: -90, rz0: -5, measuredW: 130, navLeft: 367, hit: false },
-  { label: 'Our Client', action: 'clients', x0: 560, y0: 20, rz0: -14, measuredW: 130, navLeft: 513, hit: false },
-  { label: 'Contact Us', action: 'contact', x0: 440, y0: 232, rz0: -8, measuredW: 136, navLeft: 659, hit: false }
+  { label: 'Internship', href: 'https://internship.icraftds.id/', external: true, x0: 180, y0: -90, rz0: -5, measuredW: 130, navLeft: 367, navTopOffset: 0, hit: false },
+  { label: 'Our Client', action: 'clients', x0: 560, y0: 20, rz0: -14, measuredW: 130, navLeft: 513, navTopOffset: 0, hit: false },
+  { label: 'Contact Us', action: 'contact', x0: 440, y0: 232, rz0: -8, measuredW: 136, navLeft: 659, navTopOffset: 0, hit: false }
 ])
 
 // Social items with exact original scattered positions -> Left Sidebar Dock
@@ -366,7 +412,33 @@ function computeNavPositions() {
     })
   }
 
-  const gap = viewportW.value < 1024 ? 10 : 16
+  const isMobile = viewportW.value < 768
+  if (isMobile) {
+    // On mobile: arrange into 2 neat centered rows so all 7 pills fit inside 360px-430px screens
+    const gap = 6
+    const row1 = menuItems.slice(0, 4)
+    const row2 = menuItems.slice(4)
+
+    const row1Widths = row1.map((m) => (m.rzTarget ? Math.round(16 + (m.measuredW - 16) * 0.85) : m.measuredW))
+    const totalW1 = row1Widths.reduce((a, b) => a + b, 0) + gap * (row1.length - 1)
+    let cursor1 = 300 - totalW1 / 2
+    row1.forEach((m, idx) => {
+      m.navLeft = cursor1
+      m.navTopOffset = 0
+      cursor1 += (row1Widths[idx] ?? m.measuredW) + gap
+    })
+
+    const totalW2 = row2.reduce((a, m) => a + m.measuredW, 0) + gap * (row2.length - 1)
+    let cursor2 = 300 - totalW2 / 2
+    row2.forEach((m) => {
+      m.navLeft = cursor2
+      m.navTopOffset = 34
+      cursor2 += m.measuredW + gap
+    })
+    return
+  }
+
+  const gap = viewportW.value < 1024 ? 8 : 16
   // For Portfolio (tilted 40deg downward around the left dot at 25px), use its horizontal projection width so adjacent gap stays uniform
   const effectiveWidths = menuItems.map((m) =>
     m.rzTarget ? Math.round(25 + (m.measuredW - 25) * 0.78) : m.measuredW
@@ -378,27 +450,36 @@ function computeNavPositions() {
   let cursorX = 300 - totalW / 2
   menuItems.forEach((m, idx) => {
     m.navLeft = cursorX
+    m.navTopOffset = 0
     cursorX += (effectiveWidths[idx] ?? m.measuredW) + gap
   })
 }
 
 function getMenuItemStyle(item: MenuItemConfig, _idx: number): Record<string, string> {
   const p = props.scrollProgress
+  const isMobile = viewportW.value < 768
   const targetX = item.navLeft
-  const targetY = 100 - viewportH.value / 2 + 22
-  const x = item.x0 + (targetX - item.x0) * p
+  const baseTop = isMobile ? 12 : 22
+  const targetY = 100 - viewportH.value / 2 + baseTop + item.navTopOffset
+  // On mobile, pull initial scattered x0 closer to center (250) so buttons never touch or clip screen edges in 3D view
+  const startX = isMobile ? 250 + (item.x0 - 250) * 0.72 : item.x0
+  const x = startX + (targetX - startX) * p
   const y = item.y0 + (targetY - item.y0) * p
-  const targetRz = item.rzTarget ?? 0
+  // On mobile, use a gentler 22deg tilt on Portfolio so it doesn't collide with Row 2
+  const targetRz = item.rzTarget ? (isMobile ? 22 : item.rzTarget) : 0
   const rz = item.rz0 + (targetRz - item.rz0) * p
+  // On mobile, boost button scale in 3D mode (1.32x) so text is crisp, then smoothly shrink to 1.0x in navbar mode
+  const btnScale = isMobile ? (1 + 0.32 * (1 - p)).toFixed(3) : '1'
 
   const style: Record<string, string> = {
-    left: `${x}px`,
-    top: `${y}px`,
-    '--rz': `${rz}deg`
+    '--tx': `${x.toFixed(2)}px`,
+    '--ty': `${y.toFixed(2)}px`,
+    '--rz': `${rz.toFixed(2)}deg`,
+    '--btn-scale': btnScale
   }
 
   if (item.navOrigin && p > 0.1) {
-    style.transformOrigin = item.navOrigin
+    style.transformOrigin = isMobile ? '15px 50%' : item.navOrigin
   }
 
   return style
@@ -406,17 +487,23 @@ function getMenuItemStyle(item: MenuItemConfig, _idx: number): Record<string, st
 
 function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, string> {
   const p = props.scrollProgress
-  // Move smoothly to the left side of the viewport (vertical dock centered on left)
-  const targetX = 300 - viewportW.value / 2 + 24
-  const targetY = 100 + (idx - 1.5) * 56 - 22
+  const isMobile = viewportW.value < 768
+  // Move smoothly to the far left side of the viewport (vertical dock hugging left edge on mobile)
+  const leftMargin = isMobile ? 10 : 24
+  const spacingY = isMobile ? 42 : 56
+  const verticalShift = isMobile ? -40 : 0
+  const targetX = 300 - viewportW.value / 2 + leftMargin
+  const targetY = 100 + verticalShift + (idx - 1.5) * spacingY - (isMobile ? 17 : 22)
   const x = soc.x0 + (targetX - soc.x0) * p
   const y = soc.y0 + (targetY - soc.y0) * p
   const rz = soc.rz0 * (1 - p)
+  const btnScale = isMobile ? (1 + 0.25 * (1 - p)).toFixed(3) : '1'
 
   return {
-    left: `${x}px`,
-    top: `${y}px`,
-    '--rz': `${rz}deg`
+    '--tx': `${x.toFixed(2)}px`,
+    '--ty': `${y.toFixed(2)}px`,
+    '--rz': `${rz.toFixed(2)}deg`,
+    '--btn-scale': btnScale
   }
 }
 
@@ -503,8 +590,9 @@ let initialPinchScale = 1.0
 function handleResize() {
   viewportW.value = window.innerWidth
   viewportH.value = window.innerHeight
-  gridH = window.innerHeight * 3
-  gridW = window.innerWidth * 3
+  // Must match .grid-bg width: 400% and height: 400% (top: -150%, left: -150%) so center (0,0) aligns 100% with .isometric-container (300,100)
+  gridH = window.innerHeight * 4
+  gridW = window.innerWidth * 4
   computeNavPositions()
 }
 
@@ -534,23 +622,24 @@ function measureAndInit() {
   const totalW = last ? last.left + last.width : 0
   wordWidth.value = totalW
 
-  const containerLeft = 300 - totalW / 2
+  // #text-container is centered at 300 - (totalW + 46) / 2 inside the 600px .isometric-container
+  const containerLeft = 300 - (totalW + 46) / 2
   letters.value = measured.map((m) => ({
     ...m,
     hit: false,
-    scanX: containerLeft + m.left - 300 - 50
+    scanX: containerLeft + m.left - 300
   }))
-  logoScanX = containerLeft + totalW - 300 - 50
+  logoScanX = containerLeft + totalW - 300
 }
 
 function updateScanners() {
-  // Pause scanner calculations when bottom sheet is open or when user has scrolled down into About page
-  if (!props.isSheetOpen && props.scrollProgress < 0.95) {
-    scanY += 0.0015
-    if (scanY > 1.1) scanY = -0.1
+  // Pause scanner calculations when bottom sheet is open or when user is scrolling into 2D mode
+  if (!props.isSheetOpen && props.scrollProgress < 0.05) {
+    scanY += 0.0012
+    if (scanY > 0.85) scanY = 0.15
 
-    scanX += 0.001
-    if (scanX > 1.1) scanX = -0.1
+    scanX += 0.0009
+    if (scanX > 0.85) scanX = 0.15
 
     if (scannerHRef.value && scannerVRef.value) {
       scannerHRef.value.style.transform = `translate3d(0, ${scanY * gridH}px, 0)`
@@ -559,22 +648,24 @@ function updateScanners() {
 
     const laserYLocal = scanY * gridH - gridH / 2
     const laserXLocal = scanX * gridW - gridW / 2
+    const isMobile = viewportW.value < 768
 
-    // Horizontal scanner lifts whole word
-    const hitH = laserYLocal > -180 && laserYLocal < 180
+    // Horizontal scanner lifts whole word right as it crosses the iCraft letters (-68px..+68px around y=100)
+    const hitH = laserYLocal > -68 && laserYLocal < 68
     if (hitH !== isWordHit.value) {
       isWordHit.value = hitH
     }
 
-    // Menu items collision (only when near isometric state)
-    const pad = 80
+    // Menu items collision (coplanar with .grid-bg around center (300, 100))
+    const pad = 18
     for (let i = 0; i < menuItems.length; i++) {
       const m = menuItems[i]
       if (!m) continue
-      const wx = m.x0 - 300 - 50
+      const startX = isMobile ? 250 + (m.x0 - 250) * 0.72 : m.x0
+      const wx = startX - 300
       const wy = m.y0 - 100
-      const hitMenuH = laserYLocal > wy - pad && laserYLocal < wy + 48 + pad
-      const hitMenuV = laserXLocal > wx - pad && laserXLocal < wx + 140 + pad
+      const hitMenuH = laserYLocal > wy - pad && laserYLocal < wy + 44 + pad
+      const hitMenuV = laserXLocal > wx - pad && laserXLocal < wx + m.measuredW + pad
       const hit = hitMenuH || hitMenuV
       if (hit !== m.hit) m.hit = hit
     }
@@ -583,7 +674,7 @@ function updateScanners() {
     for (let i = 0; i < socialItems.length; i++) {
       const s = socialItems[i]
       if (!s) continue
-      const wx = s.x0 - 300 - 50
+      const wx = s.x0 - 300
       const wy = s.y0 - 100
       const hitSocH = laserYLocal > wy - pad && laserYLocal < wy + 44 + pad
       const hitSocV = laserXLocal > wx - pad && laserXLocal < wx + 44 + pad
@@ -591,8 +682,8 @@ function updateScanners() {
       if (hit !== s.hit) s.hit = hit
     }
 
-    // Vertical scanner lifts individual letters
-    const charPad = 40
+    // Vertical scanner lifts individual letters right as it crosses each character
+    const charPad = 18
     for (let i = 0; i < letters.value.length; i++) {
       const item = letters.value[i]
       if (!item) continue
@@ -708,27 +799,30 @@ onUnmounted(() => {
 
 <style scoped>
 .grid-stage {
-  transform-origin: center center;
-  isolation: isolate;
-  contain: paint;
   z-index: 0;
-  will-change: transform, opacity;
+  will-change: opacity;
+}
+
+.grid-zoom {
+  position: absolute;
+  inset: 0;
+  transform-origin: center center;
+  perspective: 2000px;
+  will-change: transform;
 }
 
 .world-canvas {
   transform-origin: center center;
-  isolation: isolate;
-  contain: paint;
   z-index: 10;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 
 .grid-bg {
   position: absolute;
-  top: -100%;
-  left: -100%;
-  width: 300%;
-  height: 300%;
+  top: -150%;
+  left: -150%;
+  width: 400%;
+  height: 400%;
   background-image:
     linear-gradient(to right, #e5e5e5 1px, transparent 1px),
     linear-gradient(to bottom, #e5e5e5 1px, transparent 1px);
@@ -758,11 +852,63 @@ onUnmounted(() => {
   z-index: 30;
 }
 
+/* Full-width blurry glass header backdrop behind the navbar buttons, fading to 0 opacity at the bottom */
+.navbar-glass-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 138px;
+  z-index: 28;
+  background: linear-gradient(
+    180deg,
+    rgba(235, 245, 255, 0.62) 0%,
+    rgba(225, 240, 255, 0.36) 50%,
+    rgba(218, 236, 252, 0.08) 82%,
+    rgba(218, 236, 252, 0) 100%
+  );
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.85) 45%,
+    rgba(0, 0, 0, 0.32) 78%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.85) 45%,
+    rgba(0, 0, 0, 0.32) 78%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  will-change: opacity;
+}
+
+/* Remove 3D context & transforms on ancestors once docked so backdrop-filter: blur() on navbar pills samples the page behind them */
+.nav-scene.navbar-docked {
+  perspective: none !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+.nav-scene.navbar-docked .isometric-container {
+  transform-style: flat !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+.nav-scene.navbar-docked .scattered-menu {
+  transform-style: flat !important;
+}
+
 .isometric-container {
   position: relative;
   transform-style: preserve-3d;
   width: 600px;
   height: 200px;
+  flex-shrink: 0;
   margin-top: 0px;
   will-change: transform;
 }
@@ -786,13 +932,14 @@ onUnmounted(() => {
   height: 100%;
   transform-style: preserve-3d;
   --wave-word: 0px;
-  transform: translateZ(var(--wave-word));
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translateZ(0px);
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   will-change: transform;
 }
 
 #text-container.wave-hit {
   --wave-word: 45px;
+  transform: translateZ(45px);
 }
 
 .letter-container {
@@ -800,13 +947,14 @@ onUnmounted(() => {
   height: 100%;
   transform-style: preserve-3d;
   --wave-char: 0px;
-  transform: translateZ(var(--wave-char));
+  transform: translateZ(0px);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   will-change: transform;
 }
 
 .letter-container.wave-hit-char {
   --wave-char: 45px;
+  transform: translateZ(45px);
 }
 
 .shadow-layer {
@@ -863,8 +1011,16 @@ onUnmounted(() => {
   z-index: 100;
 }
 
+/* Disable CSS transitions while actively scrolling between 3D and 2D so GPU translate3d updates at 120fps without transition lag */
+.scattered-menu.scrolling-active .menu-item,
+.scattered-menu.scrolling-active .social-item {
+  transition: none !important;
+}
+
 .scattered-menu .menu-item {
   position: absolute;
+  top: 0;
+  left: 0;
   pointer-events: auto;
   text-decoration: none;
   color: #475569;
@@ -875,44 +1031,56 @@ onUnmounted(() => {
   border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: 12px;
   transform-style: preserve-3d;
-  transform: translateZ(2px) rotateZ(var(--rz, 0deg)) rotateX(0deg);
+  --tz: 2px;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 2px)) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
   transform-origin: bottom center;
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s, color 0.3s;
   box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.08);
   display: flex;
   align-items: center;
   gap: 8px;
-  will-change: transform, left, top;
+  will-change: transform;
   white-space: nowrap;
 }
 
 .scattered-menu .menu-item.navbar-mode {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  border-color: rgba(226, 232, 240, 0.9);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  color: #1e293b;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(226, 242, 255, 0.26) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 8px 24px rgba(15, 40, 80, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.88);
   border-radius: 999px;
+  transform-style: flat;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) rotateZ(var(--rz, 0deg)) scale(var(--btn-scale, 1));
 }
 
 .scattered-menu .menu-item.wave-hit {
-  transform: translateZ(40px) rotateZ(var(--rz, 0deg)) rotateX(0deg);
-  box-shadow: 0 20px 40px rgba(0, 240, 255, 0.3);
-  border-color: rgba(0, 240, 255, 0.8);
-  background: rgba(255, 255, 255, 0.85);
+  --tz: 45px;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 45px) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
+  box-shadow: 0 20px 40px rgba(0, 240, 255, 0.35);
+  border-color: rgba(0, 240, 255, 0.85);
+  background: rgba(255, 255, 255, 0.94);
 }
 
 .scattered-menu .menu-item:hover {
   background: rgba(255, 255, 255, 0.98);
   color: #1472FF;
   border-color: #00f0ff;
-  transform: translateZ(2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) !important;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) scale(var(--btn-scale, 1)) !important;
   box-shadow: 0 15px 30px rgba(0, 240, 255, 0.2);
 }
 
-/* When docked in Top Navbar mode, hover lifts gently while preserving any custom tilt (e.g. Portfolio 40deg) */
+/* When docked in Top Navbar mode, hover lifts gently while preserving any custom tilt (e.g. Portfolio 40deg) and blurry glass */
 .scattered-menu .menu-item.navbar-mode:hover {
-  transform: translateZ(2px) rotateZ(var(--rz, 0deg)) translateY(-2px) scale(1.04) !important;
-  box-shadow: 0 8px 25px rgba(20, 114, 255, 0.18);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(235, 246, 255, 0.42) 100%);
+  border-color: rgba(255, 255, 255, 0.95);
+  transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) - 2px), 0px) rotateZ(var(--rz, 0deg)) scale(1.04) !important;
+  box-shadow:
+    0 10px 28px rgba(20, 114, 255, 0.16),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
 }
 
 .menu-indicator {
@@ -931,6 +1099,8 @@ onUnmounted(() => {
 
 .scattered-menu .social-item {
   position: absolute;
+  top: 0;
+  left: 0;
   pointer-events: auto;
   text-decoration: none;
   font-size: 18px;
@@ -943,34 +1113,43 @@ onUnmounted(() => {
   border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: 50%;
   transform-style: preserve-3d;
-  transform: translateZ(2px) rotateZ(var(--rz, 0deg)) rotateX(0deg);
+  --tz: 2px;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 2px)) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
   transform-origin: center center;
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  will-change: transform, left, top;
+  will-change: transform;
 }
 
 .scattered-menu .social-item.dock-mode {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(226, 232, 240, 0.9);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(226, 242, 255, 0.28) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 8px 22px rgba(15, 40, 80, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.88);
+  transform-style: flat;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) rotateZ(var(--rz, 0deg)) scale(var(--btn-scale, 1));
 }
 
 .scattered-menu .social-item:hover {
-  transform: translateZ(2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) !important;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) scale(var(--btn-scale, 1)) !important;
   box-shadow: 0 12px 24px rgba(0, 240, 255, 0.25);
   border-color: #00f0ff;
 }
 
 .scattered-menu .social-item.dock-mode:hover {
-  transform: translateX(4px) scale(1.1) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(235, 246, 255, 0.45) 100%);
+  transform: translate3d(calc(var(--tx, 0px) + 4px), var(--ty, 0px), 0px) scale(1.1) !important;
   box-shadow: 0 8px 20px rgba(20, 114, 255, 0.2);
 }
 
 .scattered-menu .social-item.wave-hit {
-  transform: translateZ(40px) rotateZ(var(--rz, 0deg)) rotateX(0deg);
-  box-shadow: 0 20px 40px rgba(0, 240, 255, 0.3);
-  border-color: rgba(0, 240, 255, 0.8);
+  --tz: 45px;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 45px) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
+  box-shadow: 0 20px 40px rgba(0, 240, 255, 0.35);
+  border-color: rgba(0, 240, 255, 0.85);
 }
 
 .scanner-h,
@@ -995,5 +1174,30 @@ onUnmounted(() => {
   width: 2px;
   height: 100%;
   transform: translate3d(-200px, 0, 0);
+}
+
+@media (max-width: 767px) {
+  .scattered-menu .menu-item {
+    font-size: 11px;
+    padding: 6px 10px;
+    gap: 5px;
+    border-radius: 999px;
+  }
+
+  .menu-indicator {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scattered-menu .social-item {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .scattered-menu .social-item svg {
+    width: 15px;
+    height: 15px;
+  }
 }
 </style>

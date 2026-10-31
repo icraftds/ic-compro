@@ -1,10 +1,10 @@
 <template>
-  <section id="about-section" class="about-wrapper relative w-full">
+  <section id="about-section" class="about-wrapper relative w-full overflow-x-clip">
     <!-- Top Gradient Bridge: Transparent (from 3D scene) -> Ethereal Ice-Blue Mist (z-[2], behind 3D iCraft text z-[10]) -->
-    <div class="gradient-bridge relative z-[2] w-full h-[220px] md:h-[280px] pointer-events-none"></div>
+    <div class="gradient-bridge relative z-[2] w-full h-[180px] md:h-[280px] pointer-events-none"></div>
 
     <!-- Main Atmospheric Ice-Blue & Frosted Glass Surface -->
-    <div class="about-surface relative w-full pb-24">
+    <div class="about-surface relative w-full pb-28 md:pb-24">
       <!-- Background Sky/Mist Fill & Aurora Orbs at z-[2] (sits BEHIND the expanding 3D iCraft text at z-[10]!) -->
       <div class="about-bg-layer absolute inset-0 overflow-hidden pointer-events-none z-[2]">
         <div class="ambient-orb orb-cyan"></div>
@@ -16,7 +16,7 @@
       <!-- ═══════════════════════════════════════════════════════════════════
            1. BLUEBIRD-INSPIRED HERO STAGE WITH ROTATING 3D CRYSTAL CENTERPIECE (z-20: sits IN FRONT OF the expanding 3D iCraft text!)
            ═══════════════════════════════════════════════════════════════════ -->
-      <div class="hero-stage relative z-20 max-w-[1320px] mx-auto px-5 md:px-10 pt-8 md:pt-14 pb-20">
+      <div class="hero-stage relative z-20 max-w-[1320px] mx-auto pl-12 pr-4 sm:px-6 md:px-10 pt-6 md:pt-14 pb-16 md:pb-20">
         <!-- Fallback Watermark only when visiting /about standalone route -->
         <div v-if="standalone" class="watermark-text select-none pointer-events-none" aria-hidden="true">
           iCraft
@@ -1101,12 +1101,25 @@ const team = [
 
 @media (max-width: 768px) {
   .crystal-stage-wrapper {
+    width: 300px;
+    height: 340px;
+    top: 0px;
+  }
+  .crystal-halo {
     width: 320px;
-    height: 380px;
-    top: 10px;
+    height: 320px;
+  }
+  .crystal-halo-inner {
+    width: 210px;
+    height: 260px;
+  }
+  .crystal-mist-fade {
+    width: 340px;
+    height: 160px;
+    bottom: -24px;
   }
   .crystal-scene {
-    transform: scale(0.78);
+    transform: scale(0.72);
   }
 }
 </style>

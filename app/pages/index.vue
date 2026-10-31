@@ -95,12 +95,13 @@ function updateScrollProgress() {
   const vh = Math.max(window.innerHeight, 600)
   const sy = window.scrollY
 
-  // Phase 1 (0 -> 0.65vh): Isometric POV -> Front POV, Scattered Buttons -> Top Navbar & Left Social Dock
-  const phase1Dist = vh * 0.65
+  // Phase 1 (0 -> 0.60vh): Isometric POV -> Front POV, Scattered Buttons -> Top Navbar & Left Social Dock
+  // Separated cleanly from Phase 2 so 3D extrusion layers never scale while rotating
+  const phase1Dist = vh * 0.6
   scrollProgress.value = Math.min(1, Math.max(0, sy / phase1Dist))
 
-  // Phase 2 (0.55vh -> 1.15vh): Once buttons are docked at top/side, iCraft text scales up behind the 3D Crystal
-  const phase2Start = vh * 0.55
+  // Phase 2 (0.60vh -> 1.15vh): Once camera is 100% flat & 3D extrusion layers are off, iCraft scales up behind the 3D Crystal
+  const phase2Start = vh * 0.6
   const phase2End = vh * 1.15
   expandProgress.value = Math.min(1, Math.max(0, (sy - phase2Start) / (phase2End - phase2Start)))
 
