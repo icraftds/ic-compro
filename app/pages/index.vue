@@ -1,18 +1,34 @@
 <template>
-  <div class="home-page relative w-screen h-screen overflow-hidden bg-[#f4f4f6]">
-    <!-- 3D Isometric World & Scattered Navigation -->
+  <div class="home-page relative w-full min-h-screen overflow-x-hidden bg-[#f4f4f6]">
+    <!-- Fixed 3D Isometric World, Expanding iCraft Backdrop, Morphing Top Navbar & Left Social Dock -->
     <HomeIsometricScene
       v-model:zoom-scale="zoomScale"
       :is-sheet-open="isAnySheetOpen"
+      :scroll-progress="scrollProgress"
+      :expand-progress="expandProgress"
+      :hero-scroll-offset="heroScrollOffset"
       @open-contact="handleOpenContact"
       @open-clients="handleOpenClients"
       @zoom-activity="showZoomIndicator"
+      @scroll-to-top="scrollToTop"
+      @scroll-to-about="scrollToAbout"
     />
 
-    <!-- Corner HUD Cards & Zoom Indicators -->
+    <!-- Corner HUD Cards & Pinch Zoom Indicators (fade out on scroll) -->
     <HomeCornerHud
       :zoom-scale="zoomScale"
       :zoom-visible="zoomIndicatorVisible"
+      :scroll-progress="scrollProgress"
+    />
+
+    <!-- Scroll Runway:
+         - First ~65vh: 3D POV flattens to front & buttons dock into Top Navbar / Left Social Dock
+         - Next ~45vh: iCraft text scales up into the giant Hero backdrop as the 3D Crystal rises in front of it -->
+    <div class="h-[95vh] w-full pointer-events-none select-none" aria-hidden="true"></div>
+
+    <!-- Emerging Page Section with Transparent-to-Ice-Blue Gradient (z-2) & 3D Crystal + Glass Cards (z-20) -->
+    <HomeAboutSection
+      @open-contact="handleOpenContact"
     />
 
     <!-- Bottom Action Capsule -->
@@ -38,15 +54,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, nextTick, onUnmounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 
 useHead({
-  title: 'iCraft 3D Isometric'
+  title: 'iCraft — Digital Crafters & Interactive Studio'
 })
 
 const zoomScale = ref(1.0)
 const zoomIndicatorVisible = ref(false)
+const scrollProgress = ref(0)
+const expandProgress = ref(0)
+const heroScrollOffset = ref(0)
+
 let zoomFadeTimer: ReturnType<typeof setTimeout> | null = null
+let rafId: number | null = null
 
 const isContactOpen = ref(false)
 const isClientsOpen = ref(false)
@@ -68,6 +89,44 @@ const capsuleRef = ref<{
   triggerCoffeeAnimation: (el1: HTMLElement | null, el2: HTMLElement | null) => void
   resetCoffeeAnimation: () => void
 } | null>(null)
+
+function updateScrollProgress() {
+  if (typeof window === 'undefined') return
+  const vh = Math.max(window.innerHeight, 600)
+  const sy = window.scrollY
+
+  // Phase 1 (0 -> 0.65vh): Isometric POV -> Front POV, Scattered Buttons -> Top Navbar & Left Social Dock
+  const phase1Dist = vh * 0.65
+  scrollProgress.value = Math.min(1, Math.max(0, sy / phase1Dist))
+
+  // Phase 2 (0.55vh -> 1.15vh): Once buttons are docked at top/side, iCraft text scales up behind the 3D Crystal
+  const phase2Start = vh * 0.55
+  const phase2End = vh * 1.15
+  expandProgress.value = Math.min(1, Math.max(0, (sy - phase2Start) / (phase2End - phase2Start)))
+
+  // Phase 3 (> 1.15vh): Lock the enlarged iCraft text to the Hero stage so it scrolls up naturally with the 3D Crystal
+  heroScrollOffset.value = Math.max(0, sy - phase2End)
+
+  rafId = null
+}
+
+function onWindowScroll() {
+  if (rafId === null) {
+    rafId = requestAnimationFrame(updateScrollProgress)
+  }
+}
+
+function scrollToTop() {
+  if (typeof window === 'undefined') return
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function scrollToAbout() {
+  if (typeof window === 'undefined') return
+  const vh = Math.max(window.innerHeight, 600)
+  // Scroll directly to the point where iCraft is fully expanded behind the 3D Crystal
+  window.scrollTo({ top: Math.round(vh * 1.15), behavior: 'smooth' })
+}
 
 function showZoomIndicator() {
   zoomIndicatorVisible.value = true
@@ -111,8 +170,22 @@ function handleCloseClients() {
   capsuleOffsetY.value = 0
 }
 
+onMounted(() => {
+  updateScrollProgress()
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
+  window.addEventListener('resize', updateScrollProgress, { passive: true })
+
+  if (window.location.hash === '#about') {
+    setTimeout(() => {
+      scrollToAbout()
+    }, 150)
+  }
+})
+
 onUnmounted(() => {
   if (zoomFadeTimer) clearTimeout(zoomFadeTimer)
+  if (rafId !== null) cancelAnimationFrame(rafId)
+  window.removeEventListener('scroll', onWindowScroll)
+  window.removeEventListener('resize', updateScrollProgress)
 })
 </script>
-

@@ -3,10 +3,20 @@
     id="bottom-capsule"
     :style="{ transform: `translateX(-50%) translateY(${offsetY}px)` }"
   >
-    <a href="https://gamez.icraftds.id/" class="btn-3d-pill btn-market">
+    <a
+      href="https://gamez.icraftds.id/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-3d-pill btn-market"
+    >
       <i class="fa-solid fa-rocket" style="transform: rotate(-15deg);"></i> IC GAME-Z
     </a>
-    <a href="https://market.icraftds.id/" class="btn-3d-pill">
+    <a
+      href="https://market.icraftds.id/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-3d-pill"
+    >
       <svg
         viewBox="0 0 24 24"
         fill="none"

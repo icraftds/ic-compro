@@ -1,23 +1,26 @@
 <template>
   <div>
-    <!-- Top Zoom Indicator Pill (shows on scroll zoom) -->
+    <!-- Top Zoom Indicator Pill (shows on pinch zoom) -->
     <div id="zoom-indicator" :class="{ visible: zoomVisible }">
       <span id="zoom-icon">⊕</span>
       <span id="zoom-value">{{ zoomDisplay }}</span>
     </div>
 
     <!-- ═══════ TOP-LEFT: Brand Hero ═══════ -->
-    <div class="corner-card top-4 left-4 md:top-9 md:left-10 max-w-[240px] md:max-w-[320px] scale-90 md:scale-100 origin-top-left">
+    <div
+      class="corner-card top-4 left-4 md:top-9 md:left-10 max-w-[240px] md:max-w-[320px] scale-90 md:scale-100 origin-top-left"
+      :style="topCardStyle"
+    >
       <div class="flex items-center gap-2.5 mb-3.5">
         <div
-          class="w-9 h-9 rounded-[10px] flex items-center justify-center p-1"
-          style="background: white;"
+          class="w-9 h-9 rounded-[10px] flex items-center justify-center"
+          style="background: linear-gradient(135deg, #1472FF, #00f0ff);"
         >
-          <img src="/favicon.png" alt="iCraft Logo"/>
+          <span class="text-white font-bold text-base font-['Fredoka',sans-serif]">iC</span>
         </div>
         <div>
           <div class="text-[11px] text-[#1472FF] font-bold tracking-[2px] uppercase">
-            House of idea's
+            Software House
           </div>
           <div class="text-[10px] text-[#94a3b8] font-['JetBrains_Mono',monospace]">
             Bandung, Indonesia
@@ -25,19 +28,22 @@
         </div>
       </div>
       <div class="text-xl md:text-[26px] font-['Fredoka',sans-serif] text-[#0f172a] leading-[1.25] mb-3.5">
-        Crafting The Unseen.
+        Crafting Digital<br>Experiences.
       </div>
-      <!-- <div class="tech-badges">
+      <div class="tech-badges">
         <span class="tech-badge" style="background: rgba(20,114,255,0.1); color: #1472FF;">React</span>
         <span class="tech-badge" style="background: rgba(0,240,255,0.1); color: #0891b2;">Next.js</span>
         <span class="tech-badge" style="background: rgba(34,197,94,0.1); color: #16a34a;">Node.js</span>
         <span class="tech-badge" style="background: rgba(139,92,246,0.1); color: #7c3aed;">Flutter</span>
         <span class="tech-badge" style="background: rgba(249,115,22,0.1); color: #ea580c;">Laravel</span>
-      </div> -->
+      </div>
     </div>
 
     <!-- ═══════ TOP-RIGHT: Live Status ═══════ -->
-    <div class="corner-card top-4 right-4 md:top-9 md:right-10 text-right scale-90 md:scale-100 origin-top-right">
+    <div
+      class="corner-card top-4 right-4 md:top-9 md:right-10 text-right scale-90 md:scale-100 origin-top-right"
+      :style="topCardStyle"
+    >
       <div class="flex items-center justify-end gap-2 mb-3">
         <span class="pulse-dot"></span>
         <span class="font-['JetBrains_Mono',monospace] text-[10px] md:text-[11px] text-[#22c55e] font-medium">
@@ -69,32 +75,35 @@
     </div>
 
     <!-- ═══════ BOTTOM-RIGHT: Brand + Stats ═══════ -->
-    <div class="corner-card hidden sm:block bottom-9 right-10 text-right">
+    <div
+      class="corner-card hidden sm:block bottom-9 right-10 text-right"
+      :style="bottomCardStyle"
+    >
       <div class="text-[28px] font-bold text-[#0f172a] font-['Fredoka',sans-serif] leading-none">
-        iCraftds<span class="text-[#1472FF]">.id</span>
+        iCraft<span class="text-[#1472FF]">.id</span>
       </div>
       <div class="text-[#64748b] text-[11px] font-medium mt-1 tracking-[0.5px]">
-        Development Collective — Est. 2021
+        Development Collective — Est. 2020
       </div>
 
       <div class="stat-row justify-end mt-3.5">
         <div class="stat-box">
           <div class="stat-value" style="color: #1472FF;">
-            Trust<span class="text-[#64748b]">+</span>
+            50<span class="text-[#64748b]">+</span>
           </div>
-          <div class="stat-label"></div>
+          <div class="stat-label">Projects</div>
         </div>
         <div class="stat-box">
           <div class="stat-value" style="color: #1472FF;">
-            Fast<span class="text-[#64748b]">+</span>
+            20<span class="text-[#64748b]">+</span>
           </div>
-          <div class="stat-label"></div>
+          <div class="stat-label">Clients</div>
         </div>
       </div>
     </div>
 
     <!-- Bottom Zoom Controls -->
-    <div class="zoom-controls">
+    <div class="zoom-controls" :style="bottomZoomStyle">
       <span class="text-[#64748b] text-sm">⊕</span>
       <span class="font-['JetBrains_Mono',monospace] text-xs font-medium text-[#0f172a]">{{ zoomDisplay }}</span>
     </div>
@@ -107,9 +116,33 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 const props = defineProps<{
   zoomScale: number
   zoomVisible: boolean
+  scrollProgress: number
 }>()
 
 const zoomDisplay = computed(() => `${props.zoomScale.toFixed(1)}×`)
+
+const hudOpacity = computed(() => {
+  // Fade out completely by 65% of the 3D transition scroll
+  return Math.max(0, 1 - props.scrollProgress * 1.55)
+})
+
+const topCardStyle = computed(() => ({
+  opacity: hudOpacity.value,
+  transform: `translate3d(0, ${-props.scrollProgress * 40}px, 0)`,
+  pointerEvents: (hudOpacity.value < 0.1 ? 'none' : 'auto') as 'none' | 'auto'
+}))
+
+const bottomCardStyle = computed(() => ({
+  opacity: hudOpacity.value,
+  transform: `translate3d(0, ${props.scrollProgress * 40}px, 0)`,
+  pointerEvents: (hudOpacity.value < 0.1 ? 'none' : 'auto') as 'none' | 'auto'
+}))
+
+const bottomZoomStyle = computed(() => ({
+  opacity: hudOpacity.value,
+  transform: `translate3d(-50%, ${props.scrollProgress * 40}px, 0)`,
+  pointerEvents: (hudOpacity.value < 0.1 ? 'none' : 'auto') as 'none' | 'auto'
+}))
 
 const currentTime = ref('00:00:00')
 let clockInterval: ReturnType<typeof setInterval> | null = null
@@ -134,9 +167,10 @@ onUnmounted(() => {
 
 <style scoped>
 .corner-card {
-  position: absolute;
-  z-index: 10;
+  position: fixed;
+  z-index: 15;
   font-family: 'Fredoka', sans-serif;
+  will-change: transform, opacity;
 }
 
 .stat-row {
@@ -239,7 +273,7 @@ onUnmounted(() => {
 }
 
 .zoom-controls {
-  position: absolute;
+  position: fixed;
   bottom: 36px;
   left: 50%;
   transform: translateX(-50%);
@@ -250,7 +284,7 @@ onUnmounted(() => {
   padding: 8px 16px;
   border-radius: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  z-index: 10;
+  z-index: 15;
+  will-change: transform, opacity;
 }
 </style>
-
