@@ -192,55 +192,110 @@
             </a>
           </template>
 
-          <!-- Social Media Icons (Morph from scattered 3D positions to Left Sidebar Dock) -->
-          <a
-            v-for="(soc, idx) in socialItems"
-            :key="soc.title"
-            :href="soc.href"
-            target="_blank"
-            class="social-item"
-            :class="{
-              'wave-hit': soc.hit && scrollProgress < 0.05,
-              'dock-mode': scrollProgress >= 0.95
-            }"
-            :title="soc.title"
-            :style="getSocialItemStyle(soc, idx)"
-          >
-            <!-- Instagram -->
-            <svg
-              v-if="soc.id === 'ig'"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#E4405F"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+          <!-- Social Media Dock Group (Merges from scattered 3D into 1 button, expands to 4 on click) -->
+          <div class="social-dock-group">
+            <!-- Master Merged Social Button -->
+            <button
+              type="button"
+              class="social-master-trigger"
+              :class="{
+                'is-expanded': isSocialExpanded,
+                'dock-mode': scrollProgress >= 0.95
+              }"
+              :style="getMasterSocialTriggerStyle()"
+              :title="isSocialExpanded ? 'Tutup Media Sosial' : 'Media Sosial'"
+              aria-label="Media Sosial"
+              @click="toggleSocialMenu"
             >
-              <rect x="2" y="2" width="20" height="20" rx="5" />
-              <circle cx="12" cy="12" r="5" />
-              <circle cx="17.5" cy="6.5" r="1.5" fill="#E4405F" stroke="none" />
-            </svg>
-            <!-- WhatsApp -->
-            <svg v-else-if="soc.id === 'wa'" width="20" height="20" viewBox="0 0 24 24" fill="#25D366">
-              <path
-                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
-              />
-            </svg>
-            <!-- GitHub -->
-            <svg v-else-if="soc.id === 'gh'" width="20" height="20" viewBox="0 0 24 24" fill="#333">
-              <path
-                d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
-              />
-            </svg>
-            <!-- LinkedIn -->
-            <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="#0A66C2">
-              <path
-                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
-              />
-            </svg>
-          </a>
+              <!-- Collapsed: Share Nodes Icon -->
+              <svg
+                v-if="!isSocialExpanded"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#1472FF"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="trigger-icon"
+              >
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              <!-- Expanded: Close (X) Icon -->
+              <svg
+                v-else
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#475569"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="trigger-icon"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+              <span v-if="!isSocialExpanded && scrollProgress >= 0.95" class="social-tooltip">Media Sosial</span>
+            </button>
+
+            <!-- 4 Social Media Buttons (Morph from scattered 3D -> Merged Anchor -> Pop out on click) -->
+            <a
+              v-for="(soc, idx) in socialItems"
+              :key="soc.title"
+              :href="soc.href"
+              target="_blank"
+              class="social-item"
+              :class="{
+                'wave-hit': soc.hit && scrollProgress < 0.05,
+                'dock-mode': scrollProgress >= 0.95
+              }"
+              :title="soc.title"
+              :style="getSocialItemStyle(soc, idx)"
+            >
+              <!-- Instagram -->
+              <svg
+                v-if="soc.id === 'ig'"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#E4405F"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="2" width="20" height="20" rx="5" />
+                <circle cx="12" cy="12" r="5" />
+                <circle cx="17.5" cy="6.5" r="1.5" fill="#E4405F" stroke="none" />
+              </svg>
+              <!-- WhatsApp -->
+              <svg v-else-if="soc.id === 'wa'" width="20" height="20" viewBox="0 0 24 24" fill="#25D366">
+                <path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+                />
+              </svg>
+              <!-- GitHub -->
+              <svg v-else-if="soc.id === 'gh'" width="20" height="20" viewBox="0 0 24 24" fill="#333">
+                <path
+                  d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
+                />
+              </svg>
+              <!-- LinkedIn -->
+              <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="#0A66C2">
+                <path
+                  d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+                />
+              </svg>
+              <span v-if="isSocialExpanded && scrollProgress >= 0.95" class="social-tooltip">{{ soc.title }}</span>
+            </a>
+          </div>
         </nav>
       </div>
     </div>
@@ -248,7 +303,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 
 interface LetterMetric {
   char: string
@@ -483,25 +538,115 @@ function getMenuItemStyle(item: MenuItemConfig, _idx: number): Record<string, st
   return style
 }
 
+const isSocialExpanded = ref(false)
+
+watch(
+  () => props.scrollProgress,
+  (p) => {
+    if (p < 0.95 && isSocialExpanded.value) {
+      isSocialExpanded.value = false
+    }
+  }
+)
+
+function toggleSocialMenu(e?: Event) {
+  if (e) e.stopPropagation()
+  isSocialExpanded.value = !isSocialExpanded.value
+}
+
+function handleGlobalClick(e: MouseEvent) {
+  if (isSocialExpanded.value) {
+    const target = e.target as HTMLElement
+    if (!target.closest('.social-dock-group')) {
+      isSocialExpanded.value = false
+    }
+  }
+}
+
+function getSocialAnchor() {
+  const isMobile = viewportW.value < 768
+  const leftMargin = isMobile ? 12 : 24
+  const verticalShift = isMobile ? -30 : 0
+  const anchorX = 300 - viewportW.value / 2 + leftMargin
+  const anchorY = 100 + verticalShift - (isMobile ? 17 : 22)
+  return { anchorX, anchorY, isMobile }
+}
+
+function getMasterSocialTriggerStyle(): Record<string, string> {
+  const p = props.scrollProgress
+  const { anchorX, anchorY } = getSocialAnchor()
+
+  if (p < 0.82) {
+    return {
+      '--tx': `${anchorX.toFixed(2)}px`,
+      '--ty': `${anchorY.toFixed(2)}px`,
+      opacity: '0',
+      pointerEvents: 'none',
+      transform: `translate3d(${anchorX.toFixed(2)}px, ${anchorY.toFixed(2)}px, 0px) scale(0.4)`
+    }
+  }
+
+  const progress = Math.min(1, Math.max(0, (p - 0.82) / 0.13))
+  const opacity = p >= 0.95 ? '1' : progress.toFixed(2)
+  const scale = p >= 0.95 ? '1' : (0.5 + 0.5 * progress).toFixed(2)
+
+  return {
+    '--tx': `${anchorX.toFixed(2)}px`,
+    '--ty': `${anchorY.toFixed(2)}px`,
+    opacity,
+    pointerEvents: p >= 0.95 ? 'auto' : 'none',
+    transform: `translate3d(${anchorX.toFixed(2)}px, ${anchorY.toFixed(2)}px, 0px) scale(${scale})`
+  }
+}
+
 function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, string> {
   const p = props.scrollProgress
-  const isMobile = viewportW.value < 768
-  // Move smoothly to the far left side of the viewport (vertical dock hugging left edge on mobile)
-  const leftMargin = isMobile ? 10 : 24
-  const spacingY = isMobile ? 42 : 56
-  const verticalShift = isMobile ? -40 : 0
-  const targetX = 300 - viewportW.value / 2 + leftMargin
-  const targetY = 100 + verticalShift + (idx - 1.5) * spacingY - (isMobile ? 17 : 22)
-  const x = soc.x0 + (targetX - soc.x0) * p
-  const y = soc.y0 + (targetY - soc.y0) * p
+  const { anchorX, anchorY, isMobile } = getSocialAnchor()
+
+  // In docked mode (p >= 0.95)
+  if (p >= 0.95) {
+    if (!isSocialExpanded.value) {
+      // Merged inside the master trigger button: tucked in center
+      return {
+        '--tx': `${anchorX.toFixed(2)}px`,
+        '--ty': `${anchorY.toFixed(2)}px`,
+        '--rz': '0deg',
+        '--btn-scale': '0.4',
+        opacity: '0',
+        pointerEvents: 'none',
+        transition: 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease'
+      }
+    } else {
+      // Expanded: 4 buttons pop out around the center trigger button
+      const step = isMobile ? 38 : 50
+      const offsets = [-step * 2, -step, step, step * 2]
+      const expY = anchorY + (offsets[idx] ?? 0)
+      return {
+        '--tx': `${anchorX.toFixed(2)}px`,
+        '--ty': `${expY.toFixed(2)}px`,
+        '--rz': '0deg',
+        '--btn-scale': '1',
+        opacity: '1',
+        pointerEvents: 'auto',
+        transition: `transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) ${idx * 0.04}s, opacity 0.25s ease`
+      }
+    }
+  }
+
+  // During scroll (p < 0.95): merge from 3D scattered coordinates (x0, y0) towards the anchor (anchorX, anchorY)
+  const x = soc.x0 + (anchorX - soc.x0) * p
+  const y = soc.y0 + (anchorY - soc.y0) * p
   const rz = soc.rz0 * (1 - p)
   const btnScale = isMobile ? (1 + 0.25 * (1 - p)).toFixed(3) : '1'
+  // When approaching dock position (p between 0.90 and 0.95), crossfade into the master button
+  const opacity = p > 0.90 ? `${((0.95 - p) / 0.05).toFixed(2)}` : '1'
 
   return {
     '--tx': `${x.toFixed(2)}px`,
     '--ty': `${y.toFixed(2)}px`,
     '--rz': `${rz.toFixed(2)}deg`,
-    '--btn-scale': btnScale
+    '--btn-scale': btnScale,
+    opacity
   }
 }
 
@@ -782,6 +927,7 @@ onMounted(() => {
   }
 
   scannerRafId = requestAnimationFrame(updateScanners)
+  window.addEventListener('click', handleGlobalClick)
 })
 
 onUnmounted(() => {
@@ -790,6 +936,7 @@ onUnmounted(() => {
   window.removeEventListener('touchstart', handleTouchStart)
   window.removeEventListener('touchmove', handleTouchMove)
   window.removeEventListener('touchend', handleTouchEnd)
+  window.removeEventListener('click', handleGlobalClick)
   if (scannerRafId) cancelAnimationFrame(scannerRafId)
   if (zoomRafId) cancelAnimationFrame(zoomRafId)
 })
@@ -1011,7 +1158,8 @@ onUnmounted(() => {
 
 /* Disable CSS transitions while actively scrolling between 3D and 2D so GPU translate3d updates at 120fps without transition lag */
 .scattered-menu.scrolling-active .menu-item,
-.scattered-menu.scrolling-active .social-item {
+.scattered-menu.scrolling-active .social-item,
+.scattered-menu.scrolling-active .social-master-trigger {
   transition: none !important;
 }
 
@@ -1131,6 +1279,84 @@ onUnmounted(() => {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(200, 240, 255, 0.6) 100%);
 }
 
+.social-dock-group {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.social-master-trigger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(226, 242, 255, 0.32) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 8px 24px rgba(15, 40, 80, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 105;
+  will-change: transform, opacity;
+  transform-style: flat;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.social-master-trigger:hover {
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) scale(1.1) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(235, 246, 255, 0.52) 100%);
+  border-color: rgba(20, 114, 255, 0.6);
+  box-shadow:
+    0 10px 28px rgba(20, 114, 255, 0.22),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+}
+
+.social-master-trigger.is-expanded {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 245, 250, 0.75) 100%);
+  border-color: rgba(148, 163, 184, 0.6);
+}
+
+.social-master-trigger.is-expanded:hover {
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) scale(1.1) rotate(90deg) !important;
+}
+
+.social-tooltip {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 120;
+}
+
+.social-master-trigger:hover .social-tooltip,
+.social-item:hover .social-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(12px);
+}
+
 .scanner-h,
 .scanner-v {
   position: absolute;
@@ -1160,6 +1386,20 @@ onUnmounted(() => {
     font-size: 11px;
     padding: 6px 12px;
     border-radius: 999px;
+  }
+
+  .social-master-trigger {
+    width: 34px;
+    height: 34px;
+  }
+
+  .social-master-trigger svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .social-tooltip {
+    display: none;
   }
 
   .scattered-menu .social-item {
