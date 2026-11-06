@@ -12,12 +12,11 @@
       :style="topCardStyle"
     >
       <div class="flex items-center gap-2 md:gap-2.5 mb-2 md:mb-3.5">
-        <div
-          class="w-7 h-7 md:w-9 md:h-9 rounded-[8px] md:rounded-[10px] flex items-center justify-center shrink-0"
-          style="background: linear-gradient(135deg, #1472FF, #00f0ff);"
-        >
-          <span class="text-white font-bold text-xs md:text-base font-['Fredoka',sans-serif]">iC</span>
-        </div>
+        <img
+          src="/favicon.png"
+          alt="iCraft"
+          class="w-7 h-7 md:w-9 md:h-9 object-contain shrink-0"
+        />
         <div>
           <div class="text-[9px] md:text-[11px] text-[#1472FF] font-bold tracking-[1.2px] md:tracking-[2px] uppercase">
             PT.NIRMALA KREASI BERSAMA
@@ -27,20 +26,13 @@
           </div>
         </div>
       </div>
-      <div class="text-[15px] sm:text-xl md:text-[26px] font-['Fredoka',sans-serif] text-[#0f172a] leading-[1.2] mb-2 md:mb-3.5">
-        Crafting Digital<br>Experiences.
-      </div>
-      <div class="tech-badges">
-        <span class="tech-badge" style="background: rgba(20,114,255,0.1); color: #1472FF;">React</span>
-        <span class="tech-badge" style="background: rgba(0,240,255,0.1); color: #0891b2;">Next.js</span>
-        <span class="tech-badge" style="background: rgba(34,197,94,0.1); color: #16a34a;">Node.js</span>
-        <span class="tech-badge" style="background: rgba(139,92,246,0.1); color: #7c3aed;">Flutter</span>
-        <span class="tech-badge" style="background: rgba(249,115,22,0.1); color: #ea580c;">Laravel</span>
+      <div class="text-[9px] md:text-[11px] text-[#202020] font-light tracking-[1.2px] md:tracking-[2px] uppercase">
+        Crafting the Unseen.
       </div>
     </div>
 
     <!-- ═══════ TOP-RIGHT: Live Status ═══════ -->
-    <div
+    <!-- <div
       class="corner-card top-3.5 right-3.5 md:top-9 md:right-10 text-right"
       :style="topCardStyle"
     >
@@ -72,7 +64,7 @@
           <div class="stat-label">Latency</div>
         </div>
       </div>
-    </div>
+    </div> -->
 
     <!-- ═══════ BOTTOM-RIGHT: Brand + Stats ═══════ -->
     <div
