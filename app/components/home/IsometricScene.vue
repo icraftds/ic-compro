@@ -174,7 +174,6 @@
               }"
               :style="getMenuItemStyle(item, idx)"
             >
-              <span class="menu-indicator"></span>
               {{ item.label }}
             </NuxtLink>
             <a
@@ -189,7 +188,6 @@
               :style="getMenuItemStyle(item, idx)"
               @click="handleMenuClick($event, item)"
             >
-              <span class="menu-indicator"></span>
               {{ item.label }}
             </a>
           </template>
@@ -382,8 +380,8 @@ const menuItems = reactive<MenuItemConfig[]>([
     y0: -40,
     rz0: 15,
     rzTarget: 40,
-    navOrigin: '25px 50%',
-    measuredW: 120,
+    navOrigin: '20px 50%',
+    measuredW: 105,
     navLeft: 251,
     navTopOffset: 0,
     hit: false
@@ -419,7 +417,7 @@ function computeNavPositions() {
     const row1 = menuItems.slice(0, 4)
     const row2 = menuItems.slice(4)
 
-    const row1Widths = row1.map((m) => (m.rzTarget ? Math.round(16 + (m.measuredW - 16) * 0.85) : m.measuredW))
+    const row1Widths = row1.map((m) => (m.rzTarget ? Math.round(14 + (m.measuredW - 14) * 0.85) : m.measuredW))
     const totalW1 = row1Widths.reduce((a, b) => a + b, 0) + gap * (row1.length - 1)
     let cursor1 = 300 - totalW1 / 2
     row1.forEach((m, idx) => {
@@ -439,9 +437,9 @@ function computeNavPositions() {
   }
 
   const gap = viewportW.value < 1024 ? 8 : 16
-  // For Portfolio (tilted 40deg downward around the left dot at 25px), use its horizontal projection width so adjacent gap stays uniform
+  // For Portfolio (tilted 40deg downward around the left at 20px), use its horizontal projection width so adjacent gap stays uniform
   const effectiveWidths = menuItems.map((m) =>
-    m.rzTarget ? Math.round(25 + (m.measuredW - 25) * 0.78) : m.measuredW
+    m.rzTarget ? Math.round(20 + (m.measuredW - 20) * 0.78) : m.measuredW
   )
   const totalW =
     effectiveWidths.reduce((acc, w) => acc + w, 0) + gap * (menuItems.length - 1)
@@ -479,7 +477,7 @@ function getMenuItemStyle(item: MenuItemConfig, _idx: number): Record<string, st
   }
 
   if (item.navOrigin && p > 0.1) {
-    style.transformOrigin = isMobile ? '15px 50%' : item.navOrigin
+    style.transformOrigin = isMobile ? '14px 50%' : item.navOrigin
   }
 
   return style
@@ -1023,36 +1021,31 @@ onUnmounted(() => {
   left: 0;
   pointer-events: auto;
   text-decoration: none;
-  color: #475569;
+  color: #1e293b;
   font-size: 15px;
   font-weight: 600;
-  padding: 10px 20px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  border-radius: 12px;
+  padding: 10px 22px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(226, 242, 255, 0.26) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+  box-shadow:
+    0 8px 24px rgba(15, 40, 80, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.88);
   transform-style: preserve-3d;
   --tz: 2px;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 2px)) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
   transform-origin: bottom center;
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s, color 0.3s;
-  box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.08);
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   will-change: transform;
   white-space: nowrap;
 }
 
 .scattered-menu .menu-item.navbar-mode {
-  color: #1e293b;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(226, 242, 255, 0.26) 100%);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow:
-    0 8px 24px rgba(15, 40, 80, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.88);
-  border-radius: 999px;
   transform-style: flat;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) rotateZ(var(--rz, 0deg)) scale(var(--btn-scale, 1));
 }
@@ -1060,41 +1053,28 @@ onUnmounted(() => {
 .scattered-menu .menu-item.wave-hit {
   --tz: 45px;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 45px) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
-  box-shadow: 0 20px 40px rgba(0, 240, 255, 0.35);
+  box-shadow: 0 20px 40px rgba(0, 240, 255, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.95);
   border-color: rgba(0, 240, 255, 0.85);
-  background: rgba(255, 255, 255, 0.94);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(200, 240, 255, 0.6) 100%);
 }
 
 .scattered-menu .menu-item:hover {
-  background: rgba(255, 255, 255, 0.98);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(226, 242, 255, 0.5) 100%);
   color: #1472FF;
-  border-color: #00f0ff;
+  border-color: rgba(0, 240, 255, 0.8);
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) scale(var(--btn-scale, 1)) !important;
-  box-shadow: 0 15px 30px rgba(0, 240, 255, 0.2);
+  box-shadow: 0 15px 30px rgba(0, 240, 255, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.95);
 }
 
 /* When docked in Top Navbar mode, hover lifts gently while preserving any custom tilt (e.g. Portfolio 40deg) and blurry glass */
 .scattered-menu .menu-item.navbar-mode:hover {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(235, 246, 255, 0.42) 100%);
   border-color: rgba(255, 255, 255, 0.95);
+  color: #1472FF;
   transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) - 2px), 0px) rotateZ(var(--rz, 0deg)) scale(1.04) !important;
   box-shadow:
     0 10px 28px rgba(20, 114, 255, 0.16),
     inset 0 1px 2px rgba(255, 255, 255, 0.95);
-}
-
-.menu-indicator {
-  width: 8px;
-  height: 8px;
-  background: #94a3b8;
-  border-radius: 50%;
-  transition: 0.5s;
-}
-
-.scattered-menu .menu-item:hover .menu-indicator {
-  background: #00f0ff;
-  box-shadow: 0 0 10px #00f0ff;
-  transform: scale(1.5);
 }
 
 .scattered-menu .social-item {
@@ -1109,34 +1089,32 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(226, 242, 255, 0.28) 100%);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
   border-radius: 50%;
   transform-style: preserve-3d;
   --tz: 2px;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 2px)) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
   transform-origin: center center;
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 8px 22px rgba(15, 40, 80, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.88);
   will-change: transform;
 }
 
 .scattered-menu .social-item.dock-mode {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(226, 242, 255, 0.28) 100%);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow:
-    0 8px 22px rgba(15, 40, 80, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.88);
   transform-style: flat;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) rotateZ(var(--rz, 0deg)) scale(var(--btn-scale, 1));
 }
 
 .scattered-menu .social-item:hover {
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) scale(var(--btn-scale, 1)) !important;
-  box-shadow: 0 12px 24px rgba(0, 240, 255, 0.25);
+  box-shadow: 0 12px 24px rgba(0, 240, 255, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.95);
   border-color: #00f0ff;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(226, 242, 255, 0.5) 100%);
 }
 
 .scattered-menu .social-item.dock-mode:hover {
@@ -1148,8 +1126,9 @@ onUnmounted(() => {
 .scattered-menu .social-item.wave-hit {
   --tz: 45px;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 45px) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
-  box-shadow: 0 20px 40px rgba(0, 240, 255, 0.35);
+  box-shadow: 0 20px 40px rgba(0, 240, 255, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.95);
   border-color: rgba(0, 240, 255, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(200, 240, 255, 0.6) 100%);
 }
 
 .scanner-h,
@@ -1179,14 +1158,8 @@ onUnmounted(() => {
 @media (max-width: 767px) {
   .scattered-menu .menu-item {
     font-size: 11px;
-    padding: 6px 10px;
-    gap: 5px;
+    padding: 6px 12px;
     border-radius: 999px;
-  }
-
-  .menu-indicator {
-    width: 6px;
-    height: 6px;
   }
 
   .scattered-menu .social-item {
