@@ -12,11 +12,15 @@
       :style="topCardStyle"
     >
       <div class="flex items-center gap-2 md:gap-2.5 mb-2 md:mb-3.5">
-        <img
-          src="/favicon.png"
-          alt="iCraft"
-          class="w-7 h-7 md:w-9 md:h-9 object-contain shrink-0"
-        />
+        <div
+          class="w-7 h-7 md:w-9 md:h-9 rounded-[8px] md:rounded-[10px] bg-white shadow-sm border border-slate-200/60 flex items-center justify-center shrink-0 p-1 md:p-1.5"
+        >
+          <img
+            src="/favicon.png"
+            alt="iCraft"
+            class="w-full h-full object-contain"
+          />
+        </div>
         <div>
           <div class="text-[9px] md:text-[11px] text-[#1472FF] font-bold tracking-[1.2px] md:tracking-[2px] uppercase">
             PT.NIRMALA KREASI BERSAMA
