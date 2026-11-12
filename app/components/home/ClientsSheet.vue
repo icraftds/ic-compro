@@ -8,17 +8,35 @@
     <div id="ourClientSheet" ref="sheetRef" :class="{ active: open }">
       <div class="sheet-drag-handle" @click="emit('close')"></div>
       <div class="sheet-header-box">
-        <h2>Dipercaya oleh Inovator Global</h2>
+        <h2>{{ settings.clientsSheetTitle || 'Dipercaya oleh Mitra & Klien Kami' }}</h2>
         <p>
-          Dari perusahaan teknologi terkemuka hingga startup disruptif, kami membangun ekosistem digital berskala enterprise dengan standar tertinggi.
+          {{ settings.clientsSheetSubtitle || 'Dari BUMN transportasi terkemuka hingga korporasi dan institusi swasta, kami membangun ekosistem digital berskala enterprise dengan standar tertinggi.' }}
         </p>
       </div>
 
       <div class="sheet-marquee">
         <div class="sheet-marquee-inner">
           <template v-for="setIdx in 2" :key="setIdx">
-            <div v-for="brand in brands" :key="`${setIdx}-${brand.name}`" class="sheet-logo-item">
-              <i :class="brand.icon"></i> {{ brand.name }}
+            <div class="sheet-marquee-group">
+              <template v-for="passIdx in 2" :key="`${setIdx}-${passIdx}`">
+                <component
+                  :is="client.url ? 'a' : 'div'"
+                  v-for="client in clients"
+                  :key="`${setIdx}-${passIdx}-${client.name}`"
+                  :href="client.url ? `https://${client.url}` : undefined"
+                  :target="client.url ? '_blank' : undefined"
+                  :rel="client.url ? 'noopener noreferrer' : undefined"
+                  :data-track-label="`Klien: ${client.shortName || client.name}`"
+                  data-track-category="client"
+                  class="sheet-logo-item"
+                  :class="{ 'is-clickable': !!client.url }"
+                >
+                  <img :src="client.src" :alt="client.name" class="sheet-logo-img" />
+                  <span class="sheet-logo-hover-name">
+                    {{ client.shortName || client.name }}
+                  </span>
+                </component>
+              </template>
             </div>
           </template>
         </div>
@@ -47,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 defineProps<{
   open: boolean
@@ -58,17 +76,53 @@ const emit = defineEmits<{
 }>()
 
 const sheetRef = ref<HTMLElement | null>(null)
+const { settings, clients: cmsClients, testimonials: cmsTestimonials } = useCms()
 
-const brands = [
-  { name: 'Apple', icon: 'fa-brands fa-apple' },
-  { name: 'Google', icon: 'fa-brands fa-google' },
-  { name: 'AWS', icon: 'fa-brands fa-aws' },
-  { name: 'Microsoft', icon: 'fa-brands fa-microsoft' },
-  { name: 'Stripe', icon: 'fa-brands fa-stripe' },
-  { name: 'Figma', icon: 'fa-brands fa-figma' }
+interface Client {
+  name: string
+  shortName: string
+  src: string
+  url: string | null
+}
+
+const defaultClients: Client[] = [
+  {
+    name: 'PT. Kereta Api Indonesia (Persero)',
+    shortName: 'PT. Kereta Api Indonesia',
+    src: '/images/clients/kai.png',
+    url: 'kai.id'
+  },
+  {
+    name: 'PT. Bringin Karya Sejahtera',
+    shortName: 'PT. Bringin Karya Sejahtera',
+    src: '/images/clients/bks.png',
+    url: 'bks.id'
+  },
+  {
+    name: 'PT. Satu Visi Kreasi Indonesia',
+    shortName: 'PT. Satu Visi Kreasi Indonesia',
+    src: '/images/clients/savikindo.png',
+    url: 'savikindo.co.id'
+  },
+  {
+    name: 'PT. Pratama Handika Sukses',
+    shortName: 'PT. Pratama Handika Sukses',
+    src: '/images/clients/prahansu.png',
+    url: 'prahansu.com'
+  },
+  {
+    name: 'PT. Charis Perkasa Amarta',
+    shortName: 'PT. Charis Perkasa Amarta',
+    src: '/images/clients/charis.png',
+    url: null
+  }
 ]
 
-const testimonials = [
+const clients = computed<Client[]>(() =>
+  cmsClients.value.length > 0 ? cmsClients.value : defaultClients
+)
+
+const defaultTestimonials = [
   {
     large: true,
     initial: 'S',
@@ -94,6 +148,10 @@ const testimonials = [
       'Infrastruktur backend yang sangat cepat dan aman. Mereka memastikan integrasi payment gateway kami berjalan tanpa hambatan dengan keamanan tingkat bank.'
   }
 ]
+
+const testimonials = computed(() =>
+  cmsTestimonials.value.length > 0 ? cmsTestimonials.value : defaultTestimonials
+)
 
 defineExpose({
   sheetRef
@@ -190,17 +248,28 @@ defineExpose({
 .sheet-marquee {
   display: flex;
   overflow: hidden;
-  gap: 40px;
-  padding: 20px 0;
-  margin-bottom: 50px;
+  padding: 20px 0 38px;
+  margin-bottom: 35px;
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
 .sheet-marquee-inner {
   display: flex;
-  gap: 40px;
-  animation: scroll-left 25s linear infinite;
+  width: max-content;
+  animation: scroll-left 32s linear infinite;
+}
+
+.sheet-marquee-inner:hover {
+  animation-play-state: paused;
+}
+
+.sheet-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  padding-right: 56px;
+  flex-shrink: 0;
 }
 
 @keyframes scroll-left {
@@ -208,28 +277,65 @@ defineExpose({
     transform: translateX(0);
   }
   100% {
-    transform: translateX(calc(-50% - 20px));
+    transform: translateX(-50%);
   }
 }
 
 .sheet-logo-item {
-  display: flex;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 1.4rem;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-decoration: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.sheet-logo-item.is-clickable {
+  cursor: pointer;
+}
+
+.sheet-logo-img {
+  height: 48px;
+  max-width: 165px;
+  width: auto;
+  object-fit: contain;
+  filter: grayscale(100%) opacity(0.55);
+  transition:
+    filter 0.3s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheet-logo-item:hover .sheet-logo-img {
+  filter: grayscale(0%) opacity(1);
+  transform: translateY(-5px) scale(1.06);
+}
+
+.sheet-logo-hover-name {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translate3d(-50%, 6px, 0);
+  font-family: inherit;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: #cbd5e1;
-  transition: all 0.3s ease;
-}
-
-.sheet-logo-item i {
-  font-size: 2rem;
-}
-
-.sheet-logo-item:hover {
   color: #1472FF;
-  transform: scale(1.05);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheet-logo-item:hover .sheet-logo-hover-name {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
 }
 
 .sheet-bento {

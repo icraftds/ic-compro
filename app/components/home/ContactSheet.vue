@@ -16,14 +16,14 @@
             <div class="bs-icon"><i class="fa-solid fa-envelope"></i></div>
             <div class="bs-details">
               <h3>Email</h3>
-              <p>icraft.digitals@gmail.com</p>
+              <p>{{ settings.email || 'icraft.digitals@gmail.com' }}</p>
             </div>
           </div>
           <div class="bs-info-card" style="margin-bottom: 15px;">
             <div class="bs-icon"><i class="fa-brands fa-whatsapp"></i></div>
             <div class="bs-details">
               <h3>WhatsApp</h3>
-              <p>+62 851-7426-4123</p>
+              <p>{{ settings.phoneDisplay || '+62 851-7426-4123' }}</p>
             </div>
           </div>
           <div class="bs-info-card">
@@ -31,7 +31,7 @@
             <div class="bs-details">
               <h3>Alamat Kantor</h3>
               <p style="line-height: 1.4; font-size: 0.85rem;">
-                Jl. Mitra Sejati Raya C2 No.5, Cinunuk, Kec. Cileunyi, Kab. Bandung, Jawa Barat 40624
+                {{ settings.address || 'Jl. Mitra Sejati Raya C2 No.5, Cinunuk, Kec. Cileunyi, Kab. Bandung, Jawa Barat 40624' }}
               </p>
             </div>
           </div>
@@ -54,8 +54,12 @@
             ></textarea>
             <i class="fa-regular fa-message bs-input-icon"></i>
           </div>
-          <button type="button" class="bs-btn-submit">
-            Kirim Pesan <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i>
+          <p v-if="feedbackMsg" :style="{ color: feedbackSuccess ? '#16a34a' : '#dc2626', fontSize: '0.88rem', marginBottom: '12px', fontWeight: 600 }">
+            {{ feedbackMsg }}
+          </p>
+          <button type="button" class="bs-btn-submit" :disabled="submitting" @click="submitMessage">
+            <span v-if="submitting">Mengirim...</span>
+            <span v-else>Kirim Pesan <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i></span>
           </button>
         </div>
       </div>
@@ -74,6 +78,8 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
+const { settings } = useCms()
+
 const containerRef = ref<HTMLElement | null>(null)
 const input1Ref = ref<HTMLElement | null>(null)
 const input2Ref = ref<HTMLElement | null>(null)
@@ -83,6 +89,41 @@ const form = reactive({
   email: '',
   message: ''
 })
+
+const submitting = ref(false)
+const feedbackMsg = ref('')
+const feedbackSuccess = ref(false)
+
+async function submitMessage() {
+  if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+    feedbackSuccess.value = false
+    feedbackMsg.value = 'Mohon lengkapi nama, email, dan pesan Anda.'
+    return
+  }
+
+  submitting.value = true
+  feedbackMsg.value = ''
+  try {
+    await $fetch('/api/messages', {
+      method: 'POST',
+      body: {
+        name: form.name,
+        email: form.email,
+        message: form.message
+      }
+    })
+    feedbackSuccess.value = true
+    feedbackMsg.value = 'Terima kasih! Pesan Anda telah diterima oleh tim iCraft.'
+    form.name = ''
+    form.email = ''
+    form.message = ''
+  } catch (err: any) {
+    feedbackSuccess.value = false
+    feedbackMsg.value = err?.data?.statusMessage || 'Gagal mengirim pesan. Silakan coba lagi.'
+  } finally {
+    submitting.value = false
+  }
+}
 
 defineExpose({
   containerRef,
