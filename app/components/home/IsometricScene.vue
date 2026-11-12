@@ -201,11 +201,17 @@
               class="social-master-trigger"
               :class="{
                 'is-expanded': isSocialExpanded,
-                'dock-mode': scrollProgress >= 0.95
+                'dock-mode': scrollProgress >= 0.95,
+                'is-dragging': isDraggingSocial,
+                'is-right-dock': isSocialRightSide
               }"
               :style="getMasterSocialTriggerStyle()"
-              :title="isSocialExpanded ? 'Tutup Media Sosial' : 'Media Sosial'"
+              :title="isSocialExpanded ? 'Tutup Media Sosial' : 'Media Sosial (Tahan & Geser)'"
               aria-label="Media Sosial"
+              @pointerdown="onSocialPointerDown"
+              @pointermove="onSocialPointerMove"
+              @pointerup="onSocialPointerUp"
+              @pointercancel="onSocialPointerUp"
               @click="toggleSocialMenu"
             >
               <!-- Collapsed: Share Nodes Icon -->
@@ -255,7 +261,9 @@
               class="social-item"
               :class="{
                 'wave-hit': soc.hit && scrollProgress < 0.05,
-                'dock-mode': scrollProgress >= 0.95
+                'dock-mode': scrollProgress >= 0.95,
+                'is-dragging': isDraggingSocial,
+                'is-right-dock': isSocialRightSide
               }"
               :title="soc.title"
               :style="getSocialItemStyle(soc, idx)"
@@ -434,6 +442,8 @@ const textExpandScale = computed(() => {
   return Number(finalScale.toFixed(3))
 })
 
+const { settings } = useCms()
+
 // Menu items with exact original scattered positions (x0, y0, rz0) and dynamic uniform Navbar layout
 const menuItems = reactive<MenuItemConfig[]>([
   { label: 'Beranda', action: 'top', x0: -20, y0: -60, rz0: -10, measuredW: 118, navLeft: -185, navTopOffset: 0, hit: false },
@@ -459,11 +469,33 @@ const menuItems = reactive<MenuItemConfig[]>([
 
 // Social items with exact original scattered positions -> Left Sidebar Dock
 const socialItems = reactive<SocialItemConfig[]>([
-  { id: 'ig', title: 'Instagram', href: 'https://instagram.com/icraft.ds', x0: 120, y0: -120, rz0: 8, hit: false },
-  { id: 'wa', title: 'WhatsApp', href: 'https://wa.me/6281234567890', x0: 260, y0: -180, rz0: -5, hit: false },
-  { id: 'gh', title: 'GitHub', href: 'https://github.com/icraft', x0: 420, y0: -100, rz0: 12, hit: false },
-  { id: 'in', title: 'LinkedIn', href: 'https://linkedin.com/company/icraft', x0: 190, y0: -155, rz0: -12, hit: false }
+  { id: 'ig', title: 'Instagram', href: 'https://www.instagram.com/icraft.ds/', x0: 120, y0: -120, rz0: 8, hit: false },
+  { id: 'wa', title: 'WhatsApp', href: 'https://wa.me/6285174264123', x0: 260, y0: -180, rz0: -5, hit: false },
+  { id: 'gh', title: 'GitHub', href: 'https://github.com/icraftds', x0: 420, y0: -100, rz0: 12, hit: false },
+  { id: 'in', title: 'LinkedIn', href: 'https://www.linkedin.com/in/icraft-digital-service-3328b83b6', x0: 190, y0: -155, rz0: -12, hit: false }
 ])
+
+watch(
+  settings,
+  (s) => {
+    if (!s) return
+    const internItem = menuItems.find(m => m.label === 'Internship')
+    if (internItem && s.internshipUrl) internItem.href = s.internshipUrl
+
+    const ig = socialItems.find(i => i.id === 'ig')
+    if (ig && s.instagramUrl) ig.href = s.instagramUrl
+
+    const wa = socialItems.find(i => i.id === 'wa')
+    if (wa && s.whatsappNumber) wa.href = `https://wa.me/${s.whatsappNumber}`
+
+    const gh = socialItems.find(i => i.id === 'gh')
+    if (gh && s.githubUrl) gh.href = s.githubUrl
+
+    const li = socialItems.find(i => i.id === 'in')
+    if (li && s.linkedinUrl) li.href = s.linkedinUrl
+  },
+  { immediate: true }
+)
 
 function computeNavPositions() {
   if (menuContainerRef.value) {
@@ -550,6 +582,20 @@ function getMenuItemStyle(item: MenuItemConfig, _idx: number): Record<string, st
 }
 
 const isSocialExpanded = ref(false)
+const socialDockSide = ref<'left' | 'right'>('left')
+const socialDockYRatio = ref<number | null>(null)
+const isDraggingSocial = ref(false)
+const socialDragScreenX = ref(0)
+const socialDragScreenY = ref(0)
+
+let socialPointerActive = false
+let socialPointerId = -1
+let socialStartClientX = 0
+let socialStartClientY = 0
+let socialStartScreenX = 0
+let socialStartScreenY = 0
+let socialHasMoved = false
+let suppressNextSocialClick = false
 
 watch(
   () => props.scrollProgress,
@@ -562,6 +608,10 @@ watch(
 
 function toggleSocialMenu(e?: Event) {
   if (e) e.stopPropagation()
+  if (suppressNextSocialClick) {
+    suppressNextSocialClick = false
+    return
+  }
   isSocialExpanded.value = !isSocialExpanded.value
 }
 
@@ -576,11 +626,119 @@ function handleGlobalClick(e: MouseEvent) {
 
 function getSocialAnchor() {
   const isMobile = viewportW.value < 768
-  const leftMargin = isMobile ? 12 : 24
-  const verticalShift = isMobile ? -30 : 0
-  const anchorX = 300 - viewportW.value / 2 + leftMargin
-  const anchorY = 100 + verticalShift - (isMobile ? 17 : 22)
-  return { anchorX, anchorY, isMobile }
+  const btnSize = isMobile ? 34 : 44
+  const edgeMargin = isMobile ? 12 : 24
+  const minY = isMobile ? 68 : 80
+  const maxY = Math.max(minY, viewportH.value - btnSize - (isMobile ? 20 : 28))
+
+  let screenX: number
+  let screenY: number
+
+  if (isDraggingSocial.value) {
+    screenX = socialDragScreenX.value
+    screenY = socialDragScreenY.value
+  } else {
+    screenX = socialDockSide.value === 'left'
+      ? edgeMargin
+      : viewportW.value - btnSize - edgeMargin
+
+    if (socialDockYRatio.value !== null) {
+      screenY = Math.min(maxY, Math.max(minY, socialDockYRatio.value * viewportH.value))
+    } else {
+      const verticalShift = isMobile ? -30 : 0
+      screenY = Math.min(maxY, Math.max(minY, viewportH.value / 2 + verticalShift - btnSize / 2))
+    }
+  }
+
+  const anchorX = 300 - viewportW.value / 2 + screenX
+  const anchorY = 100 - viewportH.value / 2 + screenY
+  const isRightSide = (screenX + btnSize / 2) >= viewportW.value / 2
+
+  return { anchorX, anchorY, screenX, screenY, btnSize, isMobile, isRightSide }
+}
+
+const isSocialRightSide = computed(() => getSocialAnchor().isRightSide)
+
+function onSocialPointerDown(e: PointerEvent) {
+  if (props.scrollProgress < 0.95) return
+  if (e.pointerType === 'mouse' && e.button !== 0) return
+
+  const { screenX, screenY } = getSocialAnchor()
+  socialPointerActive = true
+  socialPointerId = e.pointerId
+  socialHasMoved = false
+  socialStartClientX = e.clientX
+  socialStartClientY = e.clientY
+  socialStartScreenX = screenX
+  socialStartScreenY = screenY
+
+  const target = e.currentTarget as HTMLElement | null
+  if (target?.setPointerCapture) {
+    try {
+      target.setPointerCapture(e.pointerId)
+    } catch {
+      // Ignore pointer capture errors
+    }
+  }
+}
+
+function onSocialPointerMove(e: PointerEvent) {
+  if (!socialPointerActive || e.pointerId !== socialPointerId) return
+
+  const dx = e.clientX - socialStartClientX
+  const dy = e.clientY - socialStartClientY
+
+  if (!socialHasMoved && Math.hypot(dx, dy) > 5) {
+    socialHasMoved = true
+    isDraggingSocial.value = true
+  }
+
+  if (socialHasMoved) {
+    const isMobile = viewportW.value < 768
+    const btnSize = isMobile ? 34 : 44
+    const pad = 8
+    socialDragScreenX.value = Math.min(
+      viewportW.value - btnSize - pad,
+      Math.max(pad, socialStartScreenX + dx)
+    )
+    socialDragScreenY.value = Math.min(
+      viewportH.value - btnSize - pad,
+      Math.max(pad, socialStartScreenY + dy)
+    )
+  }
+}
+
+function onSocialPointerUp(e: PointerEvent) {
+  if (!socialPointerActive || e.pointerId !== socialPointerId) return
+  socialPointerActive = false
+
+  const target = e.currentTarget as HTMLElement | null
+  if (target?.releasePointerCapture) {
+    try {
+      target.releasePointerCapture(e.pointerId)
+    } catch {
+      // Ignore release capture errors
+    }
+  }
+
+  if (socialHasMoved) {
+    suppressNextSocialClick = true
+    setTimeout(() => {
+      suppressNextSocialClick = false
+    }, 350)
+
+    const isMobile = viewportW.value < 768
+    const btnSize = isMobile ? 34 : 44
+    const minY = isMobile ? 68 : 80
+    const maxY = Math.max(minY, viewportH.value - btnSize - (isMobile ? 20 : 28))
+
+    const centerX = socialDragScreenX.value + btnSize / 2
+    socialDockSide.value = centerX < viewportW.value / 2 ? 'left' : 'right'
+
+    const clampedY = Math.min(maxY, Math.max(minY, socialDragScreenY.value))
+    socialDockYRatio.value = viewportH.value > 0 ? clampedY / viewportH.value : 0.5
+    isDraggingSocial.value = false
+  }
 }
 
 function getMasterSocialTriggerStyle(): Record<string, string> {
@@ -612,7 +770,7 @@ function getMasterSocialTriggerStyle(): Record<string, string> {
 
 function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, string> {
   const p = props.scrollProgress
-  const { anchorX, anchorY, isMobile } = getSocialAnchor()
+  const { anchorX, anchorY, screenY, btnSize, isMobile } = getSocialAnchor()
 
   // In docked mode (p >= 0.95)
   if (p >= 0.95) {
@@ -625,12 +783,21 @@ function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, 
         '--btn-scale': '0.4',
         opacity: '0',
         pointerEvents: 'none',
-        transition: 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease'
+        transition: isDraggingSocial.value
+          ? 'none'
+          : 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease'
       }
     } else {
-      // Expanded: 4 buttons pop out around the center trigger button
-      const step = isMobile ? 38 : 50
-      const offsets = [-step * 2, -step, step, step * 2]
+      // Expanded: 4 buttons pop out around the trigger button (smartly avoiding screen top/bottom edges)
+      const step = isMobile ? 42 : 52
+      let offsets: number[]
+      if (screenY < step * 2 + 16) {
+        offsets = [step, step * 2, step * 3, step * 4]
+      } else if (screenY > viewportH.value - btnSize - step * 2 - 16) {
+        offsets = [-step * 4, -step * 3, -step * 2, -step]
+      } else {
+        offsets = [-step * 2, -step, step, step * 2]
+      }
       const expY = anchorY + (offsets[idx] ?? 0)
       return {
         '--tx': `${anchorX.toFixed(2)}px`,
@@ -639,7 +806,9 @@ function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, 
         '--btn-scale': '1',
         opacity: '1',
         pointerEvents: 'auto',
-        transition: `transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) ${idx * 0.04}s, opacity 0.25s ease`
+        transition: isDraggingSocial.value
+          ? 'none'
+          : `transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) ${idx * 0.04}s, opacity 0.25s ease`
       }
     }
   }
@@ -943,13 +1112,16 @@ onMounted(() => {
   window.addEventListener('touchmove', handleTouchMove, { passive: false })
   window.addEventListener('touchend', handleTouchEnd, { passive: true })
 
-  if (document.fonts && document.fonts.ready) {
+  if (document.fonts) {
     document.fonts.ready.then(() => {
       measureAndInit()
     })
-  } else {
-    setTimeout(measureAndInit, 150)
+    document.fonts.addEventListener('loadingdone', () => {
+      measureAndInit()
+    })
   }
+  setTimeout(measureAndInit, 150)
+  setTimeout(measureAndInit, 600)
 
   scannerRafId = requestAnimationFrame(updateScanners)
   window.addEventListener('click', handleGlobalClick)
@@ -1299,6 +1471,10 @@ onUnmounted(() => {
   box-shadow: 0 8px 20px rgba(20, 114, 255, 0.2);
 }
 
+.scattered-menu .social-item.dock-mode.is-right-dock:hover {
+  transform: translate3d(calc(var(--tx, 0px) - 4px), var(--ty, 0px), 0px) scale(1.1) !important;
+}
+
 .scattered-menu .social-item.wave-hit {
   --tz: 45px;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 45px) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
@@ -1331,11 +1507,23 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   z-index: 105;
   will-change: transform, opacity;
   transform-style: flat;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.social-master-trigger.is-dragging {
+  cursor: grabbing !important;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s !important;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) scale(1.08) !important;
+  box-shadow:
+    0 14px 32px rgba(20, 114, 255, 0.28),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
 }
 
 .social-master-trigger:hover {
@@ -1377,10 +1565,26 @@ onUnmounted(() => {
   z-index: 120;
 }
 
+.is-right-dock .social-tooltip {
+  left: auto;
+  right: 100%;
+  transform: translateY(-50%) translateX(-6px);
+}
+
 .social-master-trigger:hover .social-tooltip,
 .social-item:hover .social-tooltip {
   opacity: 1;
   transform: translateY(-50%) translateX(12px);
+}
+
+.social-master-trigger.is-right-dock:hover .social-tooltip,
+.social-item.is-right-dock:hover .social-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(-12px);
+}
+
+.social-master-trigger.is-dragging .social-tooltip {
+  opacity: 0 !important;
 }
 
 .scanner-h,

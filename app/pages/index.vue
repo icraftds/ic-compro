@@ -57,7 +57,7 @@
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 
 useHead({
-  title: 'iCraft — Digital Crafters & Interactive Studio'
+  title: 'iCraft | Digital Crafters & Interactive Studio'
 })
 
 const zoomScale = ref(1.0)
