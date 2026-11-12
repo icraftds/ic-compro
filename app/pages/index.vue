@@ -106,7 +106,8 @@ function updateScrollProgress() {
   expandProgress.value = Math.min(1, Math.max(0, (sy - phase2Start) / (phase2End - phase2Start)))
 
   // Phase 3 (> 1.15vh): Lock the enlarged iCraft text to the Hero stage so it scrolls up naturally with the 3D Crystal
-  heroScrollOffset.value = Math.max(0, sy - phase2End)
+  // Clamp at vh + 100 so scrolling further down the page triggers zero reactive updates
+  heroScrollOffset.value = Math.min(vh + 100, Math.max(0, sy - phase2End))
 
   rafId = null
 }
