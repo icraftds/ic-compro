@@ -10,16 +10,16 @@
       <div class="lg:col-span-7">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-tag mb-4">
           <span class="w-2 h-2 rounded-full bg-[#00d2ff] animate-pulse"></span>
-          <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">Selected Case Studies</span>
+          <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">{{ settings.portfolioBadge || 'Selected Case Studies' }}</span>
         </div>
         <h1 class="text-4xl sm:text-5xl md:text-[3.6rem] leading-[1.08] tracking-tight text-slate-900 mb-4 font-semibold">
-          Karya Digital
+          {{ settings.portfolioTitleLine1 || 'Karya Digital' }}
           <span class="block font-light text-slate-600/95 pl-3 md:pl-8">
-            <em class="font-serif not-italic text-[#1472FF]/85">&amp;</em> Ekosistem Web
+            <em class="font-serif not-italic text-[#1472FF]/85">&amp;</em> {{ settings.portfolioTitleLine2 || 'Ekosistem Web' }}
           </span>
         </h1>
         <p class="text-slate-600 text-sm md:text-base max-w-[520px] leading-relaxed">
-          Berbagai mahakarya aplikasi web, dashboard IoT, dan platform e-commerce yang telah kami rancang untuk memajukan bisnis serta riset akademik klien kami.
+          {{ settings.portfolioSubtitle || 'Berbagai mahakarya aplikasi web, dashboard IoT, dan platform e-commerce yang telah kami rancang untuk memajukan bisnis serta riset akademik klien kami.' }}
         </p>
       </div>
 
@@ -34,7 +34,7 @@
           </div>
           <div class="text-sm text-slate-700 pl-3 pr-2">
             <span class="text-slate-500 font-medium">Shipped projects</span>
-            <strong class="ml-1.5 text-slate-900 font-bold">+65</strong>
+            <strong class="ml-1.5 text-slate-900 font-bold">{{ shippedProjectsCount }}</strong>
           </div>
         </div>
 
@@ -82,11 +82,12 @@
               {{ item.category }}
             </span>
             <a
-              href="https://wa.me/6285174264123"
+              :href="item.demoUrl || `https://wa.me/${settings.whatsappNumber || '6285174264123'}`"
               target="_blank"
               rel="noopener noreferrer"
               class="corner-circle-btn"
               :title="`Diskusikan proyek serupa: ${item.title}`"
+              :data-track-label="`Portfolio: ${item.title}`"
             >
               <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
             </a>
@@ -97,10 +98,17 @@
             <div>
               <!-- Interactive Glass UI Preview Window -->
               <div class="preview-glass-window mb-5" :style="{ background: item.previewBg }">
-                <div class="preview-window-dots">
+                <img
+                  v-if="item.image"
+                  :src="item.image"
+                  :alt="item.title"
+                  class="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-luminosity pointer-events-none"
+                  loading="lazy"
+                />
+                <div class="preview-window-dots relative z-10">
                   <span></span><span></span><span></span>
                 </div>
-                <div class="preview-floating-ui">
+                <div class="preview-floating-ui relative z-10">
                   <div class="preview-metric-pill">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                     <span>{{ item.metric }}</span>
@@ -132,11 +140,12 @@
                 {{ item.category }}
               </span>
               <a
-                href="https://wa.me/6285174264123"
+                :href="item.demoUrl || `https://wa.me/${settings.whatsappNumber || '6285174264123'}`"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="corner-circle-btn"
                 :title="`Diskusikan proyek serupa: ${item.title}`"
+                :data-track-label="`Portfolio: ${item.title}`"
               >
                 <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
               </a>
@@ -144,10 +153,17 @@
 
             <!-- Interactive Glass UI Preview Window -->
             <div class="preview-glass-window mb-5" :style="{ background: item.previewBg }">
-              <div class="preview-window-dots">
+              <img
+                v-if="item.image"
+                :src="item.image"
+                :alt="item.title"
+                class="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-luminosity pointer-events-none"
+                loading="lazy"
+              />
+              <div class="preview-window-dots relative z-10">
                 <span></span><span></span><span></span>
               </div>
-              <div class="preview-floating-ui">
+              <div class="preview-floating-ui relative z-10">
                 <div class="preview-metric-pill">
                   <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
                   <span>{{ item.metric }}</span>
@@ -186,17 +202,18 @@
       </div>
       <div class="flex flex-wrap items-center gap-3.5 shrink-0">
         <a
-          href="https://wa.me/6285174264123"
+          :href="`https://wa.me/${settings.whatsappNumber || '6285174264123'}`"
           target="_blank"
           rel="noopener noreferrer"
           class="btn-cobalt-pill"
+          data-track-label="CTA Portfolio: Konsultasi Gratis"
         >
           <span>Konsultasi Gratis</span>
           <span class="btn-cobalt-circle">
             <i class="fa-solid fa-chevron-right text-xs"></i>
           </span>
         </a>
-        <NuxtLink to="/pricing" class="btn-frost-pill">
+        <NuxtLink to="/pricing" class="btn-frost-pill" data-track-label="CTA Portfolio: Cek Paket Hosting">
           Cek Paket Hosting
         </NuxtLink>
       </div>
@@ -215,10 +232,25 @@ useHead({
   title: 'Portofolio Karya — iCraft'
 })
 
-const categories = ['Semua', 'Skripsi & Akademik', 'Bisnis & UMKM', 'Startup & IoT']
+const { settings, projects: cmsProjects } = useCms()
+
 const activeCategory = ref('Semua')
 
-const portfolioItems = [
+interface PortfolioEntry {
+  title: string
+  category: string
+  group: string
+  icon: string
+  metric: string
+  desc: string
+  stack: string[]
+  image?: string
+  demoUrl?: string
+  orbGradient: string
+  previewBg: string
+}
+
+const defaultPortfolioItems: PortfolioEntry[] = [
   {
     title: 'Sistem Absensi Kampus',
     category: 'Web App / Skripsi',
@@ -287,9 +319,22 @@ const portfolioItems = [
   }
 ]
 
+const portfolioItems = computed<PortfolioEntry[]>(() =>
+  cmsProjects.value.length > 0 ? cmsProjects.value : defaultPortfolioItems
+)
+
+const shippedProjectsCount = computed(() => {
+  return `+${portfolioItems.value.length}`
+})
+
+const categories = computed(() => {
+  const uniqueGroups = Array.from(new Set(portfolioItems.value.map(item => item.group).filter(Boolean)))
+  return ['Semua', ...uniqueGroups]
+})
+
 const filteredPortfolio = computed(() => {
-  if (activeCategory.value === 'Semua') return portfolioItems
-  return portfolioItems.filter((item) => item.group === activeCategory.value)
+  if (activeCategory.value === 'Semua') return portfolioItems.value
+  return portfolioItems.value.filter((item) => item.group === activeCategory.value)
 })
 </script>
 

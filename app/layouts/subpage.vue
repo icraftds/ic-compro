@@ -25,10 +25,11 @@
       </div>
 
       <a
-        href="https://wa.me/6285174264123"
+        :href="`https://wa.me/${settings.whatsappNumber || '6285174264123'}`"
         target="_blank"
         rel="noopener noreferrer"
         class="nav-cta-pill hidden sm:inline-flex"
+        data-track-label="Navbar: Contact Us (WhatsApp)"
       >
         <span>Contact Us</span>
       </a>
@@ -38,6 +39,10 @@
     <slot />
   </div>
 </template>
+
+<script setup lang="ts">
+const { settings } = useCms()
+</script>
 
 <style scoped>
 .fixed-bg {

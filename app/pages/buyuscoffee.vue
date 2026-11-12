@@ -118,6 +118,7 @@ const supporters = [
 .section-header h1 span {
   background: linear-gradient(135deg, #ff9d00, #ff5e00);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
