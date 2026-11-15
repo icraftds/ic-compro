@@ -24,10 +24,10 @@ export interface PublicCmsPayload {
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
-  brandName: 'icraftds',
+  brandName: 'iCraft',
   brandSuffix: '.id',
   legalName: 'PT. Nirmala Kreasi Bersama',
-  tagline: 'Technology & Digital Innovation',
+  tagline: 'Crafting The Unseen',
   foundedDate: '14 Januari 2023',
   foundedYear: '2023',
   city: 'Bandung, Indonesia',

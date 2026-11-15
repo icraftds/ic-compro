@@ -31,7 +31,7 @@
         </div>
       </div>
       <div class="text-[9px] md:text-[11px] text-[#202020] font-light tracking-[1.2px] md:tracking-[2px] uppercase">
-        {{ settings.tagline || 'Technology & Digital Innovation' }}
+        {{ settings.tagline || 'Crafting The Unseen' }}
       </div>
     </div>
 
@@ -76,7 +76,7 @@
       :style="bottomCardStyle"
     >
       <div class="text-[28px] font-bold text-[#0f172a] font-['Fredoka',sans-serif] leading-none">
-        {{ settings.brandName || 'icraftds' }}<span class="text-[#1472FF]">{{ settings.brandSuffix || '.id' }}</span>
+        {{ settings.brandName || 'iCraft' }}<span class="text-[#1472FF]">{{ settings.brandSuffix || '.id' }}</span>
       </div>
       <div class="text-[#64748b] text-[11px] font-medium mt-1 tracking-[0.5px]">
         {{ settings.hudSubtitle || 'Crafting The Unseen.' }}

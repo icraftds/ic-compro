@@ -21,6 +21,7 @@
     <div
       v-show="(heroScrollOffset ?? 0) < viewportH"
       class="world-canvas fixed inset-0 pointer-events-none z-[10]"
+      :class="{ 'is-flat-stage': scrollProgress >= 0.95 }"
       :style="{
         transform: `translate3d(0, ${-(heroScrollOffset ?? 0)}px, 0) scale(${worldCanvasScale})`
       }"
@@ -28,9 +29,13 @@
       <div class="scene">
         <div
           class="isometric-container"
-          :style="{
-            transform: isoTransform
-          }"
+          :style="
+            scrollProgress >= 0.95
+              ? undefined
+              : {
+                  transform: isoTransform
+                }
+          "
         >
           <div
             id="text-container"
@@ -58,23 +63,23 @@
               :class="[`char-${idx}`, { 'wave-hit-char': metric.hit && scrollProgress < 0.05 }]"
               :style="{ left: `${metric.left}px`, width: `${metric.width}px` }"
             >
-              <!-- Shadow Layer & Extrusion Layers (memoized so Vue skips diffing 3D layers on scroll) -->
-              <div v-show="scrollProgress < 0.94" v-memo="[scrollProgress < 0.94]" class="extrusion-group">
-                <div class="text-layer shadow-layer">
-                  <span
-                    style="letter-spacing: 0.05em; color: transparent; text-shadow: -15px 15px 28px rgba(20,114,255, 0.55);"
-                  >{{ metric.char }}</span>
-                </div>
+              <!-- Shadow Layer (hidden once flat & expanding behind Crystal) -->
+              <div v-show="scrollProgress < 0.94" class="text-layer shadow-layer">
+                <span
+                  style="letter-spacing: 0.05em; color: transparent; text-shadow: 0px 0px 20px rgba(20,114,255, 0.6), -30px 30px 50px rgba(0,240,255, 0.4), 20px -20px 50px rgba(11,87,208, 0.3);"
+                >{{ metric.char }}</span>
+              </div>
 
-                <div
-                  v-for="(layer, lIdx) in extrusionLayers"
-                  :key="layer.step"
-                  class="text-layer"
-                  :style="{ transform: `translateZ(${layer.z}px)` }"
-                >
-                  <div class="relative flex justify-center items-center w-full h-full">
-                    <span :style="metric.innerStyles[lIdx]">{{ metric.char }}</span>
-                  </div>
+              <!-- Extrusion Layers (1..13, hidden once camera is front-facing so scaling is 120fps) -->
+              <div
+                v-for="(layer, layerIdx) in extrusionLayers"
+                v-show="scrollProgress < 0.94"
+                :key="layer.step"
+                class="text-layer"
+                :style="{ transform: `translateZ(${layer.z}px)` }"
+              >
+                <div class="relative flex justify-center items-center w-full h-full">
+                  <span :style="metric.innerStyles[layerIdx]">{{ metric.char }}</span>
                 </div>
               </div>
 
@@ -93,23 +98,22 @@
               :class="{ 'wave-hit-char': logoHit && scrollProgress < 0.05 }"
               :style="{ left: `${logoLeft}px`, width: '46px' }"
             >
-              <div v-show="scrollProgress < 0.94" v-memo="[scrollProgress < 0.94]" class="extrusion-group">
-                <div class="text-layer shadow-layer"></div>
-                <div
-                  v-for="layer in extrusionLayers"
-                  :key="`logo-${layer.step}`"
-                  class="text-layer"
-                  :style="{ transform: `translateZ(${layer.z}px)` }"
-                >
-                  <div class="relative w-full h-full">
-                    <div class="floating-logo" style="top: 25px; left: 0;">
-                      <div class="box-blank"></div>
-                      <div style="background: #00c4d1;"></div>
-                      <div style="background: #00c4d1;"></div>
-                      <div style="background: #073a8c;"></div>
-                      <div style="background: #0b57d0;"></div>
-                      <div style="background: #00c4d1;"></div>
-                    </div>
+              <div v-show="scrollProgress < 0.94" class="text-layer shadow-layer"></div>
+              <div
+                v-for="layer in extrusionLayers"
+                v-show="scrollProgress < 0.94"
+                :key="`logo-${layer.step}`"
+                class="text-layer"
+                :style="{ transform: `translateZ(${layer.z}px)` }"
+              >
+                <div class="relative w-full h-full">
+                  <div class="floating-logo" style="top: 25px; left: 0;">
+                    <div class="box-blank"></div>
+                    <div style="background: #00c4d1;"></div>
+                    <div style="background: #00c4d1;"></div>
+                    <div style="background: #073a8c;"></div>
+                    <div style="background: #0b57d0;"></div>
+                    <div style="background: #00c4d1;"></div>
                   </div>
                 </div>
               </div>
@@ -173,7 +177,7 @@
                 'wave-hit': item.hit && scrollProgress < 0.05,
                 'navbar-mode': scrollProgress >= 0.95
               }"
-              :style="getMenuItemStyle(item, idx)"
+              :style="menuItemStyles[idx]"
             >
               {{ item.label }}
             </NuxtLink>
@@ -186,7 +190,7 @@
                 'wave-hit': item.hit && scrollProgress < 0.05,
                 'navbar-mode': scrollProgress >= 0.95
               }"
-              :style="getMenuItemStyle(item, idx)"
+              :style="menuItemStyles[idx]"
               @click="handleMenuClick($event, item)"
             >
               {{ item.label }}
@@ -205,7 +209,7 @@
                 'is-dragging': isDraggingSocial,
                 'is-right-dock': isSocialRightSide
               }"
-              :style="getMasterSocialTriggerStyle()"
+              :style="masterSocialTriggerStyle"
               :title="isSocialExpanded ? 'Tutup Media Sosial' : 'Media Sosial (Tahan & Geser)'"
               aria-label="Media Sosial"
               @pointerdown="onSocialPointerDown"
@@ -266,7 +270,7 @@
                 'is-right-dock': isSocialRightSide
               }"
               :title="soc.title"
-              :style="getSocialItemStyle(soc, idx)"
+              :style="socialItemStyles[idx]"
             >
               <!-- Instagram -->
               <svg
@@ -374,7 +378,7 @@ const emit = defineEmits<{
 }>()
 
 const DEPTH = 35
-const STEPS = 8
+const STEPS = 14
 const TEXT_STR = 'iCraft'
 const MASK_SVG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 50'%3E%3Cpath d='M 0 50 Q 70 38 140 15 Q 70 44 0 50 Z' fill='black' /%3E%3C/svg%3E"), linear-gradient(black, black)`
 
@@ -580,6 +584,8 @@ function getMenuItemStyle(item: MenuItemConfig, _idx: number): Record<string, st
 
   return style
 }
+
+const menuItemStyles = computed(() => menuItems.map((item, idx) => getMenuItemStyle(item, idx)))
 
 const isSocialExpanded = ref(false)
 const socialDockSide = ref<'left' | 'right'>('left')
@@ -830,6 +836,9 @@ function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, 
   }
 }
 
+const masterSocialTriggerStyle = computed(() => getMasterSocialTriggerStyle())
+const socialItemStyles = computed(() => socialItems.map((soc, idx) => getSocialItemStyle(soc, idx)))
+
 function handleMenuClick(e: MouseEvent, item: MenuItemConfig) {
   if (item.external) return
   e.preventDefault()
@@ -855,11 +864,11 @@ const logoLeft = computed(() => {
   return last ? last.left + last.width : 0
 })
 
-function getMaskStyles(metric: { left: number }): Record<string, string> {
-  if (metric.left >= 140) return {}
+function getMaskStyles(left: number): Record<string, string> {
+  if (left >= 140) return {}
   return {
     WebkitMaskImage: MASK_SVG,
-    WebkitMaskPosition: `${-metric.left}px calc(100% - 35px), 0 0`,
+    WebkitMaskPosition: `${-left}px calc(100% - 35px), 0 0`,
     WebkitMaskSize: '140px 50px, 100% 100%',
     WebkitMaskRepeat: 'no-repeat',
     WebkitMaskComposite: 'destination-out',
@@ -867,18 +876,18 @@ function getMaskStyles(metric: { left: number }): Record<string, string> {
   }
 }
 
-function getInnerSpanStyle(metric: { left: number }, color: string): Record<string, string> {
+function buildInnerSpanStyle(left: number, color: string): Record<string, string> {
   return {
     color,
     letterSpacing: '0.05em',
     display: 'inline-block',
-    ...getMaskStyles(metric)
+    ...getMaskStyles(left)
   }
 }
 
-function getTopSpanStyle(metric: { char: string; left: number }): Record<string, string> {
+function buildTopSpanStyle(char: string, left: number): Record<string, string> {
   const base: Record<string, string> =
-    metric.char === 'i'
+    char === 'i'
       ? {
           background: 'linear-gradient(to bottom, #00f0ff 0%, #00f0ff 32%, #1472FF 32%, #1472FF 100%)',
           WebkitBackgroundClip: 'text',
@@ -889,7 +898,7 @@ function getTopSpanStyle(metric: { char: string; left: number }): Record<string,
     ...base,
     letterSpacing: '0.05em',
     display: 'inline-block',
-    ...getMaskStyles(metric)
+    ...getMaskStyles(left)
   }
 }
 
@@ -951,8 +960,8 @@ function measureAndInit() {
     ...m,
     hit: false,
     scanX: containerLeft + m.left - 300,
-    innerStyles: extrusionLayers.map((l) => getInnerSpanStyle(m, l.color)),
-    topStyle: getTopSpanStyle(m)
+    innerStyles: extrusionLayers.map((layer) => buildInnerSpanStyle(m.left, layer.color)),
+    topStyle: buildTopSpanStyle(m.char, m.left)
   }))
   logoScanX = containerLeft + totalW - 300
 }
@@ -1143,6 +1152,7 @@ onUnmounted(() => {
 .grid-stage {
   z-index: 0;
   will-change: opacity;
+  contain: layout style;
 }
 
 .grid-zoom {
@@ -1226,6 +1236,18 @@ onUnmounted(() => {
     rgba(0, 0, 0, 0) 100%
   );
   will-change: opacity;
+  contain: layout style;
+}
+
+.world-canvas.is-flat-stage .scene {
+  perspective: none;
+}
+
+.world-canvas.is-flat-stage .isometric-container,
+.world-canvas.is-flat-stage #text-container,
+.world-canvas.is-flat-stage .letter-container,
+.world-canvas.is-flat-stage .text-layer {
+  transform-style: flat !important;
 }
 
 /* Remove 3D context & transforms on ancestors once docked so backdrop-filter: blur() on navbar pills samples the page behind them */
@@ -1291,7 +1313,6 @@ onUnmounted(() => {
   --wave-char: 0px;
   transform: translateZ(0px);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  will-change: transform;
 }
 
 .letter-container.wave-hit-char {
@@ -1299,18 +1320,11 @@ onUnmounted(() => {
   transform: translateZ(45px);
 }
 
-.extrusion-group {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
 
 .shadow-layer {
   transform: translateZ(calc(-2px - var(--wave-word) - var(--wave-char))) translateX(-15px) translateY(15px);
   opacity: calc(0.8 - (var(--wave-word) + var(--wave-char)) * 0.008);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s;
-  will-change: transform, opacity;
 }
 
 .top-layer {
