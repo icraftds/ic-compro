@@ -10,16 +10,16 @@
       <div class="lg:col-span-7">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-tag mb-4">
           <span class="w-2 h-2 rounded-full bg-[#00d2ff] animate-pulse"></span>
-          <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">Cloud Deployment Service</span>
+          <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">{{ settings.pricingBadge || 'Cloud Deployment Service' }}</span>
         </div>
         <h1 class="text-4xl sm:text-5xl md:text-[3.6rem] leading-[1.08] tracking-tight text-slate-900 mb-4 font-semibold">
-          Hosting Web
+          {{ settings.pricingTitleLine1 || 'Hosting Web' }}
           <span class="block font-light text-slate-600/95 pl-3 md:pl-8">
-            <em class="font-serif not-italic text-[#1472FF]/85">&amp;</em> Tugas Skripsi
+            <em class="font-serif not-italic text-[#1472FF]/85">&amp;</em> {{ settings.pricingTitleLine2 || 'Tugas Skripsi' }}
           </span>
         </h1>
         <p class="text-slate-600 text-sm md:text-base max-w-[520px] leading-relaxed">
-          Solusi deployment website anti ribet buat mahasiswa &amp; tim. Fokus ke kodingan atau laporan sidang aja, urusan server, domain, &amp; online biar engineer kami yang handle.
+          {{ settings.pricingSubtitle || 'Solusi deployment website anti ribet buat mahasiswa & tim. Fokus ke kodingan atau laporan sidang aja, urusan server, domain, & online biar engineer kami yang handle.' }}
         </p>
       </div>
 
@@ -50,193 +50,168 @@
          ANTI-MAINSTREAM GLASS & STEPPED CUTOUT PRICING CARDS
          ═══════════════════════════════════════════════════════════════════ -->
     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch mb-20">
-      <!-- PLAN 1: Paket Tugas Biasa (Sculpted Translucent Frosted Glass Card) -->
-      <div class="lg:col-span-4 glass-pricing-card p-7 md:p-8 flex flex-col justify-between">
-        <div>
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div class="glass-emblem-box">
-              <i class="fa-solid fa-cloud-arrow-up text-xl text-white"></i>
+      <template v-for="(plan, idx) in displayPlans" :key="plan.title">
+        <!-- POPULAR PLAN: Anti-Mainstream Stepped Pedestal Cutout Card -->
+        <div
+          v-if="plan.popular"
+          class="lg:col-span-4 stepped-pricing-wrapper flex flex-col"
+        >
+          <!-- Top-Left Raised Pedestal with 3D Glowing Orb -->
+          <div class="stepped-pricing-tab">
+            <div class="orb-3d-popular">
+              <div class="orb-popular-ring"></div>
+              <i class="fa-solid fa-crown text-white text-sm relative z-10"></i>
             </div>
-            <a :href="plans[0].ctaLink" class="corner-circle-btn" aria-label="Pilih Paket Basic">
-              <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
+            <!-- Smooth Concave Fillet Curve -->
+            <svg class="pricing-fillet" viewBox="0 0 36 36" fill="none">
+              <path d="M0 0 C0 20 16 36 36 36 L0 36 Z" fill="rgba(255, 255, 255, 0.86)" />
+            </svg>
+          </div>
+
+          <!-- Floating Popular Pill in Top-Right Cutout Notch -->
+          <div class="stepped-popular-notch">
+            <span class="w-2 h-2 rounded-full bg-[#00d2ff] animate-ping"></span>
+            <span>Paling Laris</span>
+          </div>
+
+          <!-- Main Stepped Card Body -->
+          <div class="stepped-pricing-body flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-[#1472FF]">
+                  {{ plan.badge || 'Full Managed • Sidang Ready' }}
+                </span>
+                <a
+                  :href="plan.ctaLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="corner-circle-btn static-btn"
+                  :aria-label="plan.ctaText"
+                >
+                  <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
+                </a>
+              </div>
+
+              <h2 class="text-2xl md:text-[1.65rem] font-bold text-slate-900 mb-2">
+                {{ plan.title }}
+              </h2>
+              <p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-6">
+                {{ plan.description }}
+              </p>
+
+              <!-- Highlighted Price Box -->
+              <div class="popular-price-box p-4 rounded-2xl mb-6 flex items-baseline justify-between">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-xs font-bold uppercase tracking-wider text-[#1472FF]">Rp</span>
+                  <span class="text-5xl font-semibold tracking-tight text-slate-900">{{ plan.price }}</span>
+                  <span class="text-xs text-slate-500 font-medium">/ project</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#1472FF]/10 text-[#1472FF]">
+                  TERIMA BERES
+                </span>
+              </div>
+
+              <ul class="space-y-3.5 mb-6">
+                <li
+                  v-for="feat in plan.features"
+                  :key="feat.text"
+                  class="flex items-start gap-3 text-sm"
+                >
+                  <span
+                    class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-[10px] shadow-sm"
+                    :class="feat.included ? 'bg-[#1472FF] text-white' : 'bg-slate-400/15 text-slate-400'"
+                  >
+                    <i :class="feat.included ? 'fa-solid fa-check' : 'fa-solid fa-xmark'"></i>
+                  </span>
+                  <span :class="feat.included ? 'text-slate-800 font-medium' : 'text-slate-400 line-through'">
+                    {{ feat.text }}
+                  </span>
+                </li>
+              </ul>
+
+              <div v-if="plan.note" class="note-glass p-3.5 rounded-2xl text-xs text-slate-600 mb-6">
+                {{ plan.note }}
+              </div>
+            </div>
+
+            <a
+              :href="plan.ctaLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-cobalt-full group"
+              :data-track-label="`Pricing: ${plan.title}`"
+            >
+              <span>{{ plan.ctaText }}</span>
+              <span class="btn-cobalt-circle group-hover:translate-x-0.5">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </span>
             </a>
           </div>
-
-          <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-white/50 text-slate-700 border border-white/75 mb-3">
-            Starter Deployment
-          </span>
-          <h2 class="text-2xl font-bold text-slate-900 mb-2">{{ plans[0].title }}</h2>
-          <p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-6">
-            {{ plans[0].description }}
-          </p>
-
-          <!-- Big Editorial Price -->
-          <div class="price-glass-box p-4 rounded-2xl mb-6 flex items-baseline gap-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1472FF]">Rp</span>
-            <span class="text-4xl md:text-5xl font-light tracking-tight text-slate-900">{{ plans[0].price }}</span>
-            <span class="text-xs text-slate-500 font-medium">/ project</span>
-          </div>
-
-          <ul class="space-y-3.5 mb-8">
-            <li
-              v-for="feat in plans[0].features"
-              :key="feat.text"
-              class="flex items-start gap-3 text-sm"
-            >
-              <span
-                class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-[10px]"
-                :class="feat.included ? 'bg-[#1472FF]/15 text-[#1472FF]' : 'bg-slate-400/15 text-slate-400'"
-              >
-                <i :class="feat.included ? 'fa-solid fa-check' : 'fa-solid fa-xmark'"></i>
-              </span>
-              <span :class="feat.included ? 'text-slate-800 font-medium' : 'text-slate-400 line-through'">
-                {{ feat.text }}
-              </span>
-            </li>
-          </ul>
         </div>
 
-        <a :href="plans[0].ctaLink" class="btn-frost-full">
-          <span>{{ plans[0].ctaText }}</span>
-          <i class="fa-solid fa-arrow-right text-xs"></i>
-        </a>
-      </div>
-
-      <!-- PLAN 2 (POPULAR): Terima Beres Skripsi — Anti-Mainstream Stepped Pedestal Cutout Card -->
-      <div class="lg:col-span-4 stepped-pricing-wrapper flex flex-col">
-        <!-- Top-Left Raised Pedestal with 3D Glowing Orb -->
-        <div class="stepped-pricing-tab">
-          <div class="orb-3d-popular">
-            <div class="orb-popular-ring"></div>
-            <i class="fa-solid fa-crown text-white text-sm relative z-10"></i>
-          </div>
-          <!-- Smooth Concave Fillet Curve -->
-          <svg class="pricing-fillet" viewBox="0 0 36 36" fill="none">
-            <path d="M0 0 C0 20 16 36 36 36 L0 36 Z" fill="rgba(255, 255, 255, 0.86)" />
-          </svg>
-        </div>
-
-        <!-- Floating Popular Pill in Top-Right Cutout Notch -->
-        <div class="stepped-popular-notch">
-          <span class="w-2 h-2 rounded-full bg-[#00d2ff] animate-ping"></span>
-          <span>Paling Laris</span>
-        </div>
-
-        <!-- Main Stepped Card Body -->
-        <div class="stepped-pricing-body flex-1 flex flex-col justify-between">
+        <!-- STANDARD / HIGH-SPEC PLAN: Sculpted Translucent Frosted or Notched Glass Card -->
+        <div
+          v-else
+          class="lg:col-span-4 p-7 md:p-8 flex flex-col justify-between"
+          :class="idx === 0 ? 'glass-pricing-card' : 'notched-pricing-card'"
+        >
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-widest text-[#1472FF]">
-                Full Managed • Sidang Ready
-              </span>
-              <a
-                :href="plans[1].ctaLink"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="corner-circle-btn static-btn"
-                aria-label="Pesan Sekarang"
-              >
+            <div class="flex items-start justify-between gap-4 mb-6">
+              <div class="glass-emblem-box">
+                <i
+                  :class="idx === 0 ? 'fa-solid fa-cloud-arrow-up' : 'fa-solid fa-microchip'"
+                  class="text-xl text-white"
+                ></i>
+              </div>
+              <a :href="plan.ctaLink" target="_blank" rel="noopener noreferrer" class="corner-circle-btn" :aria-label="plan.ctaText">
                 <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
               </a>
             </div>
 
-            <h2 class="text-2xl md:text-[1.65rem] font-bold text-slate-900 mb-2">
-              {{ plans[1].title }}
-            </h2>
+            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-white/50 text-slate-700 border border-white/75 mb-3">
+              {{ plan.badge || (idx === 0 ? 'Starter Deployment' : 'High Spec • Team Project') }}
+            </span>
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">{{ plan.title }}</h2>
             <p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-6">
-              {{ plans[1].description }}
+              {{ plan.description }}
             </p>
 
-            <!-- Highlighted Price Box -->
-            <div class="popular-price-box p-4 rounded-2xl mb-6 flex items-baseline justify-between">
-              <div class="flex items-baseline gap-1.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#1472FF]">Rp</span>
-                <span class="text-5xl font-semibold tracking-tight text-slate-900">{{ plans[1].price }}</span>
-                <span class="text-xs text-slate-500 font-medium">/ project</span>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#1472FF]/10 text-[#1472FF]">
-                TERIMA BERES
-              </span>
+            <!-- Big Editorial Price -->
+            <div class="price-glass-box p-4 rounded-2xl mb-6 flex items-baseline gap-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#1472FF]">Rp</span>
+              <span class="text-4xl md:text-5xl font-light tracking-tight text-slate-900">{{ plan.price }}</span>
+              <span class="text-xs text-slate-500 font-medium">/ project</span>
             </div>
 
-            <ul class="space-y-3.5 mb-6">
+            <ul class="space-y-3.5 mb-8">
               <li
-                v-for="feat in plans[1].features"
+                v-for="feat in plan.features"
                 :key="feat.text"
                 class="flex items-start gap-3 text-sm"
               >
-                <span class="w-5 h-5 rounded-full bg-[#1472FF] text-white flex items-center justify-center shrink-0 mt-0.5 text-[10px] shadow-sm">
-                  <i class="fa-solid fa-check"></i>
+                <span
+                  class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-[10px]"
+                  :class="feat.included ? 'bg-[#1472FF]/15 text-[#1472FF]' : 'bg-slate-400/15 text-slate-400'"
+                >
+                  <i :class="feat.included ? 'fa-solid fa-check' : 'fa-solid fa-xmark'"></i>
                 </span>
-                <span class="text-slate-800 font-medium">{{ feat.text }}</span>
+                <span :class="feat.included ? 'text-slate-800 font-medium' : 'text-slate-400 line-through'">
+                  {{ feat.text }}
+                </span>
               </li>
             </ul>
 
-            <div v-if="plans[1].note" class="note-glass p-3.5 rounded-2xl text-xs text-slate-600 mb-6">
-              {{ plans[1].note }}
+            <div v-if="plan.note" class="note-glass p-3.5 rounded-2xl text-xs text-slate-600 mb-6">
+              {{ plan.note }}
             </div>
           </div>
 
-          <a
-            :href="plans[1].ctaLink"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-cobalt-full group"
-          >
-            <span>{{ plans[1].ctaText }}</span>
-            <span class="btn-cobalt-circle group-hover:translate-x-0.5">
-              <i class="fa-solid fa-chevron-right text-xs"></i>
-            </span>
+          <a :href="plan.ctaLink" target="_blank" rel="noopener noreferrer" class="btn-frost-full" :data-track-label="`Pricing: ${plan.title}`">
+            <span>{{ plan.ctaText }}</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
           </a>
         </div>
-      </div>
-
-      <!-- PLAN 3: Tugas Kelompok (Tim) — Asymmetric Notched Corner Glass Card -->
-      <div class="lg:col-span-4 notched-pricing-card p-7 md:p-8 flex flex-col justify-between">
-        <div>
-          <div class="flex items-start justify-between gap-4 mb-6">
-            <div class="glass-emblem-box">
-              <i class="fa-solid fa-microchip text-xl text-white"></i>
-            </div>
-            <a :href="plans[2].ctaLink" class="corner-circle-btn" aria-label="Pilih Paket Tim">
-              <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
-            </a>
-          </div>
-
-          <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-white/50 text-slate-700 border border-white/75 mb-3">
-            High Spec • Team Project
-          </span>
-          <h2 class="text-2xl font-bold text-slate-900 mb-2">{{ plans[2].title }}</h2>
-          <p class="text-xs md:text-sm text-slate-600 leading-relaxed mb-6">
-            {{ plans[2].description }}
-          </p>
-
-          <!-- Big Editorial Price -->
-          <div class="price-glass-box p-4 rounded-2xl mb-6 flex items-baseline gap-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1472FF]">Rp</span>
-            <span class="text-4xl md:text-5xl font-light tracking-tight text-slate-900">{{ plans[2].price }}</span>
-            <span class="text-xs text-slate-500 font-medium">/ project</span>
-          </div>
-
-          <ul class="space-y-3.5 mb-8">
-            <li
-              v-for="feat in plans[2].features"
-              :key="feat.text"
-              class="flex items-start gap-3 text-sm"
-            >
-              <span class="w-5 h-5 rounded-full bg-[#1472FF]/15 text-[#1472FF] flex items-center justify-center shrink-0 mt-0.5 text-[10px]">
-                <i class="fa-solid fa-check"></i>
-              </span>
-              <span class="text-slate-800 font-medium">{{ feat.text }}</span>
-            </li>
-          </ul>
-        </div>
-
-        <a :href="plans[2].ctaLink" class="btn-frost-full">
-          <span>{{ plans[2].ctaText }}</span>
-          <i class="fa-solid fa-arrow-right text-xs"></i>
-        </a>
-      </div>
+      </template>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════════
@@ -291,53 +266,77 @@ useHead({
   title: 'Jasa Hosting & Deployment — iCraft'
 })
 
-const plans = [
-  {
-    title: 'Paket Tugas Biasa',
-    price: '100rb',
-    description: 'Cocok buat ngetest online atau ngumpulin link buat tugas harian/mingguan.',
-    popular: false,
-    features: [
-      { text: 'Shared Hosting Server', included: true },
-      { text: 'Subdomain Gratis', included: true },
-      { text: 'Tanpa perbaikan error coding', included: false },
-      { text: 'Support standar (Non-prioritas)', included: false }
-    ],
-    note: '',
-    ctaText: 'Pilih Paket Basic',
-    ctaLink: 'https://wa.me/6285174264123?text=Halo%20iCraft,%20saya%20ingin%20pesan%20Paket%20Tugas%20Biasa%20(100rb)'
-  },
-  {
-    title: 'Terima Beres (Skripsi)',
-    price: '200rb',
-    description: 'Aman buat presentasi sidang! Dibantu sampai aplikasi online 100% dan lancar jaya.',
-    popular: true,
-    features: [
-      { text: 'Layanan Jasa Hosting s/d Jadi', included: true },
-      { text: 'Domain Custom (.my.id / .biz.id)', included: true },
-      { text: 'Error coding saat hosting dibenerin full', included: true },
-      { text: 'Konsultasi & Support via PC s/d sidang', included: true }
-    ],
-    note: '*Domain selain .my.id / .biz.id akan dikenakan biaya tambahan sesuai harga domain di pasaran.',
-    ctaText: 'Pesan Sekarang (PC)',
-    ctaLink: 'https://wa.me/6285174264123?text=Halo%20iCraft,%20saya%20ingin%20pesan%20Paket%20Terima%20Beres%20Skripsi%20(200rb)'
-  },
-  {
-    title: 'Tugas Kelompok (Tim)',
-    price: '350rb',
-    description: 'Buat tugas besar (Tubes) kelompok yang butuh resource server agak gede.',
-    popular: false,
-    features: [
-      { text: 'Hosting Server Spesifikasi Tinggi', included: true },
-      { text: 'Domain Custom (.my.id/.biz.id/.xyz)', included: true },
-      { text: 'Optimasi Database & Source Code Backend', included: true },
-      { text: 'Free Maintenance Server s/d Dapet Nilai', included: true }
-    ],
-    note: '',
-    ctaText: 'Pilih Paket Tim',
-    ctaLink: 'https://wa.me/6285174264123?text=Halo%20iCraft,%20saya%20ingin%20pesan%20Paket%20Tugas%20Kelompok%20(350rb)'
-  }
-]
+interface Feature {
+  text: string
+  included: boolean
+}
+
+interface Plan {
+  title: string
+  badge?: string
+  price: string
+  description: string
+  popular: boolean
+  features: Feature[]
+  note?: string
+  ctaText: string
+  ctaLink: string
+}
+
+const { settings, pricing: cmsPricing } = useCms()
+
+const planBasic: Plan = {
+  title: 'Paket Tugas Biasa',
+  price: '100rb',
+  description: 'Cocok buat ngetest online atau ngumpulin link buat tugas harian/mingguan.',
+  popular: false,
+  features: [
+    { text: 'Shared Hosting Server', included: true },
+    { text: 'Subdomain Gratis', included: true },
+    { text: 'Tanpa perbaikan error coding', included: false },
+    { text: 'Support standar (Non-prioritas)', included: false }
+  ],
+  note: '',
+  ctaText: 'Pilih Paket Basic',
+  ctaLink: 'https://wa.me/6285174264123?text=Halo%20iCraft,%20saya%20ingin%20pesan%20Paket%20Tugas%20Biasa%20(100rb)'
+}
+
+const planPopular: Plan = {
+  title: 'Terima Beres (Skripsi)',
+  price: '200rb',
+  description: 'Aman buat presentasi sidang! Dibantu sampai aplikasi online 100% dan lancar jaya.',
+  popular: true,
+  features: [
+    { text: 'Layanan Jasa Hosting s/d Jadi', included: true },
+    { text: 'Domain Custom (.my.id / .biz.id)', included: true },
+    { text: 'Error coding saat hosting dibenerin full', included: true },
+    { text: 'Konsultasi & Support via PC s/d sidang', included: true }
+  ],
+  note: '*Domain selain .my.id / .biz.id akan dikenakan biaya tambahan sesuai harga domain di pasaran.',
+  ctaText: 'Pesan Sekarang (PC)',
+  ctaLink: 'https://wa.me/6285174264123?text=Halo%20iCraft,%20saya%20ingin%20pesan%20Paket%20Terima%20Beres%20Skripsi%20(200rb)'
+}
+
+const planTeam: Plan = {
+  title: 'Tugas Kelompok (Tim)',
+  price: '350rb',
+  description: 'Buat tugas besar (Tubes) kelompok yang butuh resource server agak gede.',
+  popular: false,
+  features: [
+    { text: 'Hosting Server Spesifikasi Tinggi', included: true },
+    { text: 'Domain Custom (.my.id/.biz.id/.xyz)', included: true },
+    { text: 'Optimasi Database & Source Code Backend', included: true },
+    { text: 'Free Maintenance Server s/d Dapet Nilai', included: true }
+  ],
+  note: '',
+  ctaText: 'Pilih Paket Tim',
+  ctaLink: 'https://wa.me/6285174264123?text=Halo%20iCraft,%20saya%20ingin%20pesan%20Paket%20Tugas%20Kelompok%20(350rb)'
+}
+
+const defaultPlans: Plan[] = [planBasic, planPopular, planTeam]
+const displayPlans = computed<Plan[]>(() =>
+  cmsPricing.value.length > 0 ? cmsPricing.value : defaultPlans
+)
 </script>
 
 <style scoped>

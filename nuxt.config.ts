@@ -4,6 +4,14 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  routeRules: {
+    '/admin/login': { redirect: { to: '/internal/login', statusCode: 301 } },
+    '/admin': { redirect: { to: '/internal', statusCode: 301 } },
+    '/admin/**': { redirect: { to: '/internal', statusCode: 301 } }
+  },
+  devServer: {
+    host: '0.0.0.0'
+  },
   css: ['~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()]

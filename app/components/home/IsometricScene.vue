@@ -21,16 +21,21 @@
     <div
       v-show="(heroScrollOffset ?? 0) < viewportH"
       class="world-canvas fixed inset-0 pointer-events-none z-[10]"
+      :class="{ 'is-flat-stage': scrollProgress >= 0.95 }"
       :style="{
-        transform: `translate3d(0, ${-(heroScrollOffset ?? 0)}px, 0) scale(${effectiveZoom})`
+        transform: `translate3d(0, ${-(heroScrollOffset ?? 0)}px, 0) scale(${worldCanvasScale})`
       }"
     >
       <div class="scene">
         <div
           class="isometric-container"
-          :style="{
-            transform: isoTransform
-          }"
+          :style="
+            scrollProgress >= 0.95
+              ? undefined
+              : {
+                  transform: isoTransform
+                }
+          "
         >
           <div
             id="text-container"
@@ -43,7 +48,7 @@
                     left: `calc(50% - ${(wordWidth + 46) / 2}px)`,
                     transition: scrollProgress > 0.02 ? 'none' : undefined,
                     transform:
-                      scrollProgress > 0.02 || (expandProgress ?? 0) > 0
+                      (expandProgress ?? 0) > 0
                         ? `translate3d(0, ${-(expandProgress ?? 0) * 115}px, 0) scale(${textExpandScale})`
                         : undefined
                   }
@@ -67,21 +72,21 @@
 
               <!-- Extrusion Layers (1..13, hidden once camera is front-facing so scaling is 120fps) -->
               <div
-                v-for="layer in extrusionLayers"
+                v-for="(layer, layerIdx) in extrusionLayers"
                 v-show="scrollProgress < 0.94"
                 :key="layer.step"
                 class="text-layer"
                 :style="{ transform: `translateZ(${layer.z}px)` }"
               >
                 <div class="relative flex justify-center items-center w-full h-full">
-                  <span :style="getInnerSpanStyle(metric, layer.color)">{{ metric.char }}</span>
+                  <span :style="metric.innerStyles[layerIdx]">{{ metric.char }}</span>
                 </div>
               </div>
 
               <!-- Top Layer -->
               <div class="text-layer top-layer" :style="{ transform: `translateZ(${DEPTH * (1 - (expandProgress ?? 0))}px)` }">
                 <div class="relative flex justify-center items-center w-full h-full">
-                  <span :style="getTopSpanStyle(metric)">{{ metric.char }}</span>
+                  <span :style="metric.topStyle">{{ metric.char }}</span>
                 </div>
               </div>
             </div>
@@ -172,7 +177,7 @@
                 'wave-hit': item.hit && scrollProgress < 0.05,
                 'navbar-mode': scrollProgress >= 0.95
               }"
-              :style="getMenuItemStyle(item, idx)"
+              :style="menuItemStyles[idx]"
             >
               {{ item.label }}
             </NuxtLink>
@@ -185,7 +190,7 @@
                 'wave-hit': item.hit && scrollProgress < 0.05,
                 'navbar-mode': scrollProgress >= 0.95
               }"
-              :style="getMenuItemStyle(item, idx)"
+              :style="menuItemStyles[idx]"
               @click="handleMenuClick($event, item)"
             >
               {{ item.label }}
@@ -200,11 +205,17 @@
               class="social-master-trigger"
               :class="{
                 'is-expanded': isSocialExpanded,
-                'dock-mode': scrollProgress >= 0.95
+                'dock-mode': scrollProgress >= 0.95,
+                'is-dragging': isDraggingSocial,
+                'is-right-dock': isSocialRightSide
               }"
-              :style="getMasterSocialTriggerStyle()"
-              :title="isSocialExpanded ? 'Tutup Media Sosial' : 'Media Sosial'"
+              :style="masterSocialTriggerStyle"
+              :title="isSocialExpanded ? 'Tutup Media Sosial' : 'Media Sosial (Tahan & Geser)'"
               aria-label="Media Sosial"
+              @pointerdown="onSocialPointerDown"
+              @pointermove="onSocialPointerMove"
+              @pointerup="onSocialPointerUp"
+              @pointercancel="onSocialPointerUp"
               @click="toggleSocialMenu"
             >
               <!-- Collapsed: Share Nodes Icon -->
@@ -254,10 +265,12 @@
               class="social-item"
               :class="{
                 'wave-hit': soc.hit && scrollProgress < 0.05,
-                'dock-mode': scrollProgress >= 0.95
+                'dock-mode': scrollProgress >= 0.95,
+                'is-dragging': isDraggingSocial,
+                'is-right-dock': isSocialRightSide
               }"
               :title="soc.title"
-              :style="getSocialItemStyle(soc, idx)"
+              :style="socialItemStyles[idx]"
             >
               <!-- Instagram -->
               <svg
@@ -311,6 +324,8 @@ interface LetterMetric {
   left: number
   hit: boolean
   scanX: number
+  innerStyles: Record<string, string>[]
+  topStyle: Record<string, string>
 }
 
 interface MenuItemConfig {
@@ -405,23 +420,33 @@ const baseIsoScale = computed(() => {
 
 // Blend (pinchZoom * baseIsoScale) back to 1.0 as user scrolls into navbar/page mode
 const effectiveZoom = computed(() => {
-  return props.zoomScale * baseIsoScale.value * (1 - props.scrollProgress) + 1 * props.scrollProgress
+  return Number((props.zoomScale * baseIsoScale.value * (1 - props.scrollProgress) + 1 * props.scrollProgress).toFixed(3))
 })
 
-// Scale the 3D iCraft word once buttons are docked at top/side so it fits behind the 3D Crystal on both desktop & mobile
-const textExpandScale = computed(() => {
-  const ep = props.expandProgress ?? 0
+// Outer 2D scale for .world-canvas so 3D extrusion layers inside preserve-3d never rescale while rotating
+const worldCanvasScale = computed(() => {
   const isMobile = viewportW.value < 768
   const baseW = (wordWidth.value || 480) + 46
-  // At ep=0 & p=1, on mobile keep iCraft scaled to fit viewport width; at ep=1, scale to 88% of viewport on mobile or up to 2.2x on desktop
+  const mobileTarget = Math.min(1, (viewportW.value * 0.78) / baseW)
+  const endScale = isMobile ? mobileTarget : 1
+  return Number((props.zoomScale * baseIsoScale.value * (1 - props.scrollProgress) + endScale * props.scrollProgress).toFixed(3))
+})
+
+// Scale the flat iCraft word only during Phase 2 (expandProgress > 0, once 3D extrusion layers are hidden)
+const textExpandScale = computed(() => {
+  const ep = props.expandProgress ?? 0
+  if (ep <= 0) return 1
+  const isMobile = viewportW.value < 768
+  const baseW = (wordWidth.value || 480) + 46
   const startScale = isMobile ? Math.min(1, (viewportW.value * 0.78) / baseW) : 1
   const targetScale = isMobile
-    ? Math.min(1, (viewportW.value * 0.88) / baseW)
+    ? Math.min(1, (viewportW.value * 0.88) / baseW) / startScale
     : Math.min(2.2, Math.max(1.2, (viewportW.value * 0.78) / 520))
-  const preExpand = 1 * (1 - props.scrollProgress) + startScale * props.scrollProgress
-  const finalScale = preExpand + (targetScale - preExpand) * ep
+  const finalScale = 1 + (targetScale - 1) * ep
   return Number(finalScale.toFixed(3))
 })
+
+const { settings } = useCms()
 
 // Menu items with exact original scattered positions (x0, y0, rz0) and dynamic uniform Navbar layout
 const menuItems = reactive<MenuItemConfig[]>([
@@ -448,11 +473,33 @@ const menuItems = reactive<MenuItemConfig[]>([
 
 // Social items with exact original scattered positions -> Left Sidebar Dock
 const socialItems = reactive<SocialItemConfig[]>([
-  { id: 'ig', title: 'Instagram', href: 'https://instagram.com/icraft.ds', x0: 120, y0: -120, rz0: 8, hit: false },
-  { id: 'wa', title: 'WhatsApp', href: 'https://wa.me/6281234567890', x0: 260, y0: -180, rz0: -5, hit: false },
-  { id: 'gh', title: 'GitHub', href: 'https://github.com/icraft', x0: 420, y0: -100, rz0: 12, hit: false },
-  { id: 'in', title: 'LinkedIn', href: 'https://linkedin.com/company/icraft', x0: 190, y0: -155, rz0: -12, hit: false }
+  { id: 'ig', title: 'Instagram', href: 'https://www.instagram.com/icraft.ds/', x0: 120, y0: -120, rz0: 8, hit: false },
+  { id: 'wa', title: 'WhatsApp', href: 'https://wa.me/6285174264123', x0: 260, y0: -180, rz0: -5, hit: false },
+  { id: 'gh', title: 'GitHub', href: 'https://github.com/icraftds', x0: 420, y0: -100, rz0: 12, hit: false },
+  { id: 'in', title: 'LinkedIn', href: 'https://www.linkedin.com/in/icraft-digital-service-3328b83b6', x0: 190, y0: -155, rz0: -12, hit: false }
 ])
+
+watch(
+  settings,
+  (s) => {
+    if (!s) return
+    const internItem = menuItems.find(m => m.label === 'Internship')
+    if (internItem && s.internshipUrl) internItem.href = s.internshipUrl
+
+    const ig = socialItems.find(i => i.id === 'ig')
+    if (ig && s.instagramUrl) ig.href = s.instagramUrl
+
+    const wa = socialItems.find(i => i.id === 'wa')
+    if (wa && s.whatsappNumber) wa.href = `https://wa.me/${s.whatsappNumber}`
+
+    const gh = socialItems.find(i => i.id === 'gh')
+    if (gh && s.githubUrl) gh.href = s.githubUrl
+
+    const li = socialItems.find(i => i.id === 'in')
+    if (li && s.linkedinUrl) li.href = s.linkedinUrl
+  },
+  { immediate: true }
+)
 
 function computeNavPositions() {
   if (menuContainerRef.value) {
@@ -538,7 +585,23 @@ function getMenuItemStyle(item: MenuItemConfig, _idx: number): Record<string, st
   return style
 }
 
+const menuItemStyles = computed(() => menuItems.map((item, idx) => getMenuItemStyle(item, idx)))
+
 const isSocialExpanded = ref(false)
+const socialDockSide = ref<'left' | 'right'>('left')
+const socialDockYRatio = ref<number | null>(null)
+const isDraggingSocial = ref(false)
+const socialDragScreenX = ref(0)
+const socialDragScreenY = ref(0)
+
+let socialPointerActive = false
+let socialPointerId = -1
+let socialStartClientX = 0
+let socialStartClientY = 0
+let socialStartScreenX = 0
+let socialStartScreenY = 0
+let socialHasMoved = false
+let suppressNextSocialClick = false
 
 watch(
   () => props.scrollProgress,
@@ -551,6 +614,10 @@ watch(
 
 function toggleSocialMenu(e?: Event) {
   if (e) e.stopPropagation()
+  if (suppressNextSocialClick) {
+    suppressNextSocialClick = false
+    return
+  }
   isSocialExpanded.value = !isSocialExpanded.value
 }
 
@@ -565,11 +632,119 @@ function handleGlobalClick(e: MouseEvent) {
 
 function getSocialAnchor() {
   const isMobile = viewportW.value < 768
-  const leftMargin = isMobile ? 12 : 24
-  const verticalShift = isMobile ? -30 : 0
-  const anchorX = 300 - viewportW.value / 2 + leftMargin
-  const anchorY = 100 + verticalShift - (isMobile ? 17 : 22)
-  return { anchorX, anchorY, isMobile }
+  const btnSize = isMobile ? 34 : 44
+  const edgeMargin = isMobile ? 12 : 24
+  const minY = isMobile ? 68 : 80
+  const maxY = Math.max(minY, viewportH.value - btnSize - (isMobile ? 20 : 28))
+
+  let screenX: number
+  let screenY: number
+
+  if (isDraggingSocial.value) {
+    screenX = socialDragScreenX.value
+    screenY = socialDragScreenY.value
+  } else {
+    screenX = socialDockSide.value === 'left'
+      ? edgeMargin
+      : viewportW.value - btnSize - edgeMargin
+
+    if (socialDockYRatio.value !== null) {
+      screenY = Math.min(maxY, Math.max(minY, socialDockYRatio.value * viewportH.value))
+    } else {
+      const verticalShift = isMobile ? -30 : 0
+      screenY = Math.min(maxY, Math.max(minY, viewportH.value / 2 + verticalShift - btnSize / 2))
+    }
+  }
+
+  const anchorX = 300 - viewportW.value / 2 + screenX
+  const anchorY = 100 - viewportH.value / 2 + screenY
+  const isRightSide = (screenX + btnSize / 2) >= viewportW.value / 2
+
+  return { anchorX, anchorY, screenX, screenY, btnSize, isMobile, isRightSide }
+}
+
+const isSocialRightSide = computed(() => getSocialAnchor().isRightSide)
+
+function onSocialPointerDown(e: PointerEvent) {
+  if (props.scrollProgress < 0.95) return
+  if (e.pointerType === 'mouse' && e.button !== 0) return
+
+  const { screenX, screenY } = getSocialAnchor()
+  socialPointerActive = true
+  socialPointerId = e.pointerId
+  socialHasMoved = false
+  socialStartClientX = e.clientX
+  socialStartClientY = e.clientY
+  socialStartScreenX = screenX
+  socialStartScreenY = screenY
+
+  const target = e.currentTarget as HTMLElement | null
+  if (target?.setPointerCapture) {
+    try {
+      target.setPointerCapture(e.pointerId)
+    } catch {
+      // Ignore pointer capture errors
+    }
+  }
+}
+
+function onSocialPointerMove(e: PointerEvent) {
+  if (!socialPointerActive || e.pointerId !== socialPointerId) return
+
+  const dx = e.clientX - socialStartClientX
+  const dy = e.clientY - socialStartClientY
+
+  if (!socialHasMoved && Math.hypot(dx, dy) > 5) {
+    socialHasMoved = true
+    isDraggingSocial.value = true
+  }
+
+  if (socialHasMoved) {
+    const isMobile = viewportW.value < 768
+    const btnSize = isMobile ? 34 : 44
+    const pad = 8
+    socialDragScreenX.value = Math.min(
+      viewportW.value - btnSize - pad,
+      Math.max(pad, socialStartScreenX + dx)
+    )
+    socialDragScreenY.value = Math.min(
+      viewportH.value - btnSize - pad,
+      Math.max(pad, socialStartScreenY + dy)
+    )
+  }
+}
+
+function onSocialPointerUp(e: PointerEvent) {
+  if (!socialPointerActive || e.pointerId !== socialPointerId) return
+  socialPointerActive = false
+
+  const target = e.currentTarget as HTMLElement | null
+  if (target?.releasePointerCapture) {
+    try {
+      target.releasePointerCapture(e.pointerId)
+    } catch {
+      // Ignore release capture errors
+    }
+  }
+
+  if (socialHasMoved) {
+    suppressNextSocialClick = true
+    setTimeout(() => {
+      suppressNextSocialClick = false
+    }, 350)
+
+    const isMobile = viewportW.value < 768
+    const btnSize = isMobile ? 34 : 44
+    const minY = isMobile ? 68 : 80
+    const maxY = Math.max(minY, viewportH.value - btnSize - (isMobile ? 20 : 28))
+
+    const centerX = socialDragScreenX.value + btnSize / 2
+    socialDockSide.value = centerX < viewportW.value / 2 ? 'left' : 'right'
+
+    const clampedY = Math.min(maxY, Math.max(minY, socialDragScreenY.value))
+    socialDockYRatio.value = viewportH.value > 0 ? clampedY / viewportH.value : 0.5
+    isDraggingSocial.value = false
+  }
 }
 
 function getMasterSocialTriggerStyle(): Record<string, string> {
@@ -601,7 +776,7 @@ function getMasterSocialTriggerStyle(): Record<string, string> {
 
 function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, string> {
   const p = props.scrollProgress
-  const { anchorX, anchorY, isMobile } = getSocialAnchor()
+  const { anchorX, anchorY, screenY, btnSize, isMobile } = getSocialAnchor()
 
   // In docked mode (p >= 0.95)
   if (p >= 0.95) {
@@ -614,12 +789,21 @@ function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, 
         '--btn-scale': '0.4',
         opacity: '0',
         pointerEvents: 'none',
-        transition: 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease'
+        transition: isDraggingSocial.value
+          ? 'none'
+          : 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease'
       }
     } else {
-      // Expanded: 4 buttons pop out around the center trigger button
-      const step = isMobile ? 38 : 50
-      const offsets = [-step * 2, -step, step, step * 2]
+      // Expanded: 4 buttons pop out around the trigger button (smartly avoiding screen top/bottom edges)
+      const step = isMobile ? 42 : 52
+      let offsets: number[]
+      if (screenY < step * 2 + 16) {
+        offsets = [step, step * 2, step * 3, step * 4]
+      } else if (screenY > viewportH.value - btnSize - step * 2 - 16) {
+        offsets = [-step * 4, -step * 3, -step * 2, -step]
+      } else {
+        offsets = [-step * 2, -step, step, step * 2]
+      }
       const expY = anchorY + (offsets[idx] ?? 0)
       return {
         '--tx': `${anchorX.toFixed(2)}px`,
@@ -628,7 +812,9 @@ function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, 
         '--btn-scale': '1',
         opacity: '1',
         pointerEvents: 'auto',
-        transition: `transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) ${idx * 0.04}s, opacity 0.25s ease`
+        transition: isDraggingSocial.value
+          ? 'none'
+          : `transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) ${idx * 0.04}s, opacity 0.25s ease`
       }
     }
   }
@@ -649,6 +835,9 @@ function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, 
     opacity
   }
 }
+
+const masterSocialTriggerStyle = computed(() => getMasterSocialTriggerStyle())
+const socialItemStyles = computed(() => socialItems.map((soc, idx) => getSocialItemStyle(soc, idx)))
 
 function handleMenuClick(e: MouseEvent, item: MenuItemConfig) {
   if (item.external) return
@@ -675,11 +864,11 @@ const logoLeft = computed(() => {
   return last ? last.left + last.width : 0
 })
 
-function getMaskStyles(metric: LetterMetric): Record<string, string> {
-  if (metric.left >= 140) return {}
+function getMaskStyles(left: number): Record<string, string> {
+  if (left >= 140) return {}
   return {
     WebkitMaskImage: MASK_SVG,
-    WebkitMaskPosition: `${-metric.left}px calc(100% - 35px), 0 0`,
+    WebkitMaskPosition: `${-left}px calc(100% - 35px), 0 0`,
     WebkitMaskSize: '140px 50px, 100% 100%',
     WebkitMaskRepeat: 'no-repeat',
     WebkitMaskComposite: 'destination-out',
@@ -687,18 +876,18 @@ function getMaskStyles(metric: LetterMetric): Record<string, string> {
   }
 }
 
-function getInnerSpanStyle(metric: LetterMetric, color: string): Record<string, string> {
+function buildInnerSpanStyle(left: number, color: string): Record<string, string> {
   return {
     color,
     letterSpacing: '0.05em',
     display: 'inline-block',
-    ...getMaskStyles(metric)
+    ...getMaskStyles(left)
   }
 }
 
-function getTopSpanStyle(metric: LetterMetric): Record<string, string> {
+function buildTopSpanStyle(char: string, left: number): Record<string, string> {
   const base: Record<string, string> =
-    metric.char === 'i'
+    char === 'i'
       ? {
           background: 'linear-gradient(to bottom, #00f0ff 0%, #00f0ff 32%, #1472FF 32%, #1472FF 100%)',
           WebkitBackgroundClip: 'text',
@@ -709,7 +898,7 @@ function getTopSpanStyle(metric: LetterMetric): Record<string, string> {
     ...base,
     letterSpacing: '0.05em',
     display: 'inline-block',
-    ...getMaskStyles(metric)
+    ...getMaskStyles(left)
   }
 }
 
@@ -770,83 +959,97 @@ function measureAndInit() {
   letters.value = measured.map((m) => ({
     ...m,
     hit: false,
-    scanX: containerLeft + m.left - 300
+    scanX: containerLeft + m.left - 300,
+    innerStyles: extrusionLayers.map((layer) => buildInnerSpanStyle(m.left, layer.color)),
+    topStyle: buildTopSpanStyle(m.char, m.left)
   }))
   logoScanX = containerLeft + totalW - 300
 }
 
 function updateScanners() {
-  // Pause scanner calculations when bottom sheet is open or when user is scrolling into 2D mode
-  if (!props.isSheetOpen && props.scrollProgress < 0.05) {
-    scanY += 0.0012
-    if (scanY > 0.85) scanY = 0.15
+  // Completely stop RAF loop when bottom sheet is open or when user is scrolling into 2D mode
+  if (props.isSheetOpen || props.scrollProgress >= 0.05) {
+    scannerRafId = null
+    return
+  }
 
-    scanX += 0.0009
-    if (scanX > 0.85) scanX = 0.15
+  scanY += 0.0012
+  if (scanY > 0.85) scanY = 0.15
 
-    if (scannerHRef.value && scannerVRef.value) {
-      scannerHRef.value.style.transform = `translate3d(0, ${scanY * gridH}px, 0)`
-      scannerVRef.value.style.transform = `translate3d(${scanX * gridW}px, 0, 0)`
+  scanX += 0.0009
+  if (scanX > 0.85) scanX = 0.15
+
+  if (scannerHRef.value && scannerVRef.value) {
+    scannerHRef.value.style.transform = `translate3d(0, ${scanY * gridH}px, 0)`
+    scannerVRef.value.style.transform = `translate3d(${scanX * gridW}px, 0, 0)`
+  }
+
+  const laserYLocal = scanY * gridH - gridH / 2
+  const laserXLocal = scanX * gridW - gridW / 2
+  const isMobile = viewportW.value < 768
+
+  // Horizontal scanner lifts whole word right as it crosses the iCraft letters (-68px..+68px around y=100)
+  const hitH = laserYLocal > -68 && laserYLocal < 68
+  if (hitH !== isWordHit.value) {
+    isWordHit.value = hitH
+  }
+
+  // Menu items collision (coplanar with .grid-bg around center (300, 100))
+  const pad = 18
+  for (let i = 0; i < menuItems.length; i++) {
+    const m = menuItems[i]
+    if (!m) continue
+    const startX = isMobile ? 250 + (m.x0 - 250) * 0.72 : m.x0
+    const wx = startX - 300
+    const wy = m.y0 - 100
+    const hitMenuH = laserYLocal > wy - pad && laserYLocal < wy + 44 + pad
+    const hitMenuV = laserXLocal > wx - pad && laserXLocal < wx + m.measuredW + pad
+    const hit = hitMenuH || hitMenuV
+    if (hit !== m.hit) m.hit = hit
+  }
+
+  // Social items collision
+  for (let i = 0; i < socialItems.length; i++) {
+    const s = socialItems[i]
+    if (!s) continue
+    const wx = s.x0 - 300
+    const wy = s.y0 - 100
+    const hitSocH = laserYLocal > wy - pad && laserYLocal < wy + 44 + pad
+    const hitSocV = laserXLocal > wx - pad && laserXLocal < wx + 44 + pad
+    const hit = hitSocH || hitSocV
+    if (hit !== s.hit) s.hit = hit
+  }
+
+  // Vertical scanner lifts individual letters right as it crosses each character
+  const charPad = 18
+  for (let i = 0; i < letters.value.length; i++) {
+    const item = letters.value[i]
+    if (!item) continue
+    const hitV = laserXLocal > item.scanX - charPad && laserXLocal < item.scanX + item.width + charPad
+    if (hitV !== item.hit) {
+      item.hit = hitV
     }
+  }
 
-    const laserYLocal = scanY * gridH - gridH / 2
-    const laserXLocal = scanX * gridW - gridW / 2
-    const isMobile = viewportW.value < 768
-
-    // Horizontal scanner lifts whole word right as it crosses the iCraft letters (-68px..+68px around y=100)
-    const hitH = laserYLocal > -68 && laserYLocal < 68
-    if (hitH !== isWordHit.value) {
-      isWordHit.value = hitH
-    }
-
-    // Menu items collision (coplanar with .grid-bg around center (300, 100))
-    const pad = 18
-    for (let i = 0; i < menuItems.length; i++) {
-      const m = menuItems[i]
-      if (!m) continue
-      const startX = isMobile ? 250 + (m.x0 - 250) * 0.72 : m.x0
-      const wx = startX - 300
-      const wy = m.y0 - 100
-      const hitMenuH = laserYLocal > wy - pad && laserYLocal < wy + 44 + pad
-      const hitMenuV = laserXLocal > wx - pad && laserXLocal < wx + m.measuredW + pad
-      const hit = hitMenuH || hitMenuV
-      if (hit !== m.hit) m.hit = hit
-    }
-
-    // Social items collision
-    for (let i = 0; i < socialItems.length; i++) {
-      const s = socialItems[i]
-      if (!s) continue
-      const wx = s.x0 - 300
-      const wy = s.y0 - 100
-      const hitSocH = laserYLocal > wy - pad && laserYLocal < wy + 44 + pad
-      const hitSocV = laserXLocal > wx - pad && laserXLocal < wx + 44 + pad
-      const hit = hitSocH || hitSocV
-      if (hit !== s.hit) s.hit = hit
-    }
-
-    // Vertical scanner lifts individual letters right as it crosses each character
-    const charPad = 18
-    for (let i = 0; i < letters.value.length; i++) {
-      const item = letters.value[i]
-      if (!item) continue
-      const hitV = laserXLocal > item.scanX - charPad && laserXLocal < item.scanX + item.width + charPad
-      if (hitV !== item.hit) {
-        item.hit = hitV
-      }
-    }
-
-    // Logo collision
-    if (letters.value.length > 0) {
-      const hitLogo = laserXLocal > logoScanX - charPad && laserXLocal < logoScanX + 46 + charPad
-      if (hitLogo !== logoHit.value) {
-        logoHit.value = hitLogo
-      }
+  // Logo collision
+  if (letters.value.length > 0) {
+    const hitLogo = laserXLocal > logoScanX - charPad && laserXLocal < logoScanX + 46 + charPad
+    if (hitLogo !== logoHit.value) {
+      logoHit.value = hitLogo
     }
   }
 
   scannerRafId = requestAnimationFrame(updateScanners)
 }
+
+watch(
+  () => !props.isSheetOpen && props.scrollProgress < 0.05,
+  (active) => {
+    if (active && !scannerRafId) {
+      scannerRafId = requestAnimationFrame(updateScanners)
+    }
+  }
+)
 
 function lerpZoom() {
   const diff = targetScale - currentScale
@@ -918,13 +1121,16 @@ onMounted(() => {
   window.addEventListener('touchmove', handleTouchMove, { passive: false })
   window.addEventListener('touchend', handleTouchEnd, { passive: true })
 
-  if (document.fonts && document.fonts.ready) {
+  if (document.fonts) {
     document.fonts.ready.then(() => {
       measureAndInit()
     })
-  } else {
-    setTimeout(measureAndInit, 150)
+    document.fonts.addEventListener('loadingdone', () => {
+      measureAndInit()
+    })
   }
+  setTimeout(measureAndInit, 150)
+  setTimeout(measureAndInit, 600)
 
   scannerRafId = requestAnimationFrame(updateScanners)
   window.addEventListener('click', handleGlobalClick)
@@ -946,6 +1152,7 @@ onUnmounted(() => {
 .grid-stage {
   z-index: 0;
   will-change: opacity;
+  contain: layout style;
 }
 
 .grid-zoom {
@@ -1007,13 +1214,13 @@ onUnmounted(() => {
   z-index: 28;
   background: linear-gradient(
     180deg,
-    rgba(235, 245, 255, 0.62) 0%,
-    rgba(225, 240, 255, 0.36) 50%,
-    rgba(218, 236, 252, 0.08) 82%,
+    rgba(235, 245, 255, 0.72) 0%,
+    rgba(225, 240, 255, 0.45) 50%,
+    rgba(218, 236, 252, 0.12) 82%,
     rgba(218, 236, 252, 0) 100%
   );
-  backdrop-filter: blur(18px) saturate(170%);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   -webkit-mask-image: linear-gradient(
     180deg,
     rgba(0, 0, 0, 1) 0%,
@@ -1029,6 +1236,18 @@ onUnmounted(() => {
     rgba(0, 0, 0, 0) 100%
   );
   will-change: opacity;
+  contain: layout style;
+}
+
+.world-canvas.is-flat-stage .scene {
+  perspective: none;
+}
+
+.world-canvas.is-flat-stage .isometric-container,
+.world-canvas.is-flat-stage #text-container,
+.world-canvas.is-flat-stage .letter-container,
+.world-canvas.is-flat-stage .text-layer {
+  transform-style: flat !important;
 }
 
 /* Remove 3D context & transforms on ancestors once docked so backdrop-filter: blur() on navbar pills samples the page behind them */
@@ -1094,7 +1313,6 @@ onUnmounted(() => {
   --wave-char: 0px;
   transform: translateZ(0px);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  will-change: transform;
 }
 
 .letter-container.wave-hit-char {
@@ -1102,11 +1320,11 @@ onUnmounted(() => {
   transform: translateZ(45px);
 }
 
+
 .shadow-layer {
   transform: translateZ(calc(-2px - var(--wave-word) - var(--wave-char))) translateX(-15px) translateY(15px);
   opacity: calc(0.8 - (var(--wave-word) + var(--wave-char)) * 0.008);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s;
-  will-change: transform, opacity;
 }
 
 .top-layer {
@@ -1173,14 +1391,12 @@ onUnmounted(() => {
   font-size: 15px;
   font-weight: 600;
   padding: 10px 22px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(226, 242, 255, 0.26) 100%);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(230, 244, 255, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   border-radius: 999px;
   box-shadow:
     0 8px 24px rgba(15, 40, 80, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.88);
+    inset 0 1px 1px rgba(255, 255, 255, 0.96);
   transform-style: preserve-3d;
   --tz: 2px;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 2px)) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
@@ -1203,11 +1419,11 @@ onUnmounted(() => {
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 45px) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
   box-shadow: 0 20px 40px rgba(0, 240, 255, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.95);
   border-color: rgba(0, 240, 255, 0.85);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(200, 240, 255, 0.6) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(200, 240, 255, 0.85) 100%);
 }
 
 .scattered-menu .menu-item:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(226, 242, 255, 0.5) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(226, 242, 255, 0.85) 100%);
   color: #1472FF;
   border-color: rgba(0, 240, 255, 0.8);
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) scale(var(--btn-scale, 1)) !important;
@@ -1216,8 +1432,8 @@ onUnmounted(() => {
 
 /* When docked in Top Navbar mode, hover lifts gently while preserving any custom tilt (e.g. Portfolio 40deg) and blurry glass */
 .scattered-menu .menu-item.navbar-mode:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(235, 246, 255, 0.42) 100%);
-  border-color: rgba(255, 255, 255, 0.95);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(235, 246, 255, 0.85) 100%);
+  border-color: rgba(255, 255, 255, 0.98);
   color: #1472FF;
   transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) - 2px), 0px) rotateZ(var(--rz, 0deg)) scale(1.04) !important;
   box-shadow:
@@ -1237,10 +1453,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.46) 0%, rgba(226, 242, 255, 0.28) 100%);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(230, 244, 255, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   border-radius: 50%;
   transform-style: preserve-3d;
   --tz: 2px;
@@ -1249,7 +1463,7 @@ onUnmounted(() => {
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
   box-shadow:
     0 8px 22px rgba(15, 40, 80, 0.08),
-    inset 0 1px 1px rgba(255, 255, 255, 0.88);
+    inset 0 1px 1px rgba(255, 255, 255, 0.96);
   will-change: transform;
 }
 
@@ -1262,13 +1476,17 @@ onUnmounted(() => {
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 2px) rotateZ(var(--rz, 0deg)) rotateX(-90deg) scale(var(--btn-scale, 1)) !important;
   box-shadow: 0 12px 24px rgba(0, 240, 255, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.95);
   border-color: #00f0ff;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(226, 242, 255, 0.5) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(226, 242, 255, 0.85) 100%);
 }
 
 .scattered-menu .social-item.dock-mode:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(235, 246, 255, 0.45) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(235, 246, 255, 0.85) 100%);
   transform: translate3d(calc(var(--tx, 0px) + 4px), var(--ty, 0px), 0px) scale(1.1) !important;
   box-shadow: 0 8px 20px rgba(20, 114, 255, 0.2);
+}
+
+.scattered-menu .social-item.dock-mode.is-right-dock:hover {
+  transform: translate3d(calc(var(--tx, 0px) - 4px), var(--ty, 0px), 0px) scale(1.1) !important;
 }
 
 .scattered-menu .social-item.wave-hit {
@@ -1276,7 +1494,7 @@ onUnmounted(() => {
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 45px) rotateZ(var(--rz, 0deg)) rotateX(0deg) scale(var(--btn-scale, 1));
   box-shadow: 0 20px 40px rgba(0, 240, 255, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.95);
   border-color: rgba(0, 240, 255, 0.85);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(200, 240, 255, 0.6) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(200, 240, 255, 0.85) 100%);
 }
 
 .social-dock-group {
@@ -1295,21 +1513,31 @@ onUnmounted(() => {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(226, 242, 255, 0.32) 100%);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(230, 244, 255, 0.76) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow:
     0 8px 24px rgba(15, 40, 80, 0.1),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    inset 0 1px 1px rgba(255, 255, 255, 0.96);
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   z-index: 105;
   will-change: transform, opacity;
   transform-style: flat;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.social-master-trigger.is-dragging {
+  cursor: grabbing !important;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s !important;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) scale(1.08) !important;
+  box-shadow:
+    0 14px 32px rgba(20, 114, 255, 0.28),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
 }
 
 .social-master-trigger:hover {
@@ -1351,10 +1579,26 @@ onUnmounted(() => {
   z-index: 120;
 }
 
+.is-right-dock .social-tooltip {
+  left: auto;
+  right: 100%;
+  transform: translateY(-50%) translateX(-6px);
+}
+
 .social-master-trigger:hover .social-tooltip,
 .social-item:hover .social-tooltip {
   opacity: 1;
   transform: translateY(-50%) translateX(12px);
+}
+
+.social-master-trigger.is-right-dock:hover .social-tooltip,
+.social-item.is-right-dock:hover .social-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(-12px);
+}
+
+.social-master-trigger.is-dragging .social-tooltip {
+  opacity: 0 !important;
 }
 
 .scanner-h,

@@ -23,15 +23,15 @@
         </div>
         <div>
           <div class="text-[9px] md:text-[11px] text-[#1472FF] font-bold tracking-[1.2px] md:tracking-[2px] uppercase">
-            PT.NIRMALA KREASI BERSAMA
+            {{ settings.legalName || 'PT. NIRMALA KREASI BERSAMA' }}
           </div>
           <div class="text-[9px] md:text-[10px] text-[#94a3b8] font-['JetBrains_Mono',monospace]">
-            Bandung, Indonesia
+            {{ settings.locationShort || 'Bandung, Indonesia' }}
           </div>
         </div>
       </div>
       <div class="text-[9px] md:text-[11px] text-[#202020] font-light tracking-[1.2px] md:tracking-[2px] uppercase">
-        Crafting the Unseen.
+        {{ settings.tagline || 'Crafting The Unseen' }}
       </div>
     </div>
 
@@ -76,22 +76,22 @@
       :style="bottomCardStyle"
     >
       <div class="text-[28px] font-bold text-[#0f172a] font-['Fredoka',sans-serif] leading-none">
-        iCraft<span class="text-[#1472FF]">.id</span>
+        {{ settings.brandName || 'iCraft' }}<span class="text-[#1472FF]">{{ settings.brandSuffix || '.id' }}</span>
       </div>
       <div class="text-[#64748b] text-[11px] font-medium mt-1 tracking-[0.5px]">
-        Development Collective — Est. 2020
+        {{ settings.hudSubtitle || 'Crafting The Unseen.' }}
       </div>
 
       <div class="stat-row justify-end mt-3.5">
         <div class="stat-box">
           <div class="stat-value" style="color: #1472FF;">
-            50<span class="text-[#64748b]">+</span>
+            {{ projectsCount }}<span class="text-[#64748b]">+</span>
           </div>
           <div class="stat-label">Projects</div>
         </div>
         <div class="stat-box">
           <div class="stat-value" style="color: #1472FF;">
-            20<span class="text-[#64748b]">+</span>
+            {{ clientsCount }}<span class="text-[#64748b]">+</span>
           </div>
           <div class="stat-label">Clients</div>
         </div>
@@ -108,6 +108,22 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+
+const { settings, projects, clients } = useCms()
+
+const projectsCount = computed(() => {
+  if (projects.value && projects.value.length > 0) {
+    return projects.value.length
+  }
+  return Number(settings.value.projectsStat) || 0
+})
+
+const clientsCount = computed(() => {
+  if (clients.value && clients.value.length > 0) {
+    return clients.value.length
+  }
+  return Number(settings.value.clientsStat) || 0
+})
 
 const props = defineProps<{
   zoomScale: number

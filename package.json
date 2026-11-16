@@ -16,6 +16,8 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.6.6",
+    "cssnano": "^7.0.0",
     "tailwindcss": "^4.3.3"
   }
 }
