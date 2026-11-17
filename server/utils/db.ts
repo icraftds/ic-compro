@@ -523,8 +523,8 @@ export function getDefaultSeedData(): CmsDatabase {
       {
         id: 'team-4',
         initial: 'RM',
-        name: 'Rifqi Ahmad Maulana',
-        shortName: 'Rifqi A.',
+        name: 'Rifki Ahmad Maulana',
+        shortName: 'Rifki A.',
         role: 'Chief Marketing Officer (CMO)',
         shortRole: 'CMO',
         photo: '/images/team/id-rifki.png',
