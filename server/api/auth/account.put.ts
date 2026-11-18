@@ -1,6 +1,6 @@
 import { defineEventHandler, readBody, createError } from 'h3'
 import { requireAdminAuth, createSessionToken, setAdminSessionCookie } from '../../utils/auth'
-import { readCmsDb, writeCmsDb, hashPasswordWithSalt } from '../../utils/db'
+import { findAdminUserByIdOrEmail, updateAdminUserAccount, hashPasswordWithSalt } from '../../utils/db'
 
 export default defineEventHandler(async (event) => {
   const session = requireAdminAuth(event)
@@ -11,13 +11,12 @@ export default defineEventHandler(async (event) => {
     newPassword?: string
   }>(event)
 
-  const db = readCmsDb()
-  const adminIndex = db.adminUsers.findIndex(a => a.id === session.userId || a.email === session.email)
-  if (adminIndex === -1) {
+  const admin = await findAdminUserByIdOrEmail(session.userId, session.email)
+  if (!admin) {
     throw createError({ statusCode: 404, statusMessage: 'Akun admin tidak ditemukan.' })
   }
 
-  const admin = db.adminUsers[adminIndex]!
+  const patch: Record<string, any> = {}
 
   if (body.newPassword) {
     if (!body.currentPassword) {
@@ -31,25 +30,24 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, statusMessage: 'Password baru minimal 6 karakter.' })
     }
     const updatedCreds = hashPasswordWithSalt(body.newPassword)
-    admin.passwordHash = updatedCreds.hash
-    admin.salt = updatedCreds.salt
+    patch.passwordHash = updatedCreds.hash
+    patch.salt = updatedCreds.salt
   }
 
   if (body.name && body.name.trim()) {
-    admin.name = body.name.trim()
+    patch.name = body.name.trim()
   }
   if (body.email && body.email.trim()) {
-    admin.email = body.email.trim().toLowerCase()
+    patch.email = body.email.trim().toLowerCase()
   }
-  admin.updatedAt = new Date().toISOString()
 
-  writeCmsDb(db)
+  const updatedAdmin = (await updateAdminUserAccount(admin.id, patch)) || admin
 
   const updatedPayload = {
-    userId: admin.id,
-    email: admin.email,
-    name: admin.name,
-    role: admin.role
+    userId: updatedAdmin.id,
+    email: updatedAdmin.email,
+    name: updatedAdmin.name,
+    role: updatedAdmin.role
   }
   const newToken = createSessionToken(updatedPayload)
   setAdminSessionCookie(event, newToken)
@@ -57,10 +55,10 @@ export default defineEventHandler(async (event) => {
   return {
     success: true,
     user: {
-      id: admin.id,
-      email: admin.email,
-      name: admin.name,
-      role: admin.role
+      id: updatedAdmin.id,
+      email: updatedAdmin.email,
+      name: updatedAdmin.name,
+      role: updatedAdmin.role
     }
   }
 })

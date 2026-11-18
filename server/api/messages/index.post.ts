@@ -1,6 +1,5 @@
 import { defineEventHandler, readBody, createError } from 'h3'
-import crypto from 'node:crypto'
-import { readCmsDb, writeCmsDb, type ContactMessageItem } from '../../utils/db'
+import { createContactMessage } from '../../utils/db'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<{
@@ -18,18 +17,11 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const db = readCmsDb()
-  const newMessage: ContactMessageItem = {
-    id: `msg-${crypto.randomBytes(4).toString('hex')}`,
-    name: body.name.trim(),
-    email: body.email.trim(),
-    message: body.message.trim(),
-    status: 'unread',
-    createdAt: new Date().toISOString()
-  }
-
-  db.messages.unshift(newMessage)
-  writeCmsDb(db)
+  const newMessage = await createContactMessage({
+    name: body.name,
+    email: body.email,
+    message: body.message
+  })
 
   return {
     success: true,

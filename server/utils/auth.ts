@@ -1,10 +1,15 @@
 import crypto from 'node:crypto'
 import type { H3Event } from 'h3'
 import { getCookie, setCookie, deleteCookie, createError } from 'h3'
-import { readCmsDb, hashPasswordWithSalt } from './db'
+import { findAdminUserByEmail, hashPasswordWithSalt } from './db'
 
 const SESSION_COOKIE_NAME = 'icraft_admin_session'
 const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'icraft_ds_super_secret_key_2026_pt_nirmala_kreasi_bersama'
+const IS_PRODUCTION = process.env.NODE_ENV === 'production'
+
+if (IS_PRODUCTION && !process.env.ADMIN_SESSION_SECRET) {
+  console.warn('[Auth] ADMIN_SESSION_SECRET belum disetel di environment production!')
+}
 
 export interface SessionPayload {
   userId: string
@@ -48,10 +53,8 @@ export function verifySessionToken(token: string): SessionPayload | null {
   }
 }
 
-export function verifyAdminCredentials(email: string, password: string) {
-  const db = readCmsDb()
-  const normalizedEmail = email.trim().toLowerCase()
-  const user = db.adminUsers.find((u) => u.email.toLowerCase() === normalizedEmail)
+export async function verifyAdminCredentials(email: string, password: string) {
+  const user = await findAdminUserByEmail(email)
   if (!user) return null
 
   const { hash } = hashPasswordWithSalt(password, user.salt)
@@ -72,6 +75,7 @@ export function verifyAdminCredentials(email: string, password: string) {
 export function setAdminSessionCookie(event: H3Event, token: string) {
   setCookie(event, SESSION_COOKIE_NAME, token, {
     httpOnly: true,
+    secure: IS_PRODUCTION,
     path: '/',
     sameSite: 'lax',
     maxAge: 60 * 60 * 24 * 7
@@ -79,7 +83,12 @@ export function setAdminSessionCookie(event: H3Event, token: string) {
 }
 
 export function clearAdminSessionCookie(event: H3Event) {
-  deleteCookie(event, SESSION_COOKIE_NAME, { path: '/' })
+  deleteCookie(event, SESSION_COOKIE_NAME, {
+    httpOnly: true,
+    secure: IS_PRODUCTION,
+    path: '/',
+    sameSite: 'lax'
+  })
 }
 
 export function getAdminSession(event: H3Event): SessionPayload | null {

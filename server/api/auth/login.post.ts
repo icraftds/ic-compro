@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const user = verifyAdminCredentials(body.email, body.password)
+  const user = await verifyAdminCredentials(body.email, body.password)
   if (!user) {
     throw createError({
       statusCode: 401,
