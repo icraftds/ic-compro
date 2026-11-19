@@ -1,17 +1,10 @@
 import { defineEventHandler } from 'h3'
-import { readCmsDb, writeCmsDb, getDefaultSeedData } from '../../utils/db'
+import { resetAnalyticsSnapshot } from '../../utils/db'
 import { requireAdminAuth } from '../../utils/auth'
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   requireAdminAuth(event)
-  const db = readCmsDb()
-  const seed = getDefaultSeedData()
-
-  db.analyticsEvents = []
-  db.linkCounters = { ...seed.linkCounters }
-  db.pageCounters = { ...seed.pageCounters }
-
-  writeCmsDb(db)
+  await resetAnalyticsSnapshot()
   return { ok: true }
 })
 

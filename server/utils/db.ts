@@ -1031,13 +1031,36 @@ export function getDefaultSeedData(): CmsDatabase {
   }
 }
 
+import {
+  createPgCollectionItem,
+  createPgMessage,
+  deletePgCollectionItem,
+  findPgAdminByEmail,
+  findPgAdminByIdOrEmail,
+  getPgAnalyticsSnapshot,
+  readAllFromPostgres,
+  readPublicCmsFromPostgres,
+  recordPgAnalyticsEvent,
+  reorderPgCollectionItems,
+  resetPgAnalyticsSnapshot,
+  seedPostgresFromData,
+  updatePgAdmin,
+  updatePgCollectionItem,
+  updatePgSettings,
+  type MutableCollectionKey,
+  type OrderedCollectionKey
+} from '../database/repository'
+import { getDb, hasDatabaseUrl } from '../database/client'
+import { siteSettings } from '../database/schema'
+
 const DB_DIR = path.resolve(process.cwd(), '.data')
 const DB_FILE = path.join(DB_DIR, 'icraft-cms.json')
 
 let memoryCache: CmsDatabase | null = null
 let lastMtimeMs = 0
+let pgSeedPromise: Promise<void> | null = null
 
-export function readCmsDb(): CmsDatabase {
+export function readJsonCmsDb(): CmsDatabase {
   try {
     if (!fs.existsSync(DB_DIR)) {
       fs.mkdirSync(DB_DIR, { recursive: true })
@@ -1060,7 +1083,6 @@ export function readCmsDb(): CmsDatabase {
     const parsed = JSON.parse(raw) as Partial<CmsDatabase>
     const defaults = getDefaultSeedData()
 
-    // Merge with defaults to ensure any newly added fields always exist
     const merged: CmsDatabase = {
       adminUsers: parsed.adminUsers?.length ? parsed.adminUsers : defaults.adminUsers,
       settings: { ...defaults.settings, ...(parsed.settings || {}) },
@@ -1081,14 +1103,14 @@ export function readCmsDb(): CmsDatabase {
     lastMtimeMs = stat.mtimeMs
     return merged
   } catch (err) {
-    console.error('[CMS DB] Error reading database, falling back to default seed:', err)
+    console.error('[CMS DB] Error reading JSON fallback, using default seed:', err)
     const fallback = getDefaultSeedData()
     memoryCache = fallback
     return fallback
   }
 }
 
-export function writeCmsDb(data: CmsDatabase): CmsDatabase {
+export function writeJsonCmsDb(data: CmsDatabase): CmsDatabase {
   if (!fs.existsSync(DB_DIR)) {
     fs.mkdirSync(DB_DIR, { recursive: true })
   }
@@ -1104,7 +1126,253 @@ export function writeCmsDb(data: CmsDatabase): CmsDatabase {
   return data
 }
 
-export function recordAnalyticsEvent(input: {
+async function ensurePostgresSeeded(): Promise<void> {
+  if (!pgSeedPromise) {
+    pgSeedPromise = (async () => {
+      try {
+        const db = getDb()
+        const existing = await db.select({ id: siteSettings.id }).from(siteSettings).limit(1)
+        if (existing.length === 0) {
+          await seedPostgresFromData(readJsonCmsDb(), { overwrite: false })
+        }
+      } catch (err) {
+        pgSeedPromise = null
+        throw err
+      }
+    })()
+  }
+  await pgSeedPromise
+}
+
+export async function readCmsDb(): Promise<CmsDatabase> {
+  if (!hasDatabaseUrl()) {
+    return readJsonCmsDb()
+  }
+  await ensurePostgresSeeded()
+  return readAllFromPostgres(getDefaultSeedData().settings)
+}
+
+export async function writeCmsDb(data: CmsDatabase): Promise<CmsDatabase> {
+  if (!hasDatabaseUrl()) {
+    return writeJsonCmsDb(data)
+  }
+  await seedPostgresFromData(data, { overwrite: true })
+  return data
+}
+
+export async function getPublicCmsSnapshot(includeAll: boolean) {
+  const defaults = getDefaultSeedData()
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    const getOrder = (item: any) => Number(item.orderIndex ?? item.sortOrder ?? 0)
+    const sortByOrder = <T>(arr: T[]) => [...arr].sort((a, b) => getOrder(a) - getOrder(b))
+
+    if (includeAll) {
+      return {
+        settings: db.settings,
+        pillars: sortByOrder(db.pillars),
+        strengths: sortByOrder(db.strengths),
+        team: sortByOrder(db.team),
+        clients: sortByOrder(db.clients),
+        testimonials: sortByOrder(db.testimonials),
+        projects: sortByOrder(db.projects),
+        pricing: sortByOrder(db.pricing),
+        messages: [...db.messages].sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+      }
+    }
+
+    const filterActive = <T extends { isActive: boolean }>(arr: T[]) =>
+      arr.filter((item) => item.isActive !== false).sort((a, b) => getOrder(a) - getOrder(b))
+
+    return {
+      settings: db.settings,
+      pillars: filterActive(db.pillars),
+      strengths: filterActive(db.strengths),
+      team: filterActive(db.team),
+      clients: filterActive(db.clients),
+      testimonials: filterActive(db.testimonials),
+      projects: filterActive(db.projects),
+      pricing: filterActive(db.pricing)
+    }
+  }
+
+  await ensurePostgresSeeded()
+  return readPublicCmsFromPostgres(defaults.settings, includeAll)
+}
+
+export async function findAdminUserByEmail(email: string): Promise<AdminUser | null> {
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    const normalized = email.trim().toLowerCase()
+    return db.adminUsers.find((u) => u.email.toLowerCase() === normalized) || null
+  }
+  await ensurePostgresSeeded()
+  return findPgAdminByEmail(email)
+}
+
+export async function findAdminUserByIdOrEmail(id: string, email: string): Promise<AdminUser | null> {
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    return db.adminUsers.find((a) => a.id === id || a.email.toLowerCase() === email.toLowerCase()) || null
+  }
+  await ensurePostgresSeeded()
+  return findPgAdminByIdOrEmail(id, email)
+}
+
+export async function updateAdminUserAccount(id: string, patch: Partial<AdminUser>): Promise<AdminUser | null> {
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    const idx = db.adminUsers.findIndex((a) => a.id === id)
+    if (idx === -1) return null
+    const updated = {
+      ...db.adminUsers[idx]!,
+      ...patch,
+      updatedAt: new Date().toISOString()
+    }
+    db.adminUsers[idx] = updated
+    writeJsonCmsDb(db)
+    return updated
+  }
+  await ensurePostgresSeeded()
+  return updatePgAdmin(id, patch)
+}
+
+export async function updateSiteSettings(patch: Partial<SiteSettings>): Promise<SiteSettings> {
+  const defaults = getDefaultSeedData().settings
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    db.settings = { ...db.settings, ...patch }
+    writeJsonCmsDb(db)
+    return db.settings
+  }
+  await ensurePostgresSeeded()
+  return updatePgSettings(defaults, patch)
+}
+
+export async function createCmsCollectionItem(
+  collection: OrderedCollectionKey,
+  body: Record<string, any>
+): Promise<Record<string, any>> {
+  const id =
+    body.id && String(body.id).trim()
+      ? String(body.id).trim()
+      : `${collection.slice(0, 3)}-${crypto.randomBytes(4).toString('hex')}`
+
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    const list = db[collection] as Array<Record<string, any>>
+    const maxOrder = list.reduce(
+      (max, item) => Math.max(max, Number(item.orderIndex ?? item.sortOrder) || 0),
+      0
+    )
+    const newItem: Record<string, any> = {
+      ...body,
+      id,
+      isActive: body.isActive !== undefined ? Boolean(body.isActive) : true,
+      orderIndex: body.orderIndex !== undefined ? Number(body.orderIndex) : maxOrder + 1
+    }
+    list.push(newItem)
+    ;(db as Record<string, any>)[collection] = list
+    writeJsonCmsDb(db)
+    return newItem
+  }
+
+  await ensurePostgresSeeded()
+  return createPgCollectionItem(collection, { ...body, id })
+}
+
+export async function updateCmsCollectionItem(
+  collection: MutableCollectionKey,
+  id: string,
+  body: Record<string, any>
+): Promise<Record<string, any> | null> {
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    const list = db[collection] as Array<Record<string, any>>
+    const index = list.findIndex((item) => item.id === id)
+    if (index === -1) return null
+    const updatedItem = { ...list[index], ...body, id }
+    list[index] = updatedItem
+    ;(db as Record<string, any>)[collection] = list
+    writeJsonCmsDb(db)
+    return updatedItem
+  }
+
+  await ensurePostgresSeeded()
+  return updatePgCollectionItem(collection, id, body)
+}
+
+export async function deleteCmsCollectionItem(
+  collection: MutableCollectionKey,
+  id: string
+): Promise<Record<string, any> | null> {
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    const list = db[collection] as Array<Record<string, any>>
+    const index = list.findIndex((item) => item.id === id)
+    if (index === -1) return null
+    const [deleted] = list.splice(index, 1)
+    ;(db as Record<string, any>)[collection] = list
+    writeJsonCmsDb(db)
+    return deleted || null
+  }
+
+  await ensurePostgresSeeded()
+  return deletePgCollectionItem(collection, id)
+}
+
+export async function reorderCmsCollectionItems(
+  collection: OrderedCollectionKey,
+  ids: string[]
+): Promise<Array<Record<string, any>>> {
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    const list = db[collection] as Array<Record<string, any>>
+    ids.forEach((id, idx) => {
+      const item = list.find((entry) => entry.id === id)
+      if (item) {
+        item.orderIndex = idx + 1
+        item.sortOrder = idx + 1
+      }
+    })
+    list.sort((a, b) => Number(a.orderIndex ?? a.sortOrder ?? 0) - Number(b.orderIndex ?? b.sortOrder ?? 0))
+    ;(db as Record<string, any>)[collection] = list
+    writeJsonCmsDb(db)
+    return list
+  }
+
+  await ensurePostgresSeeded()
+  return reorderPgCollectionItems(collection, ids)
+}
+
+export async function createContactMessage(input: {
+  name: string
+  email: string
+  message: string
+}): Promise<ContactMessageItem> {
+  const newMessage: ContactMessageItem = {
+    id: `msg-${crypto.randomBytes(4).toString('hex')}`,
+    name: input.name.trim(),
+    email: input.email.trim(),
+    message: input.message.trim(),
+    status: 'unread',
+    createdAt: new Date().toISOString()
+  }
+
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    db.messages.unshift(newMessage)
+    writeJsonCmsDb(db)
+    return newMessage
+  }
+
+  await ensurePostgresSeeded()
+  return createPgMessage(newMessage)
+}
+
+export async function recordAnalyticsEvent(input: {
   type: 'click' | 'pageview'
   key?: string
   category?: AnalyticsEventItem['category']
@@ -1114,8 +1382,7 @@ export function recordAnalyticsEvent(input: {
   device?: 'mobile' | 'desktop' | 'tablet'
   browser?: string
   referrer?: string
-}): AnalyticsEventItem {
-  const db = readCmsDb()
+}): Promise<AnalyticsEventItem> {
   const now = new Date().toISOString()
   const device = input.device || 'desktop'
   const category = input.category || (input.type === 'pageview' ? 'page' : 'navigation')
@@ -1134,62 +1401,95 @@ export function recordAnalyticsEvent(input: {
     createdAt: now
   }
 
-  if (!Array.isArray(db.analyticsEvents)) {
-    db.analyticsEvents = []
-  }
-  db.analyticsEvents.unshift(eventItem)
-  // Keep latest 3000 events in log for fast JSON I/O while counters store unlimited lifetime totals
-  if (db.analyticsEvents.length > 3000) {
-    db.analyticsEvents = db.analyticsEvents.slice(0, 3000)
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    if (!Array.isArray(db.analyticsEvents)) {
+      db.analyticsEvents = []
+    }
+    db.analyticsEvents.unshift(eventItem)
+    if (db.analyticsEvents.length > 3000) {
+      db.analyticsEvents = db.analyticsEvents.slice(0, 3000)
+    }
+
+    if (input.type === 'pageview') {
+      const cleanPath = (input.targetUrl || sourcePage || '/').split('?')[0] || '/'
+      if (!db.pageCounters) db.pageCounters = {}
+      const existing = db.pageCounters[cleanPath] || {
+        path: cleanPath,
+        title: input.label || cleanPath,
+        totalViews: 0,
+        mobileViews: 0,
+        desktopViews: 0,
+        tabletViews: 0,
+        lastViewedAt: now
+      }
+      existing.totalViews += 1
+      if (device === 'mobile') existing.mobileViews += 1
+      else if (device === 'tablet') existing.tabletViews += 1
+      else existing.desktopViews += 1
+      existing.lastViewedAt = now
+      if (input.label) existing.title = input.label
+      db.pageCounters[cleanPath] = existing
+    } else {
+      const counterKey =
+        input.key ||
+        `${sourcePage}::${(input.label || input.targetUrl).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+      if (!db.linkCounters) db.linkCounters = {}
+      const existing = db.linkCounters[counterKey] || {
+        key: counterKey,
+        label: input.label || input.targetUrl,
+        category,
+        targetUrl: input.targetUrl,
+        sourcePage,
+        totalClicks: 0,
+        mobileClicks: 0,
+        desktopClicks: 0,
+        tabletClicks: 0,
+        lastClickedAt: now
+      }
+      existing.totalClicks += 1
+      if (device === 'mobile') existing.mobileClicks += 1
+      else if (device === 'tablet') existing.tabletClicks += 1
+      else existing.desktopClicks += 1
+      existing.lastClickedAt = now
+      if (input.label) existing.label = input.label
+      if (input.targetUrl) existing.targetUrl = input.targetUrl
+      if (input.category) existing.category = input.category
+      db.linkCounters[counterKey] = existing
+    }
+
+    writeJsonCmsDb(db)
+    return eventItem
   }
 
-  if (input.type === 'pageview') {
-    const cleanPath = (input.targetUrl || sourcePage || '/').split('?')[0] || '/'
-    if (!db.pageCounters) db.pageCounters = {}
-    const existing = db.pageCounters[cleanPath] || {
-      path: cleanPath,
-      title: input.label || cleanPath,
-      totalViews: 0,
-      mobileViews: 0,
-      desktopViews: 0,
-      tabletViews: 0,
-      lastViewedAt: now
-    }
-    existing.totalViews += 1
-    if (device === 'mobile') existing.mobileViews += 1
-    else if (device === 'tablet') existing.tabletViews += 1
-    else existing.desktopViews += 1
-    existing.lastViewedAt = now
-    if (input.label) existing.title = input.label
-    db.pageCounters[cleanPath] = existing
-  } else {
-    const counterKey =
-      input.key ||
-      `${sourcePage}::${(input.label || input.targetUrl).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
-    if (!db.linkCounters) db.linkCounters = {}
-    const existing = db.linkCounters[counterKey] || {
-      key: counterKey,
-      label: input.label || input.targetUrl,
-      category,
-      targetUrl: input.targetUrl,
-      sourcePage,
-      totalClicks: 0,
-      mobileClicks: 0,
-      desktopClicks: 0,
-      tabletClicks: 0,
-      lastClickedAt: now
-    }
-    existing.totalClicks += 1
-    if (device === 'mobile') existing.mobileClicks += 1
-    else if (device === 'tablet') existing.tabletClicks += 1
-    else existing.desktopClicks += 1
-    existing.lastClickedAt = now
-    if (input.label) existing.label = input.label
-    if (input.targetUrl) existing.targetUrl = input.targetUrl
-    if (input.category) existing.category = input.category
-    db.linkCounters[counterKey] = existing
-  }
-
-  writeCmsDb(db)
+  await ensurePostgresSeeded()
+  await recordPgAnalyticsEvent(eventItem, input.key)
   return eventItem
+}
+
+export async function getAnalyticsSnapshot() {
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    return {
+      linkCounters: db.linkCounters || {},
+      pageCounters: db.pageCounters || {},
+      analyticsEvents: Array.isArray(db.analyticsEvents) ? db.analyticsEvents : []
+    }
+  }
+  await ensurePostgresSeeded()
+  return getPgAnalyticsSnapshot()
+}
+
+export async function resetAnalyticsSnapshot() {
+  const seed = getDefaultSeedData()
+  if (!hasDatabaseUrl()) {
+    const db = readJsonCmsDb()
+    db.analyticsEvents = []
+    db.linkCounters = { ...seed.linkCounters }
+    db.pageCounters = { ...seed.pageCounters }
+    writeJsonCmsDb(db)
+    return
+  }
+  await ensurePostgresSeeded()
+  await resetPgAnalyticsSnapshot(seed.linkCounters, seed.pageCounters)
 }

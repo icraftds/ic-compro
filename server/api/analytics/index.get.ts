@@ -1,10 +1,10 @@
 import { defineEventHandler } from 'h3'
-import { readCmsDb } from '../../utils/db'
+import { getAnalyticsSnapshot } from '../../utils/db'
 import { requireAdminAuth } from '../../utils/auth'
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   requireAdminAuth(event)
-  const db = readCmsDb()
+  const db = await getAnalyticsSnapshot()
 
   const linkCounters = db.linkCounters || {}
   const pageCounters = db.pageCounters || {}
@@ -95,7 +95,7 @@ export default defineEventHandler((event) => {
     })),
     pageStats: pageList.map(item => ({
       ...item,
-      title: item.label || item.path,
+      title: (item as any).label || item.title || item.path,
       views: item.totalViews || 0,
       sharePercent: totalPageViews > 0 ? Math.round((item.totalViews / totalPageViews) * 1000) / 10 : 0
     })),

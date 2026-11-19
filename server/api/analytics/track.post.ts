@@ -56,7 +56,7 @@ export default defineEventHandler(async (event) => {
       return { ok: true, ignored: true }
     }
 
-    const recorded = recordAnalyticsEvent({
+    const recorded = await recordAnalyticsEvent({
       type,
       key,
       category,

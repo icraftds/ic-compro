@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam, readBody, createError } from 'h3'
 import { requireAdminAuth } from '../../../utils/auth'
-import { readCmsDb, writeCmsDb, type CmsDatabase } from '../../../utils/db'
+import { reorderCmsCollectionItems } from '../../../utils/db'
 
 type CollectionKey = 'pillars' | 'strengths' | 'team' | 'clients' | 'testimonials' | 'projects' | 'pricing'
 
@@ -33,23 +33,10 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const db = readCmsDb()
-  const list = db[collection] as Array<Record<string, any>>
-
-  body.ids.forEach((id, idx) => {
-    const item = list.find(entry => entry.id === id)
-    if (item) {
-      item.orderIndex = idx + 1
-      item.sortOrder = idx + 1
-    }
-  })
-
-  list.sort((a, b) => Number(a.orderIndex ?? a.sortOrder ?? 0) - Number(b.orderIndex ?? b.sortOrder ?? 0))
-  ;(db as Record<string, any>)[collection] = list
-  writeCmsDb(db as CmsDatabase)
+  const items = await reorderCmsCollectionItems(collection, body.ids)
 
   return {
     success: true,
-    items: list
+    items
   }
 })
