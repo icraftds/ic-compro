@@ -228,8 +228,10 @@ definePageMeta({
   layout: 'subpage'
 })
 
-useHead({
-  title: 'Portofolio Karya — iCraft'
+usePageSeo({
+  title: 'Portofolio Karya — iCraft',
+  description:
+    'Studi kasus aplikasi web, dashboard IoT, dan platform korporasi yang dibangun iCraft untuk instansi, UMKM, startup, dan riset akademik.'
 })
 
 const { settings, projects: cmsProjects } = useCms()

@@ -9,8 +9,10 @@ definePageMeta({
   layout: 'subpage'
 })
 
-useHead({
-  title: 'Tentang Kami — iCraft Digital Crafters'
+usePageSeo({
+  title: 'Tentang Kami — iCraft Digital Crafters',
+  description:
+    'Kenali iCraft Digital Service: visi, pilar, dan tim engineer, desainer, serta spesialis cloud di balik produk web 3D dan aplikasi enterprise kami.'
 })
 
 function openWhatsApp() {

@@ -2198,8 +2198,10 @@ definePageMeta({
   middleware: 'admin-auth'
 })
 
-useHead({
-  title: 'Control Center — iCraft.DS Internal'
+usePageSeo({
+  title: 'Control Center — iCraft.DS Internal',
+  description: 'Panel internal iCraft.DS.',
+  noindex: true
 })
 
 const { refreshCms } = useCms()

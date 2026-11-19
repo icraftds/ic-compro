@@ -82,8 +82,9 @@ definePageMeta({
   layout: 'subpage'
 })
 
-useHead({
-  title: 'Buy Us a Coffee - iCraft'
+usePageSeo({
+  title: 'Buy Us a Coffee - iCraft',
+  description: 'Dukung tim iCraft dengan traktiran kopi. Setiap dukungan membantu kami terus membangun produk digital dan konten edukasi.'
 })
 
 const selectedAmount = ref(45000)

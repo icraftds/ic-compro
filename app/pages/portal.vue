@@ -693,8 +693,10 @@ definePageMeta({
   layout: false,
 });
 
-useHead({
+usePageSeo({
   title: "Portal Ekosistem — iCraft.DS",
+  description:
+    "Portal ekosistem iCraft.DS: akses iC Game-Z, iC Market, Internship, dan layanan digital iCraft dalam satu tempat.",
 });
 
 const { settings } = useCms();

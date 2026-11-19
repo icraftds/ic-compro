@@ -1,5 +1,7 @@
 <template>
   <div class="home-page relative w-full min-h-screen overflow-x-hidden bg-[#f4f4f6]">
+    <h1 class="sr-only">iCraft Digital Service: studio web 3D, aplikasi enterprise &amp; cloud di Bandung</h1>
+
     <!-- Fixed 3D Isometric World, Expanding iCraft Backdrop, Morphing Top Navbar & Left Social Dock -->
     <HomeIsometricScene
       v-model:zoom-scale="zoomScale"
@@ -56,8 +58,47 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 
+usePageSeo({
+  title: 'iCraft | Digital Crafters & Interactive Studio',
+  description:
+    'iCraft Digital Service (PT Nirmala Kreasi Bersama), studio teknologi kreatif di Bandung: pengembangan web 3D interaktif, aplikasi enterprise, dan hosting deployment cloud untuk bisnis dan tugas akhir.'
+})
+
+// Organization structured data (company only; no team/member data)
+const { settings: seoSettings } = useCms()
+const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/+$/, '')
 useHead({
-  title: 'iCraft | Digital Crafters & Interactive Studio'
+  script: [
+    {
+      type: 'application/ld+json',
+      key: 'ld-organization',
+      innerHTML: computed(() =>
+        JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'PT Nirmala Kreasi Bersama',
+          alternateName: seoSettings.value?.companyName || 'iCraft Digital Service',
+          url: siteUrl,
+          logo: `${siteUrl}/favicon.png`,
+          email: seoSettings.value?.email,
+          telephone: seoSettings.value?.whatsappNumber ? `+${seoSettings.value.whatsappNumber}` : undefined,
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: seoSettings.value?.address,
+            addressLocality: 'Bandung',
+            addressRegion: 'Jawa Barat',
+            addressCountry: 'ID'
+          },
+          sameAs: [
+            seoSettings.value?.instagramUrl,
+            seoSettings.value?.linkedinUrl,
+            seoSettings.value?.githubUrl,
+            seoSettings.value?.tiktokUrl
+          ].filter(Boolean)
+        })
+      )
+    }
+  ]
 })
 
 const zoomScale = ref(1.0)
@@ -90,32 +131,54 @@ const capsuleRef = ref<{
   resetCoffeeAnimation: () => void
 } | null>(null)
 
+// Raw scroll targets; the published refs chase them with inertia so the 3D -> navbar morph glides
+const target = { scroll: 0, expand: 0, hero: 0 }
+
 function updateScrollProgress() {
   if (typeof window === 'undefined') return
   const vh = Math.max(window.innerHeight, 600)
   const sy = window.scrollY
 
   // Phase 1 (0 -> 0.60vh): Isometric POV -> Front POV, Scattered Buttons -> Top Navbar & Left Social Dock
-  // Separated cleanly from Phase 2 so 3D extrusion layers never scale while rotating
   const phase1Dist = vh * 0.6
-  scrollProgress.value = Math.min(1, Math.max(0, sy / phase1Dist))
+  target.scroll = Math.min(1, Math.max(0, sy / phase1Dist))
 
-  // Phase 2 (0.60vh -> 1.15vh): Once camera is 100% flat & 3D extrusion layers are off, iCraft scales up behind the 3D Crystal
+  // Phase 2 (0.60vh -> 1.15vh): iCraft scales up behind the 3D Crystal
   const phase2Start = vh * 0.6
   const phase2End = vh * 1.15
-  expandProgress.value = Math.min(1, Math.max(0, (sy - phase2Start) / (phase2End - phase2Start)))
+  target.expand = Math.min(1, Math.max(0, (sy - phase2Start) / (phase2End - phase2Start)))
 
-  // Phase 3 (> 1.15vh): Lock the enlarged iCraft text to the Hero stage so it scrolls up naturally with the 3D Crystal
-  // Clamp at vh + 100 so scrolling further down the page triggers zero reactive updates
-  heroScrollOffset.value = Math.min(vh + 100, Math.max(0, sy - phase2End))
+  // Phase 3 (> 1.15vh): lock the enlarged iCraft text to the Hero stage
+  target.hero = Math.min(vh + 100, Math.max(0, sy - phase2End))
 
-  rafId = null
+  if (rafId === null) rafId = requestAnimationFrame(smoothStep)
+}
+
+let lastFrameTs = 0
+
+function smoothStep(ts: number = performance.now()) {
+  // Frame-rate independent inertia (~60fps equivalent k=0.12) so 60/120/144Hz screens glide the same
+  const dt = lastFrameTs ? Math.min(64, ts - lastFrameTs) : 16.67
+  lastFrameTs = ts
+  const k = 1 - Math.pow(1 - 0.12, dt / 16.67)
+  const ease = (cur: number, to: number, eps: number) => {
+    const d = to - cur
+    return Math.abs(d) < eps ? to : cur + d * k
+  }
+  scrollProgress.value = ease(scrollProgress.value, target.scroll, 0.0008)
+  expandProgress.value = ease(expandProgress.value, target.expand, 0.0008)
+  heroScrollOffset.value = ease(heroScrollOffset.value, target.hero, 0.4)
+
+  const settled =
+    scrollProgress.value === target.scroll &&
+    expandProgress.value === target.expand &&
+    heroScrollOffset.value === target.hero
+  if (settled) lastFrameTs = 0
+  rafId = settled ? null : requestAnimationFrame(smoothStep)
 }
 
 function onWindowScroll() {
-  if (rafId === null) {
-    rafId = requestAnimationFrame(updateScrollProgress)
-  }
+  updateScrollProgress()
 }
 
 function scrollToTop() {

@@ -102,8 +102,10 @@ definePageMeta({
   layout: false
 })
 
-useHead({
-  title: 'Login Internal — iCraft.DS CMS'
+usePageSeo({
+  title: 'Login Internal — iCraft.DS CMS',
+  description: 'Login panel internal iCraft.DS.',
+  noindex: true
 })
 
 const email = ref('')

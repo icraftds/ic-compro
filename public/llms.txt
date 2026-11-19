@@ -1,0 +1,34 @@
+# iCraft Digital Service
+
+> iCraft Digital Service (PT Nirmala Kreasi Bersama) adalah studio teknologi kreatif di Bandung, Indonesia. Kami membangun pengalaman web 3D interaktif, aplikasi skala enterprise, dan infrastruktur cloud, serta menyediakan layanan hosting dan deployment untuk bisnis, instansi, startup, dan tugas akhir mahasiswa.
+
+Bahasa utama situs: Indonesia (id). Tagline: "Crafting The Unseen".
+
+## Halaman utama
+
+- [Beranda](https://icraftds.id/): pengenalan studio dengan scene 3D isometrik, navigasi ke seluruh layanan.
+- [Tentang Kami](https://icraftds.id/about): visi, pilar iCraft, dan gambaran studio.
+- [Portofolio](https://icraftds.id/portfolio): studi kasus aplikasi web, dashboard IoT, dan platform korporasi untuk instansi, UMKM, startup, dan riset akademik.
+- [Hosting & Deployment](https://icraftds.id/pricing): paket hosting dan deployment website untuk tugas skripsi, mahasiswa, dan tim.
+- [Portal Ekosistem](https://icraftds.id/portal): akses ke produk dan layanan dalam ekosistem iCraft.DS.
+- [Buy Us a Coffee](https://icraftds.id/buyuscoffee): dukungan sukarela untuk tim.
+
+## Ekosistem produk
+
+- [iC Game-Z](https://gamez.icraftds.id): platform game dan edutech.
+- [iC Market](https://market.icraftds.id): marketplace produk digital.
+- [Internship](https://internship.icraftds.id/): program magang.
+
+## Kontak
+
+- Email: icraft.digitals@gmail.com
+- WhatsApp: +62 851-7426-4123
+- Alamat: Jl. Mitra Sejati Raya C2 No.5, Cinunuk, Kec. Cileunyi, Kab. Bandung, Jawa Barat 40624
+- Instagram: https://www.instagram.com/icraft.ds/
+- LinkedIn: https://www.linkedin.com/in/icraft-digital-service-3328b83b6
+- GitHub: https://github.com/icraftds
+- TikTok: https://www.tiktok.com/@icraft.ds
+
+## Optional
+
+- [Sitemap](https://icraftds.id/sitemap.xml)

@@ -7,7 +7,15 @@ export default defineNuxtConfig({
   routeRules: {
     '/admin/login': { redirect: { to: '/internal/login', statusCode: 301 } },
     '/admin': { redirect: { to: '/internal', statusCode: 301 } },
-    '/admin/**': { redirect: { to: '/internal', statusCode: 301 } }
+    '/admin/**': { redirect: { to: '/internal', statusCode: 301 } },
+    '/internal/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/api/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
+  },
+  runtimeConfig: {
+    public: {
+      // Production origin used for canonical / Open Graph / JSON-LD. Override with NUXT_PUBLIC_SITE_URL.
+      siteUrl: 'https://icraftds.id'
+    }
   },
   devServer: {
     host: '0.0.0.0'
@@ -18,16 +26,22 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'iCraft 3D Isometric',
+      title: 'iCraft Digital Service | Web, 3D & Cloud Studio Bandung',
       htmlAttrs: {
         lang: 'id'
       },
       meta: [
         { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1.0' }
+        { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+        { name: 'theme-color', content: '#1472FF' },
+        { name: 'format-detection', content: 'telephone=no' }
       ],
       link: [
         { rel: 'icon', type: 'image/png', href: '/favicon.png' },
+        { rel: 'apple-touch-icon', href: '/favicon.png' },
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        { rel: 'preconnect', href: 'https://cdnjs.cloudflare.com', crossorigin: '' },
         {
           rel: 'stylesheet',
           href: 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap'

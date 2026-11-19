@@ -262,8 +262,10 @@ definePageMeta({
   layout: 'subpage'
 })
 
-useHead({
-  title: 'Jasa Hosting & Deployment — iCraft'
+usePageSeo({
+  title: 'Jasa Hosting & Deployment — iCraft',
+  description:
+    'Paket hosting dan deployment website untuk tugas skripsi, mahasiswa, dan tim. Server, domain, dan online ditangani engineer iCraft.'
 })
 
 interface Feature {

@@ -64,7 +64,7 @@
               :style="{ left: `${metric.left}px`, width: `${metric.width}px` }"
             >
               <!-- Shadow Layer (hidden once flat & expanding behind Crystal) -->
-              <div v-show="scrollProgress < 0.94" class="text-layer shadow-layer">
+              <div v-show="scrollProgress < 0.94" class="text-layer shadow-layer" :style="{ opacity: shadowOpacity }">
                 <span
                   style="letter-spacing: 0.05em; color: transparent; text-shadow: 0px 0px 20px rgba(20,114,255, 0.6), -30px 30px 50px rgba(0,240,255, 0.4), 20px -20px 50px rgba(11,87,208, 0.3);"
                 >{{ metric.char }}</span>
@@ -166,6 +166,7 @@
           ref="menuContainerRef"
           class="scattered-menu"
           :class="{ 'scrolling-active': scrollProgress > 0.01 && scrollProgress < 0.98 }"
+          :style="{ '--thick': (1 - camP).toFixed(3) }"
         >
           <!-- Menu Items (Morph from scattered 3D positions to Top Navbar using 100% GPU translate3d) -->
           <template v-for="(item, idx) in menuItems" :key="item.label">
@@ -179,7 +180,15 @@
               }"
               :style="menuItemStyles[idx]"
             >
-              {{ item.label }}
+              <span
+                v-for="n in 6"
+                :key="n"
+                class="mi-layer"
+                :class="{ 'mi-layer-base': n === 6 }"
+                :style="{ transform: `translateZ(calc(var(--thick, 1) * ${-n * ([1, 2.5, 1.5, 3.5, 2, 3, 1.25, 2.75][idx % 8] as number)}px - ${n * 0.4}px))` }"
+                aria-hidden="true"
+              ></span>
+              <span class="mi-label">{{ item.label }}</span>
             </NuxtLink>
             <a
               v-else
@@ -193,7 +202,15 @@
               :style="menuItemStyles[idx]"
               @click="handleMenuClick($event, item)"
             >
-              {{ item.label }}
+              <span
+                v-for="n in 6"
+                :key="n"
+                class="mi-layer"
+                :class="{ 'mi-layer-base': n === 6 }"
+                :style="{ transform: `translateZ(calc(var(--thick, 1) * ${-n * ([1, 2.5, 1.5, 3.5, 2, 3, 1.25, 2.75][idx % 8] as number)}px - ${n * 0.4}px))` }"
+                aria-hidden="true"
+              ></span>
+              <span class="mi-label">{{ item.label }}</span>
             </a>
           </template>
 
@@ -272,6 +289,14 @@
               :title="soc.title"
               :style="socialItemStyles[idx]"
             >
+              <span
+                v-for="n in 6"
+                :key="n"
+                class="si-layer"
+                :class="{ 'si-layer-base': n === 6 }"
+                :style="{ transform: `translateZ(calc(var(--thick, 1) * ${-n * ([1.5, 3.5, 1, 2.5][idx % 4] as number)}px - ${n * 0.4}px))` }"
+                aria-hidden="true"
+              ></span>
               <!-- Instagram -->
               <svg
                 v-if="soc.id === 'ig'"
@@ -399,9 +424,22 @@ const extrusionLayers = Array.from({ length: STEPS - 1 }, (_, i) => {
 const viewportW = ref(1280)
 const viewportH = ref(800)
 
+// Camera/menu progress: reaches 1 exactly at the 0.95 dock snap (so the 3D -> flat swap is invisible),
+// with a smootherstep ease so the tilt and pill travel accelerate and settle gently
+const camP = computed(() => {
+  const t = Math.min(1, Math.max(0, props.scrollProgress / 0.95))
+  return t * t * t * (t * (t * 6 - 15) + 10)
+})
+
+// Glow under the letters fades out gradually instead of vanishing at the 0.94 swap
+const shadowOpacity = computed(() => {
+  const t = Math.min(1, Math.max(0, (props.scrollProgress - 0.5) / 0.44))
+  return Number((1 - t * t * (3 - 2 * t)).toFixed(3))
+})
+
 // Camera POV interpolation: rotateX(50deg -> 0deg), rotateZ(25deg -> 0deg)
 const isoTransform = computed(() => {
-  const p = props.scrollProgress
+  const p = camP.value
   const rx = (50 * (1 - p)).toFixed(2)
   const rz = (25 * (1 - p)).toFixed(2)
   return `rotateX(${rx}deg) rotateZ(${rz}deg)`
@@ -420,7 +458,8 @@ const baseIsoScale = computed(() => {
 
 // Blend (pinchZoom * baseIsoScale) back to 1.0 as user scrolls into navbar/page mode
 const effectiveZoom = computed(() => {
-  return Number((props.zoomScale * baseIsoScale.value * (1 - props.scrollProgress) + 1 * props.scrollProgress).toFixed(3))
+  const p = camP.value
+  return Number((props.zoomScale * baseIsoScale.value * (1 - p) + 1 * p).toFixed(3))
 })
 
 // Outer 2D scale for .world-canvas so 3D extrusion layers inside preserve-3d never rescale while rotating
@@ -429,7 +468,8 @@ const worldCanvasScale = computed(() => {
   const baseW = (wordWidth.value || 480) + 46
   const mobileTarget = Math.min(1, (viewportW.value * 0.78) / baseW)
   const endScale = isMobile ? mobileTarget : 1
-  return Number((props.zoomScale * baseIsoScale.value * (1 - props.scrollProgress) + endScale * props.scrollProgress).toFixed(3))
+  const p = camP.value
+  return Number((props.zoomScale * baseIsoScale.value * (1 - p) + endScale * p).toFixed(3))
 })
 
 // Scale the flat iCraft word only during Phase 2 (expandProgress > 0, once 3D extrusion layers are hidden)
@@ -457,7 +497,7 @@ const menuItems = reactive<MenuItemConfig[]>([
     label: 'Portfolio',
     to: '/portfolio',
     x0: 500,
-    y0: -40,
+    y0: -140,
     rz0: 15,
     rzTarget: 40,
     navOrigin: '20px 50%',
@@ -556,7 +596,7 @@ function computeNavPositions() {
 }
 
 function getMenuItemStyle(item: MenuItemConfig, _idx: number): Record<string, string> {
-  const p = props.scrollProgress
+  const p = camP.value
   const isMobile = viewportW.value < 768
   const targetX = item.navLeft
   const baseTop = isMobile ? 12 : 22
@@ -885,11 +925,30 @@ function buildInnerSpanStyle(left: number, color: string): Record<string, string
   }
 }
 
+// Same depth shading as the blue extrusion, shifted to cyan for the full "i"
+function toCyanShade(rgb: string): string {
+  const [, g = 100, b = 230] = rgb.match(/\d+/g)?.map(Number) ?? []
+  return `rgb(0,${Math.round(g + 95)},${Math.min(255, Math.round(b * 0.9 + 25))})`
+}
+
+// "i" extrusion sides: cyan on the dot (top 40%), original blue on the stem
+function buildIDotInnerSpanStyle(left: number, layerColor: string): Record<string, string> {
+  const cyanSide = toCyanShade(layerColor)
+  return {
+    background: `linear-gradient(to bottom, ${cyanSide} 0%, ${cyanSide} var(--i-dot-end, 40%), ${layerColor} var(--i-dot-end, 40%), ${layerColor} 100%)`,
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    letterSpacing: '0.05em',
+    display: 'inline-block',
+    ...getMaskStyles(left)
+  }
+}
+
 function buildTopSpanStyle(char: string, left: number): Record<string, string> {
   const base: Record<string, string> =
     char === 'i'
       ? {
-          background: 'linear-gradient(to bottom, #00f0ff 0%, #00f0ff 32%, #1472FF 32%, #1472FF 100%)',
+          background: 'linear-gradient(to bottom, #00f0ff 0%, #00f0ff 40%, #1472FF 40%, #1472FF 100%)',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent'
         }
@@ -960,7 +1019,9 @@ function measureAndInit() {
     ...m,
     hit: false,
     scanX: containerLeft + m.left - 300,
-    innerStyles: extrusionLayers.map((layer) => buildInnerSpanStyle(m.left, layer.color)),
+    innerStyles: extrusionLayers.map((layer) =>
+      m.char === 'i' ? buildIDotInnerSpanStyle(m.left, layer.color) : buildInnerSpanStyle(m.left, layer.color)
+    ),
     topStyle: buildTopSpanStyle(m.char, m.left)
   }))
   logoScanX = containerLeft + totalW - 300
@@ -1409,6 +1470,31 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
+/* 3D thickness: stacked pill slabs behind the face, like the iCraft logo extrusion */
+.scattered-menu .menu-item .mi-layer {
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  background: #ffffff;
+  pointer-events: none;
+}
+/* Keep label text / icons painted above the slab layers */
+.scattered-menu .menu-item .mi-label,
+.scattered-menu .social-item svg {
+  position: relative;
+  z-index: 2;
+}
+.scattered-menu .menu-item .mi-layer,
+.scattered-menu .social-item .si-layer {
+  z-index: 0;
+}
+.scattered-menu .menu-item .mi-layer-base {
+  box-shadow: 0 10px 18px rgba(15, 40, 80, 0.15);
+}
+.scattered-menu .menu-item.navbar-mode .mi-layer {
+  display: none;
+}
+
 .scattered-menu .menu-item.navbar-mode {
   transform-style: flat;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) rotateZ(var(--rz, 0deg)) scale(var(--btn-scale, 1));
@@ -1467,6 +1553,21 @@ onUnmounted(() => {
   will-change: transform;
 }
 
+/* 3D thickness: stacked white disc slabs behind the face */
+.scattered-menu .social-item .si-layer {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: #ffffff;
+  pointer-events: none;
+}
+.scattered-menu .social-item .si-layer-base {
+  box-shadow: 0 8px 14px rgba(15, 40, 80, 0.15);
+}
+.scattered-menu .social-item.dock-mode .si-layer {
+  display: none;
+}
+
 .scattered-menu .social-item.dock-mode {
   transform-style: flat;
   transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0px) rotateZ(var(--rz, 0deg)) scale(var(--btn-scale, 1));
@@ -1504,6 +1605,7 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  transform-style: preserve-3d;
 }
 
 .social-master-trigger {
