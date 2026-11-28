@@ -12,6 +12,7 @@
     "db:seed": "jiti server/database/seed.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "drizzle-orm": "^0.45.4",
     "nuxt": "^4.6.3",
     "postgres": "^4.1.1",

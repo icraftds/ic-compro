@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  modules: ['@vercel/analytics/nuxt'],
   routeRules: {
     '/admin/login': { redirect: { to: '/internal/login', statusCode: 301 } },
     '/admin': { redirect: { to: '/internal', statusCode: 301 } },
