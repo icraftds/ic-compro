@@ -112,6 +112,8 @@ export const projects = pgTable(
     desc: text('desc').notNull(),
     stack: jsonb('stack').$type<string[]>().notNull().default([]),
     image: text('image').default(''),
+    gallery: jsonb('gallery').$type<string[]>().notNull().default([]),
+    details: jsonb('details').$type<Record<string, any>>().notNull().default({}),
     demoUrl: text('demo_url').default(''),
     orbGradient: text('orb_gradient').notNull(),
     previewBg: text('preview_bg').notNull(),

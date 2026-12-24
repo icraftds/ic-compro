@@ -2157,19 +2157,111 @@
             <input v-model="modal.form.image" type="text" class="admin-field" placeholder="/images/projects/simak-monitoring.webp" />
           </div>
 
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="admin-label mb-0">Galeri Foto Tambahan (Multi-Foto, Opsional)</label>
+              <label class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
+                <i :class="uploadingFile ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-images'"></i>
+                <span>{{ uploadingFile ? 'Mengunggah...' : 'Upload Foto Galeri' }}</span>
+                <input type="file" accept="image/*" multiple class="hidden" @change="handleGalleryUpload($event)" />
+              </label>
+            </div>
+            <div v-if="modal.form.gallery?.length" class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+              <div
+                v-for="(gUrl, gIdx) in modal.form.gallery"
+                :key="`${gIdx}-${gUrl}`"
+                class="relative rounded-xl overflow-hidden border border-slate-200 bg-white aspect-[16/10]"
+              >
+                <img :src="gUrl" :alt="`Galeri ${gIdx + 1}`" class="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center shadow cursor-pointer"
+                  title="Hapus foto galeri"
+                  @click="removeGalleryPhoto(gIdx)"
+                >
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input
+                v-model="newGalleryUrl"
+                type="text"
+                class="admin-field text-xs"
+                placeholder="Atau tempel URL foto (/images/projects/...)"
+                @keydown.enter.prevent="addGalleryUrl"
+              />
+              <button type="button" class="btn-secondary shrink-0 text-xs px-3" @click="addGalleryUrl">
+                + Tambah
+              </button>
+            </div>
+          </div>
+
           <div>
             <label for="cms-field-73" class="admin-label">Deskripsi Proyek</label>
             <textarea id="cms-field-73" v-model="modal.form.desc" rows="3" required class="admin-field"></textarea>
           </div>
 
           <div>
-            <label for="cms-field-74" class="admin-label">Tech Stack (Pisahkan dengan koma)</label>
-            <input id="cms-field-74" v-model="modal.form.stackText" type="text" required class="admin-field" placeholder="Nuxt / Vue, REST API, Cloud Hosting" />
+            <label for="cms-field-74" class="admin-label">Tech Stack (Pilih preset atau ketik pisahkan koma)</label>
+            <div class="flex flex-wrap gap-1.5 mb-2.5">
+              <button
+                v-for="preset in TECH_STACK_PRESETS"
+                :key="preset"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer"
+                :class="hasStackToken(preset) ? 'bg-[#1472FF] text-white border-[#1472FF]' : 'bg-white text-slate-700 border-slate-200 hover:border-[#1472FF]'"
+                @click="toggleStackToken(preset)"
+              >
+                <i :class="getTechLogo(preset).icon" :style="!hasStackToken(preset) ? { color: getTechLogo(preset).color } : undefined" class="text-[11px]"></i>
+                <span>{{ preset }}</span>
+              </button>
+            </div>
+            <input id="cms-field-74" v-model="modal.form.stackText" type="text" required class="admin-field" placeholder="Laravel, Vue.js, MySQL, Tailwind CSS" />
           </div>
 
           <div>
             <label for="cms-field-75" class="admin-label">URL Demo / Tautan Diskusi Proyek (Opsional — Default ke WhatsApp)</label>
             <input id="cms-field-75" v-model="modal.form.demoUrl" type="text" class="admin-field" placeholder="https://wa.me/6285174264123" />
+          </div>
+
+          <!-- Detail Case Study (Opsional) -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Detail Case Study (Opsional)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="admin-label">Nama Klien</label>
+                <input v-model="modal.form.detailClient" type="text" class="admin-field text-xs" placeholder="PT. Satu Visi Kreasi Indonesia" />
+              </div>
+              <div>
+                <label class="admin-label">Tahun</label>
+                <input v-model="modal.form.detailYear" type="text" class="admin-field text-xs" placeholder="2025" />
+              </div>
+              <div>
+                <label class="admin-label">Durasi</label>
+                <input v-model="modal.form.detailDuration" type="text" class="admin-field text-xs" placeholder="4 Minggu" />
+              </div>
+            </div>
+            <div>
+              <label class="admin-label">Lingkup Kerja / Peran Tim</label>
+              <input v-model="modal.form.detailRole" type="text" class="admin-field text-xs" placeholder="UI/UX Design, Fullstack Web, Deployment" />
+            </div>
+            <div>
+              <label class="admin-label">Tantangan &amp; Latar Belakang</label>
+              <textarea v-model="modal.form.detailChallenge" rows="2" class="admin-field text-xs" placeholder="Masalah utama yang dihadapi klien..."></textarea>
+            </div>
+            <div>
+              <label class="admin-label">Solusi &amp; Arsitektur</label>
+              <textarea v-model="modal.form.detailSolution" rows="2" class="admin-field text-xs" placeholder="Pendekatan dan solusi yang dirancang iCraft..."></textarea>
+            </div>
+            <div>
+              <label class="admin-label">Fitur Utama (1 fitur per baris)</label>
+              <textarea v-model="modal.form.detailFeaturesText" rows="3" class="admin-field text-xs" placeholder="Dashboard pemetaan real-time&#10;Manajemen kuota otomatis"></textarea>
+            </div>
+            <div>
+              <label class="admin-label">Hasil &amp; Dampak (Format: Nilai | Keterangan, 1 per baris)</label>
+              <textarea v-model="modal.form.detailResultsText" rows="2" class="admin-field text-xs" placeholder="99/100 | Skor Performa Lighthouse&#10;< 0.8s | Waktu Muat Halaman"></textarea>
+            </div>
           </div>
 
           <div class="flex justify-end gap-2 pt-3">
@@ -2279,6 +2371,7 @@
 import { ref, shallowRef, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { adminTabs, adminTabPath, type AdminTab as TabId, type AdminSessionUser } from '#shared/admin-routing'
 import type { PublicCmsPayload } from '../../composables/useCms'
+import { TECH_STACK_PRESETS, getTechLogo } from '~/utils/techStackLogo'
 
 definePageMeta({
   layout: false,
@@ -2846,10 +2939,75 @@ function openTestimonialModal(item?: any) {
   modal.open = true
 }
 
+function parseStackTokens(): string[] {
+  return String(modal.form.stackText || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+}
+
+function hasStackToken(name: string): boolean {
+  const target = name.toLowerCase()
+  return parseStackTokens().some(token => token.toLowerCase() === target)
+}
+
+function toggleStackToken(name: string) {
+  const tokens = parseStackTokens()
+  const target = name.toLowerCase()
+  const idx = tokens.findIndex(token => token.toLowerCase() === target)
+  if (idx >= 0) {
+    tokens.splice(idx, 1)
+  } else {
+    tokens.push(name)
+  }
+  modal.form.stackText = tokens.join(', ')
+}
+
+const newGalleryUrl = ref('')
+
+function addGalleryUrl() {
+  const url = newGalleryUrl.value.trim()
+  if (!url) return
+  if (!Array.isArray(modal.form.gallery)) modal.form.gallery = []
+  if (!modal.form.gallery.includes(url)) {
+    modal.form.gallery.push(url)
+  }
+  newGalleryUrl.value = ''
+}
+
+function removeGalleryPhoto(idx: number) {
+  if (!Array.isArray(modal.form.gallery)) return
+  modal.form.gallery.splice(idx, 1)
+}
+
+function handleGalleryUpload(event: Event) {
+  const input = event.target as HTMLInputElement
+  const files = Array.from(input.files || [])
+  if (!files.length || busy.value) return
+
+  return runAction('Mengunggah foto galeri…', 'Gagal mengunggah foto galeri.', async () => {
+    try {
+      if (!Array.isArray(modal.form.gallery)) modal.form.gallery = []
+      for (const file of files) {
+        const body = new FormData()
+        body.append('folder', 'projects')
+        body.append('file', file)
+        const { url } = await $fetch<{ url: string }>('/api/upload', { method: 'POST', body })
+        if (url && !modal.form.gallery.includes(url)) {
+          modal.form.gallery.push(url)
+        }
+      }
+    } finally {
+      input.value = ''
+    }
+  })
+}
+
 function openProjectModal(item?: any) {
   modal.type = 'projects'
   modal.editId = item?.id || ''
   modal.title = item ? `Edit Proyek: ${item.title}` : 'Tambah Proyek Portofolio Baru'
+  newGalleryUrl.value = ''
   modal.form = {
     title: item?.title || '',
     category: item?.category || 'Web App / Enterprise',
@@ -2857,8 +3015,19 @@ function openProjectModal(item?: any) {
     icon: item?.icon || 'fa-solid fa-layer-group',
     metric: item?.metric || 'Production Ready',
     desc: item?.desc || '',
-    stackText: Array.isArray(item?.stack) ? item.stack.join(', ') : 'Nuxt 4, Tailwind CSS, Cloud Hosting',
+    stackText: Array.isArray(item?.stack) ? item.stack.join(', ') : 'Nuxt, Vue.js, Tailwind CSS',
     image: item?.image || '',
+    gallery: Array.isArray(item?.gallery) ? [...item.gallery] : [],
+    detailClient: item?.details?.client || '',
+    detailYear: item?.details?.year || '',
+    detailDuration: item?.details?.duration || '',
+    detailRole: item?.details?.role || '',
+    detailChallenge: item?.details?.challenge || '',
+    detailSolution: item?.details?.solution || '',
+    detailFeaturesText: Array.isArray(item?.details?.features) ? item.details.features.join('\n') : '',
+    detailResultsText: Array.isArray(item?.details?.results)
+      ? item.details.results.map((r: any) => `${r.value} | ${r.label}`).join('\n')
+      : '',
     demoUrl: item?.demoUrl || `https://wa.me/${settingsForm.whatsappNumber || '6285174264123'}`,
     orbGradient:
       item?.orbGradient || 'radial-gradient(circle at 30% 30%, #67e8f9 0%, #0284c7 50%, #1e3a8a 100%)',
@@ -2925,7 +3094,37 @@ function submitModal() {
 
   if (collection === 'projects') {
     payload.stack = String(payload.stackText || '').split(',').map(s => s.trim()).filter(Boolean)
+    payload.gallery = Array.isArray(payload.gallery)
+      ? [...new Set(payload.gallery.map((s: any) => String(s || '').trim()).filter(Boolean))]
+      : []
+    const features = String(payload.detailFeaturesText || '')
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean)
+    const results = String(payload.detailResultsText || '')
+      .split(/\r?\n/)
+      .map(line => line.split('|').map(s => s.trim()))
+      .filter(([val, lbl]) => Boolean(val && lbl))
+      .map(([value, label]) => ({ value, label }))
+    payload.details = {
+      client: String(payload.detailClient || '').trim(),
+      year: String(payload.detailYear || '').trim(),
+      duration: String(payload.detailDuration || '').trim(),
+      role: String(payload.detailRole || '').trim(),
+      challenge: String(payload.detailChallenge || '').trim(),
+      solution: String(payload.detailSolution || '').trim(),
+      features,
+      results
+    }
     delete payload.stackText
+    delete payload.detailClient
+    delete payload.detailYear
+    delete payload.detailDuration
+    delete payload.detailRole
+    delete payload.detailChallenge
+    delete payload.detailSolution
+    delete payload.detailFeaturesText
+    delete payload.detailResultsText
   }
 
   if (collection === 'clients') {
