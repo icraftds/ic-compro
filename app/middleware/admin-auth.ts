@@ -1,18 +1,22 @@
-export default defineNuxtRouteMiddleware(async (to) => {
-  if (to.path === '/internal/login' || to.path === '/admin/login') {
-    return
-  }
+import type { AdminSessionUser } from '#shared/admin-routing'
+
+export default defineNuxtRouteMiddleware(async (to, from) => {
+  const admin = useState<AdminSessionUser | null>('admin-user', () => null)
+  const nuxt = useNuxtApp()
+
+  if (admin.value && import.meta.client && (
+    (nuxt.isHydrating && nuxt.payload.serverRendered) ||
+    (from.path.startsWith('/internal') && from.path !== '/internal/login')
+  )) return
 
   try {
-    const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
-    const res = await $fetch<{ authenticated: boolean }>('/api/auth/me', {
-      headers
-    })
-    if (!res?.authenticated) {
-      return navigateTo('/internal/login')
-    }
+    const session = await useRequestFetch()<{ user: AdminSessionUser | null }>('/api/auth/me')
+    admin.value = session.user
   } catch {
-    return navigateTo('/internal/login')
+    admin.value = null
+  }
+
+  if (!admin.value) {
+    return navigateTo({ path: '/internal/login', query: { lanjut: to.path } })
   }
 })
-

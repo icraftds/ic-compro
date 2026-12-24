@@ -3,13 +3,17 @@ import tailwindcss from '@tailwindcss/vite'
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
-  modules: ['@vercel/analytics/nuxt'],
+  devtools: { enabled: false },
+  modules: process.env.VERCEL === '1' ? ['@vercel/analytics/nuxt'] : [],
   routeRules: {
+    '/studio': { redirect: '/' },
+    '/about': { redirect: { to: '/#about', statusCode: 301 } },
+    '/contact': { redirect: { to: '/#kontak', statusCode: 301 } },
     '/admin/login': { redirect: { to: '/internal/login', statusCode: 301 } },
     '/admin': { redirect: { to: '/internal', statusCode: 301 } },
-    '/admin/**': { redirect: { to: '/internal', statusCode: 301 } },
-    '/internal/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/admin/**': { redirect: { to: '/internal/**', statusCode: 301 } },
+    '/internal': { headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' } },
+    '/internal/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' } },
     '/api/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
   },
   runtimeConfig: {
@@ -21,13 +25,13 @@ export default defineNuxtConfig({
   devServer: {
     host: '0.0.0.0'
   },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/site.css'],
   vite: {
     plugins: [tailwindcss()]
   },
   app: {
     head: {
-      title: 'iCraft Digital Service | Web, 3D & Cloud Studio Bandung',
+      title: 'iCraft Digital Service | Jasa Website & Hosting',
       htmlAttrs: {
         lang: 'id'
       },
@@ -46,7 +50,7 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://cdnjs.cloudflare.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap'
+          href: 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Inter:wght@400..800&family=JetBrains+Mono:wght@400..500&family=Outfit:wght@400..800&display=swap'
         },
         {
           rel: 'stylesheet',

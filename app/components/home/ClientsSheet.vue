@@ -5,16 +5,16 @@
       :class="{ active: open }"
       @click="emit('close')"
     ></div>
-    <div id="ourClientSheet" ref="sheetRef" :class="{ active: open }">
-      <div class="sheet-drag-handle" @click="emit('close')"></div>
+    <div id="ourClientSheet" ref="sheetRef" :class="{ active: open }" :inert="!open" role="dialog" aria-labelledby="client-sheet-heading">
+      <button type="button" class="sheet-drag-handle" @click="emit('close')" aria-label="Tutup daftar klien"></button>
       <div class="sheet-header-box">
-        <h2>{{ settings.clientsSheetTitle || 'Dipercaya oleh Mitra & Klien Kami' }}</h2>
+        <h2 id="client-sheet-heading">{{ settings.clientsSheetTitle || 'Dipercaya oleh Mitra & Klien Kami' }}</h2>
         <p>
-          {{ settings.clientsSheetSubtitle || 'Dari BUMN transportasi terkemuka hingga korporasi dan institusi swasta, kami membangun ekosistem digital berskala enterprise dengan standar tertinggi.' }}
+          {{ settings.clientsSheetSubtitle }}
         </p>
       </div>
 
-      <div class="sheet-marquee">
+      <div v-if="clients.length" class="sheet-marquee">
         <div class="sheet-marquee-inner">
           <template v-for="setIdx in 2" :key="setIdx">
             <div class="sheet-marquee-group">
@@ -23,15 +23,17 @@
                   :is="client.url ? 'a' : 'div'"
                   v-for="client in clients"
                   :key="`${setIdx}-${passIdx}-${client.name}`"
-                  :href="client.url ? `https://${client.url}` : undefined"
+                  :href="client.url ? (`https://${client.url.replace(/^https?:\/\//, '')}`) : undefined"
                   :target="client.url ? '_blank' : undefined"
                   :rel="client.url ? 'noopener noreferrer' : undefined"
+                  :tabindex="setIdx === 1 && passIdx === 1 ? undefined : -1"
+                  :aria-hidden="setIdx !== 1 || passIdx !== 1"
                   :data-track-label="`Klien: ${client.shortName || client.name}`"
                   data-track-category="client"
                   class="sheet-logo-item"
                   :class="{ 'is-clickable': !!client.url }"
                 >
-                  <img :src="client.src" :alt="client.name" class="sheet-logo-img" />
+                  <img :src="client.src" :alt="client.name" class="sheet-logo-img" loading="lazy" decoding="async" />
                   <span class="sheet-logo-hover-name">
                     {{ client.shortName || client.name }}
                   </span>
@@ -42,7 +44,7 @@
         </div>
       </div>
 
-      <div class="sheet-bento">
+      <div v-if="testimonials.length" class="sheet-bento">
         <div
           v-for="item in testimonials"
           :key="item.author"
@@ -65,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 
 defineProps<{
   open: boolean
@@ -76,82 +78,7 @@ const emit = defineEmits<{
 }>()
 
 const sheetRef = ref<HTMLElement | null>(null)
-const { settings, clients: cmsClients, testimonials: cmsTestimonials } = useCms()
-
-interface Client {
-  name: string
-  shortName: string
-  src: string
-  url: string | null
-}
-
-const defaultClients: Client[] = [
-  {
-    name: 'PT. Kereta Api Indonesia (Persero)',
-    shortName: 'PT. Kereta Api Indonesia',
-    src: '/images/clients/kai.png',
-    url: 'kai.id'
-  },
-  {
-    name: 'PT. Bringin Karya Sejahtera',
-    shortName: 'PT. Bringin Karya Sejahtera',
-    src: '/images/clients/bks.png',
-    url: 'bks.id'
-  },
-  {
-    name: 'PT. Satu Visi Kreasi Indonesia',
-    shortName: 'PT. Satu Visi Kreasi Indonesia',
-    src: '/images/clients/savikindo.png',
-    url: 'savikindo.co.id'
-  },
-  {
-    name: 'PT. Pratama Handika Sukses',
-    shortName: 'PT. Pratama Handika Sukses',
-    src: '/images/clients/prahansu.png',
-    url: 'prahansu.com'
-  },
-  {
-    name: 'PT. Charis Perkasa Amarta',
-    shortName: 'PT. Charis Perkasa Amarta',
-    src: '/images/clients/charis.png',
-    url: null
-  }
-]
-
-const clients = computed<Client[]>(() =>
-  cmsClients.value.length > 0 ? cmsClients.value : defaultClients
-)
-
-const defaultTestimonials = [
-  {
-    large: true,
-    initial: 'S',
-    author: 'Sarah Jenkins',
-    role: 'CTO, CloudTech Solutions',
-    review:
-      'iCraft membantu kami bermigrasi dari sistem monolitik lama ke arsitektur microservices modern tanpa downtime sedikitpun. Kecepatan loading meningkat 400% dan latensi turun drastis. Kode yang mereka tulis sangat rapi layaknya standar Silicon Valley.'
-  },
-  {
-    large: false,
-    initial: 'M',
-    author: 'Michael Chen',
-    role: 'Product Lead, CreativStudio',
-    review:
-      'Desain UI/UX yang mereka hasilkan sangat luar biasa elegan dan intuitif. Konversi pengguna aktif kami meningkat 45% dalam sebulan pertama sejak peluncuran ulang aplikasi.'
-  },
-  {
-    large: false,
-    initial: 'B',
-    author: 'Budi Santoso',
-    role: 'VP of Engineering, PayNusantara',
-    review:
-      'Infrastruktur backend yang sangat cepat dan aman. Mereka memastikan integrasi payment gateway kami berjalan tanpa hambatan dengan keamanan tingkat bank.'
-  }
-]
-
-const testimonials = computed(() =>
-  cmsTestimonials.value.length > 0 ? cmsTestimonials.value : defaultTestimonials
-)
+const { settings, clients, testimonials } = useCms()
 
 defineExpose({
   sheetRef
@@ -161,10 +88,7 @@ defineExpose({
 <style scoped>
 #ourClientSheetOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
@@ -254,13 +178,15 @@ defineExpose({
   -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 
+#ourClientSheet.active .sheet-marquee-inner { animation-play-state: running; }
+
 .sheet-marquee-inner {
   display: flex;
   width: max-content;
-  animation: scroll-left 32s linear infinite;
+  animation: scroll-left 32s linear infinite paused;
 }
 
-.sheet-marquee-inner:hover {
+#ourClientSheet.active .sheet-marquee-inner:is(:hover, :focus-within) {
   animation-play-state: paused;
 }
 

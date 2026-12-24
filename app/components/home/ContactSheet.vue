@@ -2,12 +2,13 @@
   <div
     class="bs-overlay"
     :class="{ active: open }"
+    :inert="!open"
     @click.self="emit('close')"
   >
-    <div ref="containerRef" class="bs-container">
-      <div class="bs-drag" @click="emit('close')"></div>
+    <div ref="containerRef" class="bs-container" role="dialog" aria-labelledby="contact-sheet-heading">
+      <button type="button" class="bs-drag" @click="emit('close')" aria-label="Tutup formulir kontak"></button>
       <div class="bs-header">
-        <h1>Hubungi <span>Kami</span></h1>
+        <h2 id="contact-sheet-heading">Hubungi <span>Kami</span></h2>
         <p>Ada proyek luar biasa yang ingin dibangun? Mari diskusikan bersama.</p>
       </div>
       <div class="bs-content">
@@ -38,18 +39,18 @@
         </div>
         <div class="bs-form">
           <div ref="input1Ref" class="bs-input-wrapper">
-            <input v-model="form.name" type="text" class="form-control" placeholder="Nama Lengkap">
+            <input v-model="form.name" type="text" class="form-control" placeholder="Nama Lengkap" aria-label="Nama Lengkap">
             <i class="fa-solid fa-user bs-input-icon"></i>
           </div>
           <div ref="input2Ref" class="bs-input-wrapper">
-            <input v-model="form.email" type="email" class="form-control" placeholder="Alamat Email">
+            <input v-model="form.email" type="email" class="form-control" placeholder="Alamat Email" aria-label="Alamat Email">
             <i class="fa-regular fa-envelope bs-input-icon"></i>
           </div>
           <div class="bs-input-wrapper">
             <textarea
               v-model="form.message"
               class="form-control"
-              placeholder="Pesan atau detail proyek..."
+              placeholder="Pesan atau detail proyek..." aria-label="Pesan atau detail proyek"
               style="min-height: 100px; resize: none;"
             ></textarea>
             <i class="fa-regular fa-message bs-input-icon"></i>
@@ -135,10 +136,7 @@ defineExpose({
 <style scoped>
 .bs-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   background: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(8px);
   z-index: 999999;
@@ -188,13 +186,13 @@ defineExpose({
   margin-bottom: 40px;
 }
 
-.bs-header h1 {
+.bs-header h2 {
   font-size: 2.5rem;
   margin: 0 0 10px 0;
   color: #111;
 }
 
-.bs-header h1 span {
+.bs-header h2 span {
   color: #1472FF;
 }
 

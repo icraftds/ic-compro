@@ -1,7 +1,12 @@
 <template>
-  <div id="world" ref="worldRef">
+  <div
+    id="world"
+    :class="{ 'dock-only': dockedOnly, 'dock-measuring': dockedOnly && !dockReady }"
+    :style="{ '--dock-height': dockHeight ? `${dockHeight}px` : undefined }"
+  >
     <!-- 1. Background Isometric Grid & Laser Scanners — Full-viewport container so grid never clips into a box -->
     <div
+      v-if="!dockedOnly"
       v-show="scrollProgress < 0.98"
       class="grid-stage fixed inset-0 pointer-events-none z-0 overflow-hidden"
       :style="{
@@ -19,7 +24,7 @@
 
     <!-- 2. 3D iCraft Text Layer (z-[10]: sits in front of About Ice-Blue Backdrop z-[2], and right BEHIND 3D Crystal z-20!) -->
     <div
-      v-show="(heroScrollOffset ?? 0) < viewportH"
+      v-if="!dockedOnly && showWord && letters.length && (heroScrollOffset ?? 0) < viewportH"
       class="world-canvas fixed inset-0 pointer-events-none z-[10]"
       :class="{ 'is-flat-stage': scrollProgress >= 0.95 }"
       :style="{
@@ -39,7 +44,6 @@
         >
           <div
             id="text-container"
-            ref="textContainerRef"
             :class="{ 'wave-hit': isWordHit && scrollProgress < 0.05 }"
             :style="
               wordWidth
@@ -72,14 +76,14 @@
 
               <!-- Extrusion Layers (1..13, hidden once camera is front-facing so scaling is 120fps) -->
               <div
-                v-for="(layer, layerIdx) in extrusionLayers"
+                v-for="layer in sceneLayers"
                 v-show="scrollProgress < 0.94"
                 :key="layer.step"
                 class="text-layer"
                 :style="{ transform: `translateZ(${layer.z}px)` }"
               >
                 <div class="relative flex justify-center items-center w-full h-full">
-                  <span :style="metric.innerStyles[layerIdx]">{{ metric.char }}</span>
+                  <span :style="metric.innerStyles[layer.step - 1]">{{ metric.char }}</span>
                 </div>
               </div>
 
@@ -100,7 +104,7 @@
             >
               <div v-show="scrollProgress < 0.94" class="text-layer shadow-layer"></div>
               <div
-                v-for="layer in extrusionLayers"
+                v-for="layer in sceneLayers"
                 v-show="scrollProgress < 0.94"
                 :key="`logo-${layer.step}`"
                 class="text-layer"
@@ -135,18 +139,9 @@
       </div>
     </div>
 
-    <!-- 2.5 Top Navbar Full-Width Blurry Glass Backdrop (activates only once 3D rotation is complete so GPU never stalls) -->
-    <div
-      v-show="scrollProgress >= 0.94"
-      class="navbar-glass-backdrop pointer-events-none"
-      :style="{
-        opacity: Math.min(1, Math.max(0, (scrollProgress - 0.94) / 0.06))
-      }"
-    ></div>
+    <div v-if="dockHeight && scrollProgress >= 0.94" class="home-nav-frost" aria-hidden="true"></div>
 
-    <!-- 3. Interactive Morphing Layer: Scattered 3D Menu -> Top Navbar & Left Social Dock (z-30)
-         When scrollProgress >= 0.95 (.navbar-docked), 3D transforms & perspective on ancestors are removed
-         so CSS backdrop-filter: blur() on every navbar button samples the live page behind it! -->
+    <!-- Scattered menu that docks into the top navbar as the camera flattens. -->
     <div
       class="scene nav-scene pointer-events-none"
       :class="{ 'navbar-docked': scrollProgress >= 0.95 }"
@@ -165,6 +160,7 @@
         <nav
           ref="menuContainerRef"
           class="scattered-menu"
+          aria-label="Navigasi utama"
           :class="{ 'scrolling-active': scrollProgress > 0.01 && scrollProgress < 0.98 }"
           :style="{ '--thick': (1 - camP).toFixed(3) }"
         >
@@ -181,7 +177,7 @@
               :style="menuItemStyles[idx]"
             >
               <span
-                v-for="n in 6"
+                v-for="n in dockedOnly ? 0 : 6"
                 :key="n"
                 class="mi-layer"
                 :class="{ 'mi-layer-base': n === 6 }"
@@ -203,7 +199,7 @@
               @click="handleMenuClick($event, item)"
             >
               <span
-                v-for="n in 6"
+                v-for="n in dockedOnly ? 0 : 6"
                 :key="n"
                 class="mi-layer"
                 :class="{ 'mi-layer-base': n === 6 }"
@@ -214,7 +210,7 @@
             </a>
           </template>
 
-          <!-- Social Media Dock Group (Merges from scattered 3D into 1 button, expands to 4 on click) -->
+          <!-- Social Media Dock Group (Merges from scattered 3D into 1 button, expands on click) -->
           <div class="social-dock-group">
             <!-- Master Merged Social Button -->
             <button
@@ -229,6 +225,7 @@
               :style="masterSocialTriggerStyle"
               :title="isSocialExpanded ? 'Tutup Media Sosial' : 'Media Sosial (Tahan & Geser)'"
               aria-label="Media Sosial"
+              :aria-expanded="isSocialExpanded"
               @pointerdown="onSocialPointerDown"
               @pointermove="onSocialPointerMove"
               @pointerup="onSocialPointerUp"
@@ -273,12 +270,13 @@
               <span v-if="!isSocialExpanded && scrollProgress >= 0.95" class="social-tooltip">Media Sosial</span>
             </button>
 
-            <!-- 4 Social Media Buttons (Morph from scattered 3D -> Merged Anchor -> Pop out on click) -->
+            <!-- Social Media Buttons (Morph from scattered 3D -> Merged Anchor -> Pop out on click) -->
             <a
               v-for="(soc, idx) in socialItems"
               :key="soc.title"
               :href="soc.href"
               target="_blank"
+              rel="noopener noreferrer"
               class="social-item"
               :class="{
                 'wave-hit': soc.hit && scrollProgress < 0.05,
@@ -287,10 +285,12 @@
                 'is-right-dock': isSocialRightSide
               }"
               :title="soc.title"
+              :aria-label="soc.title"
+              :tabindex="scrollProgress >= 0.95 && !isSocialExpanded ? -1 : undefined"
               :style="socialItemStyles[idx]"
             >
               <span
-                v-for="n in 6"
+                v-for="n in dockedOnly ? 0 : 6"
                 :key="n"
                 class="si-layer"
                 :class="{ 'si-layer-base': n === 6 }"
@@ -317,12 +317,6 @@
               <svg v-else-if="soc.id === 'wa'" width="20" height="20" viewBox="0 0 24 24" fill="#25D366">
                 <path
                   d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
-                />
-              </svg>
-              <!-- GitHub -->
-              <svg v-else-if="soc.id === 'gh'" width="20" height="20" viewBox="0 0 24 24" fill="#333">
-                <path
-                  d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
                 />
               </svg>
               <!-- LinkedIn -->
@@ -358,7 +352,7 @@ interface MenuItemConfig {
   to?: string
   href?: string
   external?: boolean
-  action?: 'top' | 'about' | 'contact' | 'clients'
+  action?: 'top' | 'contact' | 'clients'
   // Initial scattered coordinates relative to 600x200 isometric-container
   x0: number
   y0: number
@@ -376,7 +370,7 @@ interface MenuItemConfig {
 }
 
 interface SocialItemConfig {
-  id: 'ig' | 'wa' | 'gh' | 'in'
+  id: 'ig' | 'wa' | 'in'
   title: string
   href: string
   x0: number
@@ -385,19 +379,25 @@ interface SocialItemConfig {
   hit: boolean
 }
 
-const props = defineProps<{
-  isSheetOpen: boolean
-  zoomScale: number
-  scrollProgress: number
+const props = withDefaults(defineProps<{
+  dockedOnly?: boolean
+  isSheetOpen?: boolean
+  showWord?: boolean
+  zoomScale?: number
+  scrollProgress?: number
   expandProgress?: number
   heroScrollOffset?: number
-}>()
+}>(), {
+  isSheetOpen: false,
+  showWord: false,
+  zoomScale: 1,
+  scrollProgress: 1
+})
 
 const emit = defineEmits<{
   (e: 'open-contact'): void
   (e: 'open-clients'): void
   (e: 'scroll-to-top'): void
-  (e: 'scroll-to-about'): void
   (e: 'update:zoomScale', val: number): void
   (e: 'zoom-activity'): void
 }>()
@@ -423,6 +423,13 @@ const extrusionLayers = Array.from({ length: STEPS - 1 }, (_, i) => {
 
 const viewportW = ref(1280)
 const viewportH = ref(800)
+const dockHeight = ref(0)
+const dockReady = ref(false)
+const dockTop = computed(() => viewportW.value < 768 ? 12 : 22)
+const mobileSecondRowOffset = 34
+const sceneLayers = computed(() => viewportW.value < 768
+  ? extrusionLayers.filter(layer => layer.step % 2 === 1)
+  : extrusionLayers)
 
 // Camera/menu progress: reaches 1 exactly at the 0.95 dock snap (so the 3D -> flat swap is invisible),
 // with a smootherstep ease so the tilt and pill travel accelerate and settle gently
@@ -448,7 +455,7 @@ const isoTransform = computed(() => {
 // Responsive base scale so the 3D scene & scattered buttons fit completely on mobile screens
 const baseIsoScale = computed(() => {
   if (viewportW.value < 768) {
-    return Math.min(1, Math.max(0.54, (viewportW.value - 24) / 600))
+    return Math.min(1, Math.max(0.44, (viewportW.value - 34) / 635))
   }
   if (viewportW.value < 1024) {
     return Math.min(1, (viewportW.value - 32) / 960)
@@ -491,10 +498,10 @@ const { settings } = useCms()
 // Menu items with exact original scattered positions (x0, y0, rz0) and dynamic uniform Navbar layout
 const menuItems = reactive<MenuItemConfig[]>([
   { label: 'Beranda', action: 'top', x0: -20, y0: -60, rz0: -10, measuredW: 118, navLeft: -185, navTopOffset: 0, hit: false },
-  { label: 'About', action: 'about', x0: 260, y0: 262, rz0: 8, measuredW: 102, navLeft: -51, navTopOffset: 0, hit: false },
-  { label: 'Hosting Pricing', to: '/pricing', x0: 40, y0: 222, rz0: 5, measuredW: 168, navLeft: 67, navTopOffset: 0, hit: false },
+  { label: 'Tentang', to: '/#about', x0: 260, y0: 262, rz0: 8, measuredW: 102, navLeft: -51, navTopOffset: 0, hit: false },
+  { label: 'Hosting', to: '/pricing', x0: 40, y0: 222, rz0: 5, measuredW: 168, navLeft: 67, navTopOffset: 0, hit: false },
   {
-    label: 'Portfolio',
+    label: 'Portofolio',
     to: '/portfolio',
     x0: 500,
     y0: -140,
@@ -506,16 +513,20 @@ const menuItems = reactive<MenuItemConfig[]>([
     navTopOffset: 0,
     hit: false
   },
-  { label: 'Internship', href: 'https://internship.icraftds.id/', external: true, x0: 180, y0: -90, rz0: -5, measuredW: 130, navLeft: 367, navTopOffset: 0, hit: false },
-  { label: 'Our Client', action: 'clients', x0: 560, y0: 20, rz0: -14, measuredW: 130, navLeft: 513, navTopOffset: 0, hit: false },
-  { label: 'Contact Us', action: 'contact', x0: 440, y0: 232, rz0: -8, measuredW: 136, navLeft: 659, navTopOffset: 0, hit: false }
+  { label: 'Magang', href: 'https://internship.icraftds.id/', external: true, x0: 180, y0: -90, rz0: -5, measuredW: 130, navLeft: 367, navTopOffset: 0, hit: false },
+  { label: 'Klien', action: 'clients', x0: 560, y0: 20, rz0: -14, measuredW: 130, navLeft: 513, navTopOffset: 0, hit: false },
+  { label: 'Kontak', action: 'contact', x0: 440, y0: 232, rz0: -8, measuredW: 136, navLeft: 659, navTopOffset: 0, hit: false }
 ])
+
+if (props.dockedOnly) {
+  const homeItem = menuItems.find(item => item.action === 'top')
+  if (homeItem) homeItem.to = '/'
+}
 
 // Social items with exact original scattered positions -> Left Sidebar Dock
 const socialItems = reactive<SocialItemConfig[]>([
   { id: 'ig', title: 'Instagram', href: 'https://www.instagram.com/icraft.ds/', x0: 120, y0: -120, rz0: 8, hit: false },
   { id: 'wa', title: 'WhatsApp', href: 'https://wa.me/6285174264123', x0: 260, y0: -180, rz0: -5, hit: false },
-  { id: 'gh', title: 'GitHub', href: 'https://github.com/icraftds', x0: 420, y0: -100, rz0: 12, hit: false },
   { id: 'in', title: 'LinkedIn', href: 'https://www.linkedin.com/in/icraft-digital-service-3328b83b6', x0: 190, y0: -155, rz0: -12, hit: false }
 ])
 
@@ -523,7 +534,7 @@ watch(
   settings,
   (s) => {
     if (!s) return
-    const internItem = menuItems.find(m => m.label === 'Internship')
+    const internItem = menuItems.find(m => m.label === 'Magang')
     if (internItem && s.internshipUrl) internItem.href = s.internshipUrl
 
     const ig = socialItems.find(i => i.id === 'ig')
@@ -532,9 +543,6 @@ watch(
     const wa = socialItems.find(i => i.id === 'wa')
     if (wa && s.whatsappNumber) wa.href = `https://wa.me/${s.whatsappNumber}`
 
-    const gh = socialItems.find(i => i.id === 'gh')
-    if (gh && s.githubUrl) gh.href = s.githubUrl
-
     const li = socialItems.find(i => i.id === 'in')
     if (li && s.linkedinUrl) li.href = s.linkedinUrl
   },
@@ -542,24 +550,31 @@ watch(
 )
 
 function computeNavPositions() {
+  let buttonHeight = 0
   if (menuContainerRef.value) {
     const els = menuContainerRef.value.querySelectorAll<HTMLElement>('.menu-item')
     els.forEach((el, idx) => {
       const item = menuItems[idx]
       if (item && el.offsetWidth > 0) {
         item.measuredW = el.offsetWidth
+        if (!item.rzTarget) {
+          buttonHeight = Math.max(buttonHeight, Number.parseFloat(getComputedStyle(el).height))
+        }
       }
     })
   }
 
   const isMobile = viewportW.value < 768
+  if (buttonHeight) {
+    dockHeight.value = dockTop.value + buttonHeight + (isMobile ? mobileSecondRowOffset : 0)
+  }
   if (isMobile) {
     // On mobile: arrange into 2 neat centered rows so all 7 pills fit inside 360px-430px screens
     const gap = 6
     const row1 = menuItems.slice(0, 4)
     const row2 = menuItems.slice(4)
 
-    const row1Widths = row1.map((m) => (m.rzTarget ? Math.round(14 + (m.measuredW - 14) * 0.85) : m.measuredW))
+    const row1Widths = row1.map((m) => (m.measuredW))
     const totalW1 = row1Widths.reduce((a, b) => a + b, 0) + gap * (row1.length - 1)
     let cursor1 = 300 - totalW1 / 2
     row1.forEach((m, idx) => {
@@ -572,7 +587,7 @@ function computeNavPositions() {
     let cursor2 = 300 - totalW2 / 2
     row2.forEach((m) => {
       m.navLeft = cursor2
-      m.navTopOffset = 34
+      m.navTopOffset = mobileSecondRowOffset
       cursor2 += m.measuredW + gap
     })
     return
@@ -599,14 +614,13 @@ function getMenuItemStyle(item: MenuItemConfig, _idx: number): Record<string, st
   const p = camP.value
   const isMobile = viewportW.value < 768
   const targetX = item.navLeft
-  const baseTop = isMobile ? 12 : 22
-  const targetY = 100 - viewportH.value / 2 + baseTop + item.navTopOffset
+  const targetY = 100 - viewportH.value / 2 + dockTop.value + item.navTopOffset
   // On mobile, pull initial scattered x0 closer to center (250) so buttons never touch or clip screen edges in 3D view
-  const startX = isMobile ? 250 + (item.x0 - 250) * 0.72 : item.x0
+  const startX = isMobile ? 241 + (item.x0 - 250) * 0.7 : item.x0
   const x = startX + (targetX - startX) * p
   const y = item.y0 + (targetY - item.y0) * p
   // On mobile, use a gentler 22deg tilt on Portfolio so it doesn't collide with Row 2
-  const targetRz = item.rzTarget ? (isMobile ? 22 : item.rzTarget) : 0
+  const targetRz = isMobile ? 0 : (item.rzTarget || 0)
   const rz = item.rz0 + (targetRz - item.rz0) * p
   // On mobile, boost button scale in 3D mode (1.32x) so text is crisp, then smoothly shrink to 1.0x in navbar mode
   const btnScale = isMobile ? (1 + 0.32 * (1 - p)).toFixed(3) : '1'
@@ -834,17 +848,15 @@ function getSocialItemStyle(soc: SocialItemConfig, idx: number): Record<string, 
           : 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease'
       }
     } else {
-      // Expanded: 4 buttons pop out around the trigger button (smartly avoiding screen top/bottom edges)
+      // Keep the three links clear of the screen edges when the dock is dragged.
       const step = isMobile ? 42 : 52
-      let offsets: number[]
-      if (screenY < step * 2 + 16) {
-        offsets = [step, step * 2, step * 3, step * 4]
-      } else if (screenY > viewportH.value - btnSize - step * 2 - 16) {
-        offsets = [-step * 4, -step * 3, -step * 2, -step]
-      } else {
-        offsets = [-step * 2, -step, step, step * 2]
-      }
-      const expY = anchorY + (offsets[idx] ?? 0)
+      const availableAbove = screenY - 16
+      const availableBelow = viewportH.value - btnSize - screenY - 16
+      const slots = availableAbove < step ? [1, 2, 3]
+        : availableBelow < step ? [-3, -2, -1]
+        : availableBelow < step * 2 ? [-2, -1, 1]
+        : [-1, 1, 2]
+      const expY = anchorY + (slots[idx] ?? 0) * step
       return {
         '--tx': `${anchorX.toFixed(2)}px`,
         '--ty': `${expY.toFixed(2)}px`,
@@ -884,14 +896,11 @@ function handleMenuClick(e: MouseEvent, item: MenuItemConfig) {
   e.preventDefault()
   if (item.action === 'contact') emit('open-contact')
   else if (item.action === 'clients') emit('open-clients')
-  else if (item.action === 'about') emit('scroll-to-about')
   else if (item.action === 'top') emit('scroll-to-top')
 }
 
-const worldRef = ref<HTMLElement | null>(null)
 const scannerHRef = ref<HTMLElement | null>(null)
 const scannerVRef = ref<HTMLElement | null>(null)
-const textContainerRef = ref<HTMLElement | null>(null)
 const menuContainerRef = ref<HTMLElement | null>(null)
 
 const letters = ref<LetterMetric[]>([])
@@ -967,6 +976,11 @@ let scanX = -0.1
 let gridH = 0
 let gridW = 0
 let scannerRafId: number | null = null
+let lastScanTime = 0
+let sceneMounted = false
+let dockRevealFrame: number | null = null
+let motionPreference: MediaQueryList | undefined
+const sceneInteractive = computed(() => !props.isSheetOpen && props.scrollProgress < 0.05)
 let zoomRafId: number | null = null
 let targetScale = 1.0
 let currentScale = 1.0
@@ -1027,17 +1041,22 @@ function measureAndInit() {
   logoScanX = containerLeft + totalW - 300
 }
 
-function updateScanners() {
-  // Completely stop RAF loop when bottom sheet is open or when user is scrolling into 2D mode
-  if (props.isSheetOpen || props.scrollProgress >= 0.05) {
+function updateScanners(now: number) {
+  if (!sceneInteractive.value || document.hidden || motionPreference?.matches) {
     scannerRafId = null
     return
   }
 
-  scanY += 0.0012
+  const elapsed = lastScanTime ? now - lastScanTime : 1000 / 60
+  if (viewportW.value < 768 && lastScanTime && elapsed < 30) {
+    scannerRafId = requestAnimationFrame(updateScanners)
+    return
+  }
+  lastScanTime = now
+  const step = Math.min(50, elapsed) / (1000 / 60)
+  scanY += 0.0012 * step
   if (scanY > 0.85) scanY = 0.15
-
-  scanX += 0.0009
+  scanX += 0.0009 * step
   if (scanX > 0.85) scanX = 0.15
 
   if (scannerHRef.value && scannerVRef.value) {
@@ -1060,7 +1079,7 @@ function updateScanners() {
   for (let i = 0; i < menuItems.length; i++) {
     const m = menuItems[i]
     if (!m) continue
-    const startX = isMobile ? 250 + (m.x0 - 250) * 0.72 : m.x0
+    const startX = isMobile ? 241 + (m.x0 - 250) * 0.7 : m.x0
     const wx = startX - 300
     const wy = m.y0 - 100
     const hitMenuH = laserYLocal > wy - pad && laserYLocal < wy + 44 + pad
@@ -1103,14 +1122,38 @@ function updateScanners() {
   scannerRafId = requestAnimationFrame(updateScanners)
 }
 
-watch(
-  () => !props.isSheetOpen && props.scrollProgress < 0.05,
-  (active) => {
-    if (active && !scannerRafId) {
-      scannerRafId = requestAnimationFrame(updateScanners)
-    }
+function syncScanners() {
+  if (scannerRafId !== null) {
+    cancelAnimationFrame(scannerRafId)
+    scannerRafId = null
   }
-)
+  lastScanTime = 0
+  if (sceneMounted && sceneInteractive.value && !document.hidden && !motionPreference?.matches) {
+    scannerRafId = requestAnimationFrame(updateScanners)
+  }
+}
+
+function syncZoomHandlers() {
+  window.removeEventListener('wheel', handleWheelPinch)
+  window.removeEventListener('touchstart', handleTouchStart)
+  window.removeEventListener('touchmove', handleTouchMove)
+  window.removeEventListener('touchend', handleTouchEnd)
+  window.removeEventListener('touchcancel', handleTouchEnd)
+  initialPinchDistance = null
+  if (sceneMounted && sceneInteractive.value) {
+    window.addEventListener('wheel', handleWheelPinch, { passive: false })
+    window.addEventListener('touchstart', handleTouchStart, { passive: true })
+    window.addEventListener('touchmove', handleTouchMove, { passive: false })
+    window.addEventListener('touchend', handleTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true })
+  }
+}
+
+watch(sceneInteractive, () => {
+  if (!sceneMounted) return
+  syncScanners()
+  syncZoomHandlers()
+})
 
 function lerpZoom() {
   const diff = targetScale - currentScale
@@ -1175,41 +1218,96 @@ function handleTouchEnd(e: TouchEvent) {
 }
 
 onMounted(() => {
+  sceneMounted = true
   handleResize()
   window.addEventListener('resize', handleResize, { passive: true })
-  window.addEventListener('wheel', handleWheelPinch, { passive: false })
-  window.addEventListener('touchstart', handleTouchStart, { passive: true })
-  window.addEventListener('touchmove', handleTouchMove, { passive: false })
-  window.addEventListener('touchend', handleTouchEnd, { passive: true })
-
-  if (document.fonts) {
-    document.fonts.ready.then(() => {
-      measureAndInit()
-    })
-    document.fonts.addEventListener('loadingdone', () => {
-      measureAndInit()
-    })
-  }
-  setTimeout(measureAndInit, 150)
-  setTimeout(measureAndInit, 600)
-
-  scannerRafId = requestAnimationFrame(updateScanners)
   window.addEventListener('click', handleGlobalClick)
+
+  if (props.dockedOnly) {
+    dockRevealFrame = requestAnimationFrame(() => {
+      dockRevealFrame = requestAnimationFrame(() => {
+        dockRevealFrame = null
+        dockReady.value = true
+      })
+    })
+    document.fonts?.load('700 16px Fredoka').then(() => {
+      if (sceneMounted) computeNavPositions()
+    }).catch(() => {})
+  } else {
+    motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    measureAndInit()
+    document.fonts?.load('700 160px Fredoka').then(() => {
+      if (sceneMounted) measureAndInit()
+    }).catch(() => {})
+    syncScanners()
+    syncZoomHandlers()
+    motionPreference.addEventListener('change', syncScanners)
+    document.addEventListener('visibilitychange', syncScanners)
+  }
 })
 
 onUnmounted(() => {
+  sceneMounted = false
   window.removeEventListener('resize', handleResize)
-  window.removeEventListener('wheel', handleWheelPinch)
-  window.removeEventListener('touchstart', handleTouchStart)
-  window.removeEventListener('touchmove', handleTouchMove)
-  window.removeEventListener('touchend', handleTouchEnd)
   window.removeEventListener('click', handleGlobalClick)
-  if (scannerRafId) cancelAnimationFrame(scannerRafId)
-  if (zoomRafId) cancelAnimationFrame(zoomRafId)
+  motionPreference?.removeEventListener('change', syncScanners)
+  document.removeEventListener('visibilitychange', syncScanners)
+  syncScanners()
+  syncZoomHandlers()
+  if (zoomRafId !== null) cancelAnimationFrame(zoomRafId)
+  if (dockRevealFrame !== null) cancelAnimationFrame(dockRevealFrame)
 })
 </script>
 
 <style scoped>
+.dock-only { min-height: calc(var(--dock-height, 66px) + 3.5rem); }
+.dock-measuring .nav-scene, .dock-measuring .home-nav-frost { visibility: hidden; }
+.dock-measuring :is(.menu-item, .social-item, .social-master-trigger) { transition: none !important; }
+
+.dock-only .menu-item.router-link-exact-active {
+  color: #1154b4;
+  background: linear-gradient(135deg, #fff, #eaf4ff);
+}
+
+@media (max-width: 767px) {
+  .dock-only { min-height: calc(var(--dock-height, 76px) + 1rem); }
+}
+
+/* The backdrop samples the page directly, outside the isometric scene. */
+.home-nav-frost {
+  position: fixed;
+  z-index: 28;
+  inset: 0 0 auto;
+  height: calc(var(--dock-height, 66px) + clamp(1.125rem, 3vh, 1.875rem));
+  pointer-events: none;
+  background-color: rgb(235 246 255 / 0.59);
+  -webkit-backdrop-filter: blur(24px) saturate(115%);
+  backdrop-filter: blur(24px) saturate(115%);
+  --frost-fade: linear-gradient(
+    to bottom,
+    black 0%,
+    black 26%,
+    rgb(0 0 0 / 0.96) 36%,
+    rgb(0 0 0 / 0.86) 46%,
+    rgb(0 0 0 / 0.7) 56%,
+    rgb(0 0 0 / 0.51) 66%,
+    rgb(0 0 0 / 0.32) 76%,
+    rgb(0 0 0 / 0.14) 86%,
+    rgb(0 0 0 / 0.04) 94%,
+    transparent 100%
+  );
+  -webkit-mask-image: var(--frost-fade);
+  mask-image: var(--frost-fade);
+}
+
+@media (max-width: 767px) {
+  .home-nav-frost {
+    -webkit-backdrop-filter: blur(20px) saturate(115%);
+    backdrop-filter: blur(20px) saturate(115%);
+  }
+}
+
+
 .grid-stage {
   z-index: 0;
   will-change: opacity;
@@ -1265,41 +1363,6 @@ onUnmounted(() => {
   z-index: 30;
 }
 
-/* Full-width blurry glass header backdrop behind the navbar buttons, fading to 0 opacity at the bottom */
-.navbar-glass-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 138px;
-  z-index: 28;
-  background: linear-gradient(
-    180deg,
-    rgba(235, 245, 255, 0.72) 0%,
-    rgba(225, 240, 255, 0.45) 50%,
-    rgba(218, 236, 252, 0.12) 82%,
-    rgba(218, 236, 252, 0) 100%
-  );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.85) 45%,
-    rgba(0, 0, 0, 0.32) 78%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.85) 45%,
-    rgba(0, 0, 0, 0.32) 78%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  will-change: opacity;
-  contain: layout style;
-}
-
 .world-canvas.is-flat-stage .scene {
   perspective: none;
 }
@@ -1311,7 +1374,7 @@ onUnmounted(() => {
   transform-style: flat !important;
 }
 
-/* Remove 3D context & transforms on ancestors once docked so backdrop-filter: blur() on navbar pills samples the page behind them */
+/* Drop the scene transforms once the menu items reach their docked positions. */
 .nav-scene.navbar-docked {
   perspective: none !important;
   transform: none !important;

@@ -1,4 +1,5 @@
-import { asc, desc, eq, sql } from 'drizzle-orm'
+import { resolveSiteSettings } from '../../shared/cms-settings'
+import { asc, desc, eq, inArray, sql } from 'drizzle-orm'
 import { getDb, getSqlClient } from './client'
 import {
   adminUsers,
@@ -255,7 +256,7 @@ export async function seedPostgresFromData(data: CmsDatabase, options: { overwri
   })
 }
 
-export async function readAllFromPostgres(defaultSettings: SiteSettings): Promise<CmsDatabase> {
+export async function readAllFromPostgres(): Promise<CmsDatabase> {
   const db = getDb()
   const users = await db.select().from(adminUsers)
   const settingsRow = await db.select().from(siteSettings).where(eq(siteSettings.id, 'default')).limit(1)
@@ -279,7 +280,7 @@ export async function readAllFromPostgres(defaultSettings: SiteSettings): Promis
 
   return {
     adminUsers: users as AdminUser[],
-    settings: { ...defaultSettings, ...((settingsRow[0]?.data as Partial<SiteSettings>) || {}) },
+    settings: resolveSiteSettings(settingsRow[0]?.data as Partial<SiteSettings> | undefined),
     pillars: pillarRows as PillarItem[],
     strengths: strengthRows as StrengthItem[],
     team: teamRows as TeamMemberItem[],
@@ -295,7 +296,6 @@ export async function readAllFromPostgres(defaultSettings: SiteSettings): Promis
 }
 
 export async function readPublicCmsFromPostgres(
-  defaultSettings: SiteSettings,
   includeAll: boolean
 ): Promise<{
   settings: SiteSettings
@@ -436,7 +436,7 @@ export async function readPublicCmsFromPostgres(
   `
 
   const result: any = {
-    settings: { ...defaultSettings, ...((row?.settings as Partial<SiteSettings>) || {}) },
+    settings: resolveSiteSettings(row?.settings as Partial<SiteSettings> | undefined),
     pillars: row?.pillars || [],
     strengths: row?.strengths || [],
     team: row?.team || [],
@@ -481,22 +481,19 @@ export async function updatePgAdmin(id: string, patch: Partial<AdminUser>): Prom
   return (updated as AdminUser) || null
 }
 
-export async function updatePgSettings(defaultSettings: SiteSettings, patch: Partial<SiteSettings>): Promise<SiteSettings> {
+export async function updatePgSettings(patch: Partial<SiteSettings>): Promise<SiteSettings> {
   const db = getDb()
-  const existing = await db.select().from(siteSettings).where(eq(siteSettings.id, 'default')).limit(1)
-  const merged = {
-    ...defaultSettings,
-    ...((existing[0]?.data as Partial<SiteSettings>) || {}),
-    ...patch
-  }
-  await db
+  const updatedAt = new Date().toISOString()
+  const [row] = await db
     .insert(siteSettings)
-    .values({ id: 'default', data: merged, updatedAt: new Date().toISOString() })
+    .values({ id: 'default', data: patch, updatedAt })
     .onConflictDoUpdate({
       target: siteSettings.id,
-      set: { data: merged, updatedAt: new Date().toISOString() }
+      set: { data: sql`${siteSettings.data} || excluded.data`, updatedAt }
     })
-  return merged
+    .returning({ data: siteSettings.data })
+  if (!row) throw new Error('Site settings were not saved.')
+  return resolveSiteSettings(row.data as Partial<SiteSettings>)
 }
 
 export async function createPgCollectionItem(
@@ -505,8 +502,8 @@ export async function createPgCollectionItem(
 ): Promise<Record<string, any>> {
   const db = getDb()
   const table = COLLECTION_TABLE_MAP[collection] as any
-  const existing = await db.select({ orderIndex: table.orderIndex }).from(table)
-  const maxOrder = existing.reduce((max: number, row: any) => Math.max(max, Number(row.orderIndex) || 0), 0)
+  const existing = await db.select({ maxOrder: sql<number>`coalesce(max(${table.orderIndex}), 0)` }).from(table)
+  const maxOrder = existing[0]?.maxOrder ?? 0
 
   const clean = sanitizeCollectionRow(collection, {
     ...item,
@@ -549,16 +546,15 @@ export async function reorderPgCollectionItems(
 ): Promise<Array<Record<string, any>>> {
   const db = getDb()
   const table = COLLECTION_TABLE_MAP[collection] as any
-  await db.transaction(async (tx) => {
-    for (let idx = 0; idx < ids.length; idx += 1) {
-      const id = ids[idx]
-      if (id) {
-        await tx.update(table).set({ orderIndex: idx + 1 }).where(eq(table.id, id))
-      }
+  return db.transaction(async (tx) => {
+    if (ids.length) {
+      const positions = ids.map((id, index) => sql`when ${id} then ${index + 1}::integer`)
+      await tx.update(table)
+        .set({ orderIndex: sql`case ${table.id} ${sql.join(positions, sql` `)} else ${table.orderIndex} end` })
+        .where(inArray(table.id, ids))
     }
+    return await tx.select().from(table).orderBy(asc(table.orderIndex), asc(table.id)) as Array<Record<string, any>>
   })
-  const rows = await db.select().from(table).orderBy(asc(table.orderIndex))
-  return rows as Array<Record<string, any>>
 }
 
 export async function createPgMessage(msg: ContactMessageItem): Promise<ContactMessageItem> {

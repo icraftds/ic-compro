@@ -1,17 +1,20 @@
 # iCraft Digital Service
 
-> iCraft Digital Service (PT Nirmala Kreasi Bersama) adalah studio teknologi kreatif di Bandung, Indonesia. Kami membangun pengalaman web 3D interaktif, aplikasi skala enterprise, dan infrastruktur cloud, serta menyediakan layanan hosting dan deployment untuk bisnis, instansi, startup, dan tugas akhir mahasiswa.
+> iCraft Digital Service (PT Nirmala Kreasi Bersama) di Bandung menyediakan jasa pembuatan website, aplikasi, dan sistem digital, layanan hosting dan deployment, iklan digital, serta Mobile Device Management (MDM).
 
-Bahasa utama situs: Indonesia (id). Tagline: "Crafting The Unseen".
+Bahasa utama situs: Indonesia (id).
 
 ## Halaman utama
 
-- [Beranda](https://icraftds.id/): pengenalan studio dengan scene 3D isometrik, navigasi ke seluruh layanan.
-- [Tentang Kami](https://icraftds.id/about): visi, pilar iCraft, dan gambaran studio.
+- [Beranda](https://icraftds.id/): ringkasan layanan pembuatan website, aplikasi, sistem digital, dan hosting.
+- [Tentang Kami](https://icraftds.id/#about): profil perusahaan, tim, dan akses ke layanan utama.
 - [Portofolio](https://icraftds.id/portfolio): studi kasus aplikasi web, dashboard IoT, dan platform korporasi untuk instansi, UMKM, startup, dan riset akademik.
-- [Hosting & Deployment](https://icraftds.id/pricing): paket hosting dan deployment website untuk tugas skripsi, mahasiswa, dan tim.
+- [Hosting & Deployment](https://icraftds.id/pricing): layanan hosting serta deployment untuk bisnis dan proyek.
 - [Portal Ekosistem](https://icraftds.id/portal): akses ke produk dan layanan dalam ekosistem iCraft.DS.
 - [Buy Us a Coffee](https://icraftds.id/buyuscoffee): dukungan sukarela untuk tim.
+
+- [Layanan](https://icraftds.id/services): pengembangan, hosting, iklan digital, dan MDM.
+- [Hubungi Kami](https://icraftds.id/#kontak): kontak dan formulir pesan.
 
 ## Ekosistem produk
 

@@ -1,10 +1,13 @@
-import { defineEventHandler, getQuery } from 'h3'
+import { defineEventHandler, getQuery, setResponseHeader } from 'h3'
 import { getPublicCmsSnapshot } from '../../utils/db'
-import { getAdminSession } from '../../utils/auth'
+import { requireAdminAuth } from '../../utils/auth'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const isAll = query.all === '1' || query.all === 'true'
-  const includeAll = Boolean(isAll && getAdminSession(event))
-  return getPublicCmsSnapshot(includeAll)
+  if (isAll) {
+    setResponseHeader(event, 'Cache-Control', 'private, no-store')
+    requireAdminAuth(event)
+  }
+  return getPublicCmsSnapshot(isAll)
 })

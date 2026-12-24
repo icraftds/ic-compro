@@ -1,5 +1,5 @@
 <template>
-  <div class="pricing-page relative max-w-[1320px] mx-auto px-5 md:px-10 pt-[110px] pb-24 z-10">
+  <div class="pricing-page icraft-frame icraft-page relative z-10">
     <!-- Giant Watermark Editorial Typography -->
     <div class="watermark-text select-none pointer-events-none" aria-hidden="true">
       HOSTING
@@ -10,51 +10,40 @@
       <div class="lg:col-span-7">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-tag mb-4">
           <span class="w-2 h-2 rounded-full bg-[#00d2ff] animate-pulse"></span>
-          <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">{{ settings.pricingBadge || 'Cloud Deployment Service' }}</span>
+          <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">{{ settings.pricingBadge }}</span>
         </div>
-        <h1 class="text-4xl sm:text-5xl md:text-[3.6rem] leading-[1.08] tracking-tight text-slate-900 mb-4 font-semibold">
-          {{ settings.pricingTitleLine1 || 'Hosting Web' }}
-          <span class="block font-light text-slate-600/95 pl-3 md:pl-8">
-            <em class="font-serif not-italic text-[#1472FF]/85">&amp;</em> {{ settings.pricingTitleLine2 || 'Tugas Skripsi' }}
-          </span>
+        <h1 data-motion-intro class="text-4xl sm:text-5xl md:text-[3.6rem] leading-[1.08] tracking-tight text-slate-900 mb-4 font-semibold">
+          {{ settings.pricingTitleLine1 }}
+          <span class="block font-light text-slate-600/95">{{ settings.pricingTitleLine2 }}</span>
         </h1>
         <p class="text-slate-600 text-sm md:text-base max-w-[520px] leading-relaxed">
-          {{ settings.pricingSubtitle || 'Solusi deployment website anti ribet buat mahasiswa & tim. Fokus ke kodingan atau laporan sidang aja, urusan server, domain, & online biar engineer kami yang handle.' }}
+          {{ settings.pricingSubtitle }}
         </p>
       </div>
 
-      <!-- Right Floating Glass Trust Pill & Uptime Stat -->
-      <div class="lg:col-span-5 flex flex-col lg:items-end justify-end gap-4">
-        <div class="avatar-glass-pill">
-          <div class="flex -space-x-2.5">
-            <div class="avatar-circle bg-gradient-to-br from-sky-400 to-blue-600">M</div>
-            <div class="avatar-circle bg-gradient-to-br from-cyan-400 to-teal-600">D</div>
-            <div class="avatar-circle bg-gradient-to-br from-indigo-400 to-blue-700">A</div>
-            <div class="avatar-circle bg-gradient-to-br from-blue-500 to-sky-300">K</div>
-          </div>
-          <div class="text-sm text-slate-700 pl-3 pr-2">
-            <span class="text-slate-500 font-medium">Mahasiswa terbantu</span>
-            <strong class="ml-1.5 text-slate-900 font-bold">+320</strong>
-          </div>
+      <div class="lg:col-span-5 flex flex-col lg:items-end gap-3">
+        <div class="flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
+          <span class="glass-chip">Domain &amp; SSL</span>
+          <span class="glass-chip">Hosting aplikasi</span>
+          <span class="glass-chip">Bantuan deployment</span>
         </div>
-
-        <div class="flex items-center gap-3 text-xs font-semibold text-slate-600">
-          <span class="glass-chip"><i class="fa-solid fa-bolt text-[#1472FF] mr-1"></i> Instant SSL</span>
-          <span class="glass-chip"><i class="fa-solid fa-server text-[#1472FF] mr-1"></i> NVMe Cloud</span>
-          <span class="glass-chip"><i class="fa-solid fa-headset text-[#1472FF] mr-1"></i> Full Support</span>
-        </div>
+        <a :href="whatsapp('Halo iCraft, saya ingin berdiskusi tentang hosting dan deployment.')" class="hosting-cta"
+          target="_blank" rel="noopener noreferrer">Konsultasi hosting <span aria-hidden="true">›</span></a>
       </div>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════════
          ANTI-MAINSTREAM GLASS & STEPPED CUTOUT PRICING CARDS
          ═══════════════════════════════════════════════════════════════════ -->
-    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch mb-20">
-      <template v-for="(plan, idx) in displayPlans" :key="plan.title">
+    <p v-if="!pricing.length" class="glass-pricing-card relative z-10 p-6 mb-8" role="status">
+      {{ pending ? 'Memuat paket…' : error ? 'Paket belum bisa dimuat. Hubungi tim iCraft untuk informasi harga.' : 'Hubungi tim iCraft untuk penawaran hosting.' }}
+    </p>
+    <div v-else class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch mb-12">
+      <template v-for="(plan, idx) in pricing" :key="plan.id">
         <!-- POPULAR PLAN: Anti-Mainstream Stepped Pedestal Cutout Card -->
         <div
           v-if="plan.popular"
-          class="lg:col-span-4 stepped-pricing-wrapper flex flex-col"
+          class="lg:col-span-4 stepped-pricing-wrapper flex flex-col" data-motion-reveal
         >
           <!-- Top-Left Raised Pedestal with 3D Glowing Orb -->
           <div class="stepped-pricing-tab">
@@ -82,11 +71,11 @@
                   {{ plan.badge || 'Full Managed • Sidang Ready' }}
                 </span>
                 <a
-                  :href="plan.ctaLink"
+                  :href="plan.ctaLink || whatsapp(`Halo iCraft, saya ingin bertanya tentang ${plan.title}.`)"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="corner-circle-btn static-btn"
-                  :aria-label="plan.ctaText"
+                  :aria-label="plan.ctaText || plan.title"
                 >
                   <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
                 </a>
@@ -100,11 +89,11 @@
               </p>
 
               <!-- Highlighted Price Box -->
-              <div class="popular-price-box p-4 rounded-2xl mb-6 flex items-baseline justify-between">
+              <div class="popular-price-box p-4 rounded-2xl mb-6 flex flex-wrap items-baseline gap-2 justify-between">
                 <div class="flex items-baseline gap-1.5">
                   <span class="text-xs font-bold uppercase tracking-wider text-[#1472FF]">Rp</span>
                   <span class="text-5xl font-semibold tracking-tight text-slate-900">{{ plan.price }}</span>
-                  <span class="text-xs text-slate-500 font-medium">/ project</span>
+                  <span class="text-xs text-slate-500 font-medium">{{ plan.period || '/ proyek' }}</span>
                 </div>
                 <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#1472FF]/10 text-[#1472FF]">
                   TERIMA BERES
@@ -135,13 +124,13 @@
             </div>
 
             <a
-              :href="plan.ctaLink"
+              :href="plan.ctaLink || whatsapp(`Halo iCraft, saya ingin bertanya tentang ${plan.title}.`)"
               target="_blank"
               rel="noopener noreferrer"
               class="btn-cobalt-full group"
               :data-track-label="`Pricing: ${plan.title}`"
             >
-              <span>{{ plan.ctaText }}</span>
+              <span>{{ plan.ctaText || 'Pilih paket' }}</span>
               <span class="btn-cobalt-circle group-hover:translate-x-0.5">
                 <i class="fa-solid fa-chevron-right text-xs"></i>
               </span>
@@ -152,18 +141,18 @@
         <!-- STANDARD / HIGH-SPEC PLAN: Sculpted Translucent Frosted or Notched Glass Card -->
         <div
           v-else
-          class="lg:col-span-4 p-7 md:p-8 flex flex-col justify-between"
+          class="lg:col-span-4 p-7 md:p-8 flex flex-col justify-between" data-motion-reveal
           :class="idx === 0 ? 'glass-pricing-card' : 'notched-pricing-card'"
         >
           <div>
-            <div class="flex items-start justify-between gap-4 mb-6">
+            <div class="flex items-start justify-between gap-3 mb-5">
               <div class="glass-emblem-box">
                 <i
                   :class="idx === 0 ? 'fa-solid fa-cloud-arrow-up' : 'fa-solid fa-microchip'"
                   class="text-xl text-white"
                 ></i>
               </div>
-              <a :href="plan.ctaLink" target="_blank" rel="noopener noreferrer" class="corner-circle-btn" :aria-label="plan.ctaText">
+              <a :href="plan.ctaLink || whatsapp(`Halo iCraft, saya ingin bertanya tentang ${plan.title}.`)" target="_blank" rel="noopener noreferrer" class="corner-circle-btn" :aria-label="plan.ctaText || plan.title">
                 <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
               </a>
             </div>
@@ -177,10 +166,10 @@
             </p>
 
             <!-- Big Editorial Price -->
-            <div class="price-glass-box p-4 rounded-2xl mb-6 flex items-baseline gap-1.5">
+            <div class="price-glass-box p-4 rounded-2xl mb-6 flex flex-wrap items-baseline gap-1.5">
               <span class="text-xs font-bold uppercase tracking-wider text-[#1472FF]">Rp</span>
               <span class="text-4xl md:text-5xl font-light tracking-tight text-slate-900">{{ plan.price }}</span>
-              <span class="text-xs text-slate-500 font-medium">/ project</span>
+              <span class="text-xs text-slate-500 font-medium">{{ plan.period || '/ proyek' }}</span>
             </div>
 
             <ul class="space-y-3.5 mb-8">
@@ -206,8 +195,8 @@
             </div>
           </div>
 
-          <a :href="plan.ctaLink" target="_blank" rel="noopener noreferrer" class="btn-frost-full" :data-track-label="`Pricing: ${plan.title}`">
-            <span>{{ plan.ctaText }}</span>
+          <a :href="plan.ctaLink || whatsapp(`Halo iCraft, saya ingin bertanya tentang ${plan.title}.`)" target="_blank" rel="noopener noreferrer" class="btn-frost-full" :data-track-label="`Pricing: ${plan.title}`">
+            <span>{{ plan.ctaText || 'Pilih paket' }}</span>
             <i class="fa-solid fa-arrow-right text-xs"></i>
           </a>
         </div>
@@ -217,13 +206,13 @@
     <!-- ═══════════════════════════════════════════════════════════════════
          BOTTOM GLASS HIGHLIGHTS BENTO (GARANSI & WORKFLOW)
          ═══════════════════════════════════════════════════════════════════ -->
-    <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4">
       <div class="glass-pricing-card p-6 flex items-center gap-4">
         <div class="w-12 h-12 rounded-2xl bg-white/65 border border-white flex items-center justify-center text-[#1472FF] text-lg shrink-0">
           <i class="fa-solid fa-wrench"></i>
         </div>
         <div>
-          <h3 class="font-bold text-slate-900 text-sm md:text-base">Dibantu Fix Error Deploy</h3>
+          <h3 class="font-bold text-slate-900 text-sm md:text-base">Bantuan deployment</h3>
           <p class="text-xs text-slate-600 leading-relaxed mt-0.5">
             Database gagal konek atau path error di server? Kami perbaiki sampai jalan.
           </p>
@@ -235,7 +224,7 @@
           <i class="fa-solid fa-lock"></i>
         </div>
         <div>
-          <h3 class="font-bold text-slate-900 text-sm md:text-base">Free Auto SSL (HTTPS)</h3>
+          <h3 class="font-bold text-slate-900 text-sm md:text-base">SSL untuk HTTPS</h3>
           <p class="text-xs text-slate-600 leading-relaxed mt-0.5">
             Semua domain &amp; subdomain otomatis terproteksi sertifikat keamanan HTTPS.
           </p>
@@ -247,7 +236,7 @@
           <i class="fa-brands fa-whatsapp"></i>
         </div>
         <div>
-          <h3 class="font-bold text-slate-900 text-sm md:text-base">Konsultasi Langsung</h3>
+          <h3 class="font-bold text-slate-900 text-sm md:text-base">Konsultasi hosting</h3>
           <p class="text-xs text-slate-600 leading-relaxed mt-0.5">
             Pendampingan via chat personal hingga sesi presentasi / sidang selesai.
           </p>
@@ -258,90 +247,22 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({
-  layout: 'subpage'
-})
+definePageMeta({ layout: 'subpage' })
 
 usePageSeo({
-  title: 'Jasa Hosting & Deployment — iCraft',
-  description:
-    'Paket hosting dan deployment website untuk tugas skripsi, mahasiswa, dan tim. Server, domain, dan online ditangani engineer iCraft.'
+  title: 'Layanan Hosting & Deployment Website — iCraft',
+  description: 'Hosting dan deployment untuk website bisnis, aplikasi, dan proyek akademik. Konsultasikan server, domain, dan SSL dengan iCraft.'
 })
 
-interface Feature {
-  text: string
-  included: boolean
-}
-
-interface Plan {
-  title: string
-  badge?: string
-  price: string
-  description: string
-  popular: boolean
-  features: Feature[]
-  note?: string
-  ctaText: string
-  ctaLink: string
-}
-
-const { settings, pricing: cmsPricing } = useCms()
-
-const planBasic: Plan = {
-  title: 'Paket Tugas Biasa',
-  price: '100rb',
-  description: 'Cocok buat ngetest online atau ngumpulin link buat tugas harian/mingguan.',
-  popular: false,
-  features: [
-    { text: 'Shared Hosting Server', included: true },
-    { text: 'Subdomain Gratis', included: true },
-    { text: 'Tanpa perbaikan error coding', included: false },
-    { text: 'Support standar (Non-prioritas)', included: false }
-  ],
-  note: '',
-  ctaText: 'Pilih Paket Basic',
-  ctaLink: 'https://wa.me/6285174264123?text=Halo%20iCraft,%20saya%20ingin%20pesan%20Paket%20Tugas%20Biasa%20(100rb)'
-}
-
-const planPopular: Plan = {
-  title: 'Terima Beres (Skripsi)',
-  price: '200rb',
-  description: 'Aman buat presentasi sidang! Dibantu sampai aplikasi online 100% dan lancar jaya.',
-  popular: true,
-  features: [
-    { text: 'Layanan Jasa Hosting s/d Jadi', included: true },
-    { text: 'Domain Custom (.my.id / .biz.id)', included: true },
-    { text: 'Error coding saat hosting dibenerin full', included: true },
-    { text: 'Konsultasi & Support via PC s/d sidang', included: true }
-  ],
-  note: '*Domain selain .my.id / .biz.id akan dikenakan biaya tambahan sesuai harga domain di pasaran.',
-  ctaText: 'Pesan Sekarang (PC)',
-  ctaLink: 'https://wa.me/6285174264123?text=Halo%20iCraft,%20saya%20ingin%20pesan%20Paket%20Terima%20Beres%20Skripsi%20(200rb)'
-}
-
-const planTeam: Plan = {
-  title: 'Tugas Kelompok (Tim)',
-  price: '350rb',
-  description: 'Buat tugas besar (Tubes) kelompok yang butuh resource server agak gede.',
-  popular: false,
-  features: [
-    { text: 'Hosting Server Spesifikasi Tinggi', included: true },
-    { text: 'Domain Custom (.my.id/.biz.id/.xyz)', included: true },
-    { text: 'Optimasi Database & Source Code Backend', included: true },
-    { text: 'Free Maintenance Server s/d Dapet Nilai', included: true }
-  ],
-  note: '',
-  ctaText: 'Pilih Paket Tim',
-  ctaLink: 'https://wa.me/6285174264123?text=Halo%20iCraft,%20saya%20ingin%20pesan%20Paket%20Tugas%20Kelompok%20(350rb)'
-}
-
-const defaultPlans: Plan[] = [planBasic, planPopular, planTeam]
-const displayPlans = computed<Plan[]>(() =>
-  cmsPricing.value.length > 0 ? cmsPricing.value : defaultPlans
-)
+const { settings, pricing, pending, error } = useCms()
+const whatsapp = useWhatsApp()
 </script>
 
 <style scoped>
+.pricing-page h1 { overflow-wrap: anywhere; }
+.hosting-cta { display: inline-flex; align-items: center; gap: .5rem; width: fit-content; border-radius: 999px; background: #1262dd; color: white; padding: .6rem 1rem; font-weight: 650; }
+.hosting-cta:hover { background: #0e4fb6; }
+
 /* Giant Watermark Editorial Typography */
 .watermark-text {
   position: absolute;

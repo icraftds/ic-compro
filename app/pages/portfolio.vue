@@ -1,5 +1,5 @@
 <template>
-  <div class="portfolio-page relative max-w-[1320px] mx-auto px-5 md:px-10 pt-[110px] pb-24 z-10">
+  <div class="portfolio-page icraft-frame icraft-page relative z-10">
     <!-- Giant Watermark Editorial Typography -->
     <div class="watermark-text select-none pointer-events-none" aria-hidden="true">
       PORTFOLIO
@@ -10,16 +10,14 @@
       <div class="lg:col-span-7">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-tag mb-4">
           <span class="w-2 h-2 rounded-full bg-[#00d2ff] animate-pulse"></span>
-          <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">{{ settings.portfolioBadge || 'Selected Case Studies' }}</span>
+          <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">{{ settings.portfolioBadge }}</span>
         </div>
-        <h1 class="text-4xl sm:text-5xl md:text-[3.6rem] leading-[1.08] tracking-tight text-slate-900 mb-4 font-semibold">
-          {{ settings.portfolioTitleLine1 || 'Karya Digital' }}
-          <span class="block font-light text-slate-600/95 pl-3 md:pl-8">
-            <em class="font-serif not-italic text-[#1472FF]/85">&amp;</em> {{ settings.portfolioTitleLine2 || 'Ekosistem Web' }}
-          </span>
+        <h1 data-motion-intro class="text-4xl sm:text-5xl md:text-[3.6rem] leading-[1.08] tracking-tight text-slate-900 mb-4 font-semibold">
+          {{ settings.portfolioTitleLine1 }}
+          <span class="block font-light text-slate-600/95">{{ settings.portfolioTitleLine2 }}</span>
         </h1>
         <p class="text-slate-600 text-sm md:text-base max-w-[520px] leading-relaxed">
-          {{ settings.portfolioSubtitle || 'Berbagai mahakarya aplikasi web, dashboard IoT, dan platform e-commerce yang telah kami rancang untuk memajukan bisnis serta riset akademik klien kami.' }}
+          {{ settings.portfolioSubtitle }}
         </p>
       </div>
 
@@ -33,23 +31,20 @@
             <div class="avatar-circle bg-gradient-to-br from-blue-500 to-sky-300">E</div>
           </div>
           <div class="text-sm text-slate-700 pl-3 pr-2">
-            <span class="text-slate-500 font-medium">Shipped projects</span>
-            <strong class="ml-1.5 text-slate-900 font-bold">{{ shippedProjectsCount }}</strong>
+            <span class="text-slate-500 font-medium">Proyek</span>
+            <strong class="ml-1.5 text-slate-900 font-bold">{{ projects.length }}</strong>
           </div>
         </div>
 
         <!-- Interactive Frosted Filter Pills -->
         <div class="flex flex-wrap gap-2">
-          <button
-            v-for="cat in categories"
-            :key="cat"
-            type="button"
-            class="filter-glass-pill"
-            :class="{ active: activeCategory === cat }"
-            @click="activeCategory = cat"
-          >
-            {{ cat }}
-          </button>
+          <NuxtLink v-for="category in ['', ...categories]" :key="category"
+            :to="{ query: { kategori: category || undefined } }" custom v-slot="{ href, navigate }">
+            <a :href="href ?? undefined" class="filter-glass-pill"
+              :class="{ active: activeCategory === category }"
+              :aria-current="activeCategory === category ? 'true' : undefined"
+              @click="navigate">{{ category || 'Semua' }}</a>
+          </NuxtLink>
         </div>
       </div>
     </div>
@@ -57,11 +52,14 @@
     <!-- ═══════════════════════════════════════════════════════════════════
          ANTI-MAINSTREAM GLASS & STEPPED CUTOUT PORTFOLIO GRID
          ═══════════════════════════════════════════════════════════════════ -->
-    <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <p v-if="!filteredPortfolio.length" class="frosted-portfolio-card relative z-10 p-6" role="status">
+      {{ pending ? 'Memuat proyek…' : error ? 'Portofolio belum bisa dimuat.' : 'Belum ada proyek dalam kategori ini.' }}
+    </p>
+    <div v-else class="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
       <div
         v-for="(item, idx) in filteredPortfolio"
-        :key="item.title"
-        class="portfolio-item-container"
+        :key="item.id"
+        class="portfolio-item-container" data-motion-reveal
       >
         <!-- Variant A (Odd indices): Anti-Mainstream Stepped Pedestal Cutout Card -->
         <div v-if="idx % 2 === 1" class="stepped-portfolio-wrapper h-full flex flex-col">
@@ -82,11 +80,11 @@
               {{ item.category }}
             </span>
             <a
-              :href="item.demoUrl || `https://wa.me/${settings.whatsappNumber || '6285174264123'}`"
+              :href="item.demoUrl || whatsapp(`Halo iCraft, saya ingin mendiskusikan proyek seperti ${item.title}.`)"
               target="_blank"
               rel="noopener noreferrer"
               class="corner-circle-btn"
-              :title="`Diskusikan proyek serupa: ${item.title}`"
+              :title="`${item.demoUrl ? 'Buka proyek' : 'Diskusikan proyek serupa'}: ${item.title}`"
               :data-track-label="`Portfolio: ${item.title}`"
             >
               <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
@@ -103,7 +101,7 @@
                   :src="item.image"
                   :alt="item.title"
                   class="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-luminosity pointer-events-none"
-                  loading="lazy"
+                  loading="lazy" decoding="async"
                 />
                 <div class="preview-window-dots relative z-10">
                   <span></span><span></span><span></span>
@@ -140,11 +138,11 @@
                 {{ item.category }}
               </span>
               <a
-                :href="item.demoUrl || `https://wa.me/${settings.whatsappNumber || '6285174264123'}`"
+                :href="item.demoUrl || whatsapp(`Halo iCraft, saya ingin mendiskusikan proyek seperti ${item.title}.`)"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="corner-circle-btn"
-                :title="`Diskusikan proyek serupa: ${item.title}`"
+                :title="`${item.demoUrl ? 'Buka proyek' : 'Diskusikan proyek serupa'}: ${item.title}`"
                 :data-track-label="`Portfolio: ${item.title}`"
               >
                 <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
@@ -158,7 +156,7 @@
                 :src="item.image"
                 :alt="item.title"
                 class="absolute inset-0 w-full h-full object-cover opacity-55 mix-blend-luminosity pointer-events-none"
-                loading="lazy"
+                loading="lazy" decoding="async"
               />
               <div class="preview-window-dots relative z-10">
                 <span></span><span></span><span></span>
@@ -202,7 +200,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-3.5 shrink-0">
         <a
-          :href="`https://wa.me/${settings.whatsappNumber || '6285174264123'}`"
+          :href="whatsapp()"
           target="_blank"
           rel="noopener noreferrer"
           class="btn-cobalt-pill"
@@ -222,125 +220,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-
-definePageMeta({
-  layout: 'subpage'
-})
+definePageMeta({ layout: 'subpage' })
 
 usePageSeo({
-  title: 'Portofolio Karya — iCraft',
-  description:
-    'Studi kasus aplikasi web, dashboard IoT, dan platform korporasi yang dibangun iCraft untuk instansi, UMKM, startup, dan riset akademik.'
+  title: 'Portofolio Website & Aplikasi — iCraft',
+  description: 'Lihat contoh website, aplikasi, dan sistem digital yang dikembangkan iCraft Digital Service.'
 })
 
-const { settings, projects: cmsProjects } = useCms()
-
-const activeCategory = ref('Semua')
-
-interface PortfolioEntry {
-  title: string
-  category: string
-  group: string
-  icon: string
-  metric: string
-  desc: string
-  stack: string[]
-  image?: string
-  demoUrl?: string
-  orbGradient: string
-  previewBg: string
-}
-
-const defaultPortfolioItems: PortfolioEntry[] = [
-  {
-    title: 'Sistem Absensi Kampus',
-    category: 'Web App / Skripsi',
-    group: 'Skripsi & Akademik',
-    icon: 'fa-solid fa-qrcode',
-    metric: 'Real-time Geolocation',
-    desc: 'Aplikasi presensi mahasiswa berbasis QR Code dinamis dan validasi radius koordinat GPS kampus secara real-time.',
-    stack: ['Laravel', 'MySQL', 'Geolocation API', 'Tailwind'],
-    orbGradient: 'radial-gradient(circle at 30% 30%, #67e8f9 0%, #0284c7 50%, #1e3a8a 100%)',
-    previewBg: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(20, 114, 255, 0.72) 100%)'
-  },
-  {
-    title: 'Company Profile BEM',
-    category: 'Web Design / Organisasi',
-    group: 'Skripsi & Akademik',
-    icon: 'fa-solid fa-building-columns',
-    metric: '99 Lighthouse Score',
-    desc: 'Portal informasi eksekutif mahasiswa dengan sistem publikasi berita kegiatan, repositori kabinet, dan aspirasi online.',
-    stack: ['Nuxt / Vue', 'CMS', 'Responsive Glass UI'],
-    orbGradient: 'radial-gradient(circle at 30% 30%, #7dd3fc 0%, #2563eb 55%, #1e40af 100%)',
-    previewBg: 'linear-gradient(135deg, rgba(30, 58, 138, 0.85) 0%, rgba(14, 165, 233, 0.75) 100%)'
-  },
-  {
-    title: 'E-Commerce Fashion',
-    category: 'Fullstack / UMKM',
-    group: 'Bisnis & UMKM',
-    icon: 'fa-solid fa-bag-shopping',
-    metric: 'Auto Payment Gateway',
-    desc: 'Platform toko online katalog busana modern terintegrasi kalkulasi ongkir otomatis dan pembayaran QRIS / Virtual Account.',
-    stack: ['Fullstack Web', 'Midtrans', 'RajaOngkir', 'Cloud Hosting'],
-    orbGradient: 'radial-gradient(circle at 30% 30%, #a5f3fc 0%, #0d9488 55%, #115e59 100%)',
-    previewBg: 'linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(2, 132, 199, 0.78) 100%)'
-  },
-  {
-    title: 'Sistem Kasir (POS)',
-    category: 'Web App / Skripsi',
-    group: 'Bisnis & UMKM',
-    icon: 'fa-solid fa-cash-register',
-    metric: 'Multi-Outlet Sync',
-    desc: 'Sistem Point of Sale berbasis cloud dengan manajemen stok bahan baku, cetak struk thermal, dan laporan laba-rugi otomatis.',
-    stack: ['PHP / JS', 'REST API', 'Thermal Print', 'Chart.js'],
-    orbGradient: 'radial-gradient(circle at 30% 30%, #38bdf8 0%, #0066ff 55%, #1e3a8a 100%)',
-    previewBg: 'linear-gradient(135deg, rgba(23, 37, 84, 0.88) 0%, rgba(37, 99, 235, 0.75) 100%)'
-  },
-  {
-    title: 'Landing Page SaaS',
-    category: 'UI/UX Design / Startup',
-    group: 'Startup & IoT',
-    icon: 'fa-solid fa-layer-group',
-    metric: '+45% Conversion',
-    desc: 'Eksplorasi antarmuka produk SaaS dengan estetika glassmorphism, animasi mikro interaktif, dan kecepatan muat instan.',
-    stack: ['Nuxt 4', 'Tailwind CSS', '3D Motion', 'SEO Optimized'],
-    orbGradient: 'radial-gradient(circle at 30% 30%, #93c5fd 0%, #4f46e5 55%, #312e81 100%)',
-    previewBg: 'linear-gradient(135deg, rgba(30, 27, 75, 0.85) 0%, rgba(20, 114, 255, 0.75) 100%)'
-  },
-  {
-    title: 'IoT Dashboard',
-    category: 'Dashboard / Skripsi',
-    group: 'Startup & IoT',
-    icon: 'fa-solid fa-satellite-dish',
-    metric: 'WebSocket Telemetry',
-    desc: 'Panel monitoring sensor mikrokontroler (ESP32/Arduino) secara real-time dengan grafik telemetri langsung dan kontrol aktuator.',
-    stack: ['MQTT / HTTP', 'Realtime Chart', 'Node / PHP', 'ESP32'],
-    orbGradient: 'radial-gradient(circle at 30% 30%, #67e8f9 0%, #0284c7 50%, #0f172a 100%)',
-    previewBg: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(6, 182, 212, 0.75) 100%)'
-  }
-]
-
-const portfolioItems = computed<PortfolioEntry[]>(() =>
-  cmsProjects.value.length > 0 ? cmsProjects.value : defaultPortfolioItems
-)
-
-const shippedProjectsCount = computed(() => {
-  return `+${portfolioItems.value.length}`
-})
-
+const { settings, projects, pending, error } = useCms()
+const whatsapp = useWhatsApp()
+const route = useRoute()
 const categories = computed(() => {
-  const uniqueGroups = Array.from(new Set(portfolioItems.value.map(item => item.group).filter(Boolean)))
-  return ['Semua', ...uniqueGroups]
+  const groups = [...new Set(projects.value.map(project => project.group).filter(Boolean))]
+  const preferred = settings.value.portfolioCategories?.filter(group => groups.includes(group)) || []
+  return [...new Set([...preferred, ...groups])]
 })
-
-const filteredPortfolio = computed(() => {
-  if (activeCategory.value === 'Semua') return portfolioItems.value
-  return portfolioItems.value.filter((item) => item.group === activeCategory.value)
-})
+const activeCategory = computed(() => typeof route.query.kategori === 'string' ? route.query.kategori : '')
+const filteredPortfolio = computed(() => activeCategory.value
+  ? projects.value.filter(project => project.group === activeCategory.value)
+  : projects.value)
 </script>
 
 <style scoped>
+.portfolio-item-container { min-width: 0; overflow-wrap: anywhere; }
 /* Giant Watermark Editorial Typography */
 .watermark-text {
   position: absolute;

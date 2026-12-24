@@ -2,12 +2,12 @@ import { sendAnalyticsBeacon } from '../composables/useCms'
 import type { AnalyticsEventItem } from '../../server/utils/db'
 
 const PAGE_TITLES: Record<string, string> = {
-  '/': 'Beranda Utama 3D & Company Profile',
+  '/': 'Beranda iCraft Digital Service',
   '/portal': 'Portal Ekosistem (Linktree)',
   '/portfolio': 'Halaman Portofolio Karya',
   '/pricing': 'Halaman Paket Cloud Hosting',
   '/buyuscoffee': 'Halaman Buy Us Coffee',
-  '/about': 'Halaman Tentang Kami'
+  '/services': 'Layanan iCraft'
 }
 
 function inferPortalKey(href: string, text: string): { key: string; label: string; category: AnalyticsEventItem['category'] } | null {

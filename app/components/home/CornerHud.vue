@@ -8,7 +8,7 @@
 
     <!-- ═══════ TOP-LEFT: Brand Hero ═══════ -->
     <div
-      class="corner-card top-3.5 left-3.5 md:top-9 md:left-10 max-w-[175px] sm:max-w-[240px] md:max-w-[320px]"
+      class="corner-card top-3.5 left-[var(--hud-gutter)] md:top-9 max-w-[175px] sm:max-w-[240px] md:max-w-[320px]"
       :style="topCardStyle"
     >
       <div class="flex items-center gap-2 md:gap-2.5 mb-2 md:mb-3.5">
@@ -25,7 +25,7 @@
           <div class="text-[9px] md:text-[11px] text-[#1472FF] font-bold tracking-[1.2px] md:tracking-[2px] uppercase">
             {{ settings.legalName || 'PT. NIRMALA KREASI BERSAMA' }}
           </div>
-          <div class="text-[9px] md:text-[10px] text-[#94a3b8] font-['JetBrains_Mono',monospace]">
+          <div class="text-[9px] md:text-[10px] text-slate-600 font-['JetBrains_Mono',monospace]">
             {{ settings.locationShort || 'Bandung, Indonesia' }}
           </div>
         </div>
@@ -35,44 +35,9 @@
       </div>
     </div>
 
-    <!-- ═══════ TOP-RIGHT: Live Status ═══════ -->
-    <!-- <div
-      class="corner-card top-3.5 right-3.5 md:top-9 md:right-10 text-right"
-      :style="topCardStyle"
-    >
-      <div class="flex items-center justify-end gap-1.5 md:gap-2 mb-1.5 md:mb-3">
-        <span class="pulse-dot"></span>
-        <span class="font-['JetBrains_Mono',monospace] text-[8px] sm:text-[10px] md:text-[11px] text-[#22c55e] font-medium">
-          ALL SYSTEMS OPERATIONAL
-        </span>
-      </div>
-      <div
-        class="font-['JetBrains_Mono',monospace] text-base sm:text-xl md:text-[28px] font-medium text-[#0f172a] tracking-[1.5px] md:tracking-[2px] leading-none"
-      >
-        {{ currentTime }}
-      </div>
-      <div class="font-['JetBrains_Mono',monospace] text-[9px] md:text-[10px] text-[#94a3b8] mt-1 tracking-[1px]">
-        WIB (UTC+7)
-      </div>
-      <div class="stat-row justify-end">
-        <div class="stat-box">
-          <div class="stat-value" style="color: #1472FF;">
-            99.9<span class="text-xs">%</span>
-          </div>
-          <div class="stat-label">Uptime</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-value" style="color: #22c55e;">
-            42<span class="text-xs">ms</span>
-          </div>
-          <div class="stat-label">Latency</div>
-        </div>
-      </div>
-    </div> -->
-
     <!-- ═══════ BOTTOM-RIGHT: Brand + Stats ═══════ -->
     <div
-      class="corner-card hidden sm:block bottom-9 right-10 text-right"
+      class="corner-card hidden sm:block bottom-9 right-[var(--hud-gutter)] text-right"
       :style="bottomCardStyle"
     >
       <div class="text-[28px] font-bold text-[#0f172a] font-['Fredoka',sans-serif] leading-none">
@@ -107,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed } from 'vue'
 
 const { settings, projects, clients } = useCms()
 
@@ -156,29 +121,11 @@ const bottomZoomStyle = computed(() => ({
   pointerEvents: (hudOpacity.value < 0.1 ? 'none' : 'auto') as 'none' | 'auto'
 }))
 
-const currentTime = ref('00:00:00')
-let clockInterval: ReturnType<typeof setInterval> | null = null
-
-function updateClock() {
-  const now = new Date()
-  const h = String(now.getHours()).padStart(2, '0')
-  const m = String(now.getMinutes()).padStart(2, '0')
-  const s = String(now.getSeconds()).padStart(2, '0')
-  currentTime.value = `${h}:${m}:${s}`
-}
-
-onMounted(() => {
-  updateClock()
-  clockInterval = setInterval(updateClock, 1000)
-})
-
-onUnmounted(() => {
-  if (clockInterval) clearInterval(clockInterval)
-})
 </script>
 
 <style scoped>
 .corner-card {
+  --hud-gutter: clamp(1.125rem, 4vw, 2.5rem);
   position: fixed;
   z-index: 15;
   font-family: 'Fredoka', sans-serif;
@@ -286,7 +233,7 @@ onUnmounted(() => {
 
 .zoom-controls {
   position: fixed;
-  bottom: 36px;
+  bottom: 108px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;

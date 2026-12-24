@@ -1,10 +1,11 @@
 <template>
-  <div class="admin-shell min-h-screen flex flex-col lg:flex-row bg-[#eef5fc] text-slate-800">
+  <div class="admin-shell min-h-screen bg-[#eef5fc] text-slate-800">
     <!-- Toast Notification -->
     <Transition name="toast-fade">
       <div
-        v-if="toast.visible"
-        class="fixed top-5 right-5 z-[9999] px-5 py-3.5 rounded-2xl shadow-xl border flex items-center gap-3 text-xs sm:text-sm font-semibold backdrop-blur-xl"
+        v-if="toast.visible && !modal.open"
+        :role="toast.type === 'error' ? 'alert' : 'status'"
+        class="fixed top-4 inset-x-4 sm:left-auto sm:right-5 z-[9999] px-5 py-3.5 rounded-2xl shadow-xl border flex items-center gap-3 text-xs sm:text-sm font-semibold backdrop-blur-xl"
         :class="
           toast.type === 'error'
             ? 'bg-red-600/95 text-white border-red-400'
@@ -22,52 +23,65 @@
       </div>
     </Transition>
 
+    <Transition name="admin-status">
+      <div v-if="busy && !modal.open && (!loadingData || cmsLoaded)" class="admin-progress" role="status">
+        <span class="admin-spinner" aria-hidden="true"></span>
+        {{ busy }}
+      </div>
+    </Transition>
+
+    <div class="admin-workspace" :inert="modal.open" :aria-busy="Boolean(busy)">
     <!-- ═══════════════════════════════════════════════════════════════════
          LEFT SIDEBAR NAVIGATION
          ═══════════════════════════════════════════════════════════════════ -->
-    <aside class="w-full lg:w-[280px] shrink-0 bg-white/85 backdrop-blur-xl border-b lg:border-b-0 lg:border-r border-slate-200/80 flex flex-col justify-between lg:sticky lg:top-0 lg:h-screen z-30">
+    <aside class="admin-sidebar">
       <div>
         <!-- Brand Header -->
-        <div class="p-5 lg:p-6 border-b border-slate-200/70 flex items-center justify-between">
+        <div class="admin-brand p-5 lg:p-6 border-b border-slate-200/70 flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-[#eef5fc] border border-slate-200/80 flex items-center justify-center p-1.5 shadow-xs">
               <img src="/favicon.png" alt="iCraft.DS" class="w-full h-full object-contain" />
             </div>
             <div>
-              <div class="text-lg font-bold text-slate-900 leading-none font-['Fredoka',sans-serif]">
+              <div class="text-lg font-bold text-slate-900 leading-none">
                 iCraft<span class="text-[#1472FF]">.DS</span>
               </div>
               <div class="text-[10px] font-bold uppercase tracking-widest text-[#1472FF] mt-1">
-                Internal CMS Panel
+                Panel CMS
               </div>
             </div>
           </div>
 
-          <button
+          <button :disabled="Boolean(busy)"
             type="button"
-            class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700"
+            class="admin-menu-toggle icon-action-btn"
+            :aria-expanded="mobileMenuOpen"
+            aria-controls="admin-nav"
+            aria-label="Menu admin"
             @click="mobileMenuOpen = !mobileMenuOpen"
           >
-            <i :class="mobileMenuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars'"></i>
+            <span class="admin-menu-icon" :class="{ 'is-open': mobileMenuOpen }" aria-hidden="true"></span>
           </button>
         </div>
 
         <!-- Navigation Menu -->
         <nav
-          class="p-3.5 space-y-1 overflow-y-auto max-h-[calc(100vh-190px)]"
+          id="admin-nav"
+          :inert="Boolean(busy)"
+          aria-label="Menu admin"
+          class="admin-nav"
           :class="{ 'hidden lg:block': !mobileMenuOpen }"
         >
-          <button
+          <NuxtLink
             v-for="tab in navTabs"
             :key="tab.id"
-            type="button"
-            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer"
-            :class="
-              activeTab === tab.id
-                ? 'bg-[#1472FF] text-white shadow-md shadow-[#1472FF]/25'
-                : 'text-slate-600 hover:bg-slate-100/90 hover:text-slate-900'
-            "
-            @click="selectTab(tab.id)"
+            :to="adminTabPath(tab.id)"
+            class="admin-nav-link"
+            :class="{ 'is-current': activeTab === tab.id }"
+            :aria-disabled="Boolean(busy)"
+            :tabindex="busy ? -1 : undefined"
+            :prefetch="false"
+            @click="onTabClick"
           >
             <div class="flex items-center gap-3">
               <i :class="[tab.icon, 'w-4 text-center']"></i>
@@ -78,7 +92,7 @@
               class="px-2 py-0.5 rounded-full text-[10px] font-bold"
               :class="
                 activeTab === tab.id
-                  ? 'bg-white/25 text-white'
+                  ? 'bg-blue-100 text-blue-800'
                   : tab.id === 'messages'
                     ? 'bg-red-500 text-white'
                     : 'bg-slate-200/80 text-slate-700'
@@ -86,12 +100,12 @@
             >
               {{ tab.badge }}
             </span>
-          </button>
+          </NuxtLink>
         </nav>
       </div>
 
       <!-- Sidebar Footer: User & Quick Actions -->
-      <div class="p-4 border-t border-slate-200/70 space-y-2.5" :class="{ 'hidden lg:block': !mobileMenuOpen }">
+      <div :inert="Boolean(busy)" class="admin-sidebar-footer p-4 border-t border-slate-200/70 space-y-2.5" :class="{ 'hidden lg:block': !mobileMenuOpen }">
         <div class="px-3 py-2 rounded-xl bg-slate-100/80 flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-[#1472FF] text-white font-bold text-xs flex items-center justify-center shrink-0">
             {{ adminUser?.name?.slice(0, 2).toUpperCase() || 'AD' }}
@@ -106,12 +120,13 @@
           <NuxtLink
             to="/"
             target="_blank"
+            :inert="Boolean(busy)"
             class="px-3 py-2 rounded-xl bg-white border border-slate-200/90 hover:border-[#1472FF] text-slate-700 hover:text-[#1472FF] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
           >
             <i class="fa-solid fa-up-right-from-square text-[10px]"></i>
             <span>Lihat Web</span>
           </NuxtLink>
-          <button
+          <button :disabled="Boolean(busy)"
             type="button"
             class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             @click="handleLogout"
@@ -126,16 +141,11 @@
     <!-- ═══════════════════════════════════════════════════════════════════
          MAIN CONTENT AREA
          ═══════════════════════════════════════════════════════════════════ -->
-    <main class="flex-1 min-w-0 p-5 sm:p-8 lg:p-10 max-w-[1440px]">
+    <main class="admin-main" :data-working="busy && !modal.open ? 'true' : undefined">
       <!-- Top Action Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200/80">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200/80">
         <div>
-          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1472FF]">
-            <span>CMS Control Center</span>
-            <span>•</span>
-            <span>{{ currentTabMeta?.label }}</span>
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1 font-['Fredoka',sans-serif]">
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
             {{ currentTabMeta?.title }}
           </h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -144,13 +154,14 @@
         </div>
 
         <div class="flex items-center gap-2.5 shrink-0">
-          <button
+          <button :disabled="Boolean(busy)"
             type="button"
             class="px-4 py-2.5 rounded-xl bg-white border border-slate-200/90 hover:border-slate-300 text-slate-700 text-xs font-semibold inline-flex items-center gap-2 shadow-2xs cursor-pointer"
             @click="loadAllCmsData"
           >
-            <i class="fa-solid fa-rotate text-xs" :class="{ 'fa-spin': loadingData }"></i>
-            <span>Muat Ulang Data</span>
+            <span v-if="loadingData" class="admin-spinner admin-spinner-small" aria-hidden="true"></span>
+            <i v-else class="fa-solid fa-rotate text-xs" aria-hidden="true"></i>
+            <span>{{ loadingData ? (cmsLoaded ? 'Memuat ulang…' : 'Memuat data…') : 'Muat Ulang Data' }}</span>
           </button>
         </div>
       </div>
@@ -158,13 +169,24 @@
       <!-- ─────────────────────────────────────────────────────────────────
            TAB 1: OVERVIEW DASHBOARD
            ───────────────────────────────────────────────────────────────── -->
-      <div v-if="activeTab === 'overview'" class="space-y-8">
+      <AdminLoadingSkeleton v-if="!cmsLoaded && !cmsLoadError" :variant="skeletonVariant" label="Memuat data CMS…" />
+      <div v-else-if="!cmsLoaded" class="admin-card admin-load-error">
+        <p role="alert">Data CMS belum bisa dimuat.</p>
+        <button type="button" class="btn-secondary" :disabled="Boolean(busy)" @click="loadAllCmsData">Coba lagi</button>
+      </div>
+      <div v-else :key="activeTab" class="admin-content" :inert="Boolean(busy)">
+      <div v-if="showsAnalytics && analyticsLoaded && analyticsLoadError" class="admin-card admin-load-error mb-4">
+        <p role="alert">Analitik gagal dimuat ulang. Angka yang tampil berasal dari pemuatan terakhir.</p>
+        <button type="button" class="btn-secondary" :disabled="Boolean(busy)" @click="refreshAnalytics">Coba lagi</button>
+      </div>
+      <div v-if="activeTab === 'overview'" class="space-y-6">
         <!-- Stats Cards Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <button :disabled="Boolean(busy)"
             v-for="stat in overviewCards"
             :key="stat.label"
-            class="admin-card p-5 cursor-pointer hover:border-[#1472FF]/50 transition-all"
+            type="button"
+            class="admin-card admin-stat p-5"
             @click="selectTab(stat.tab)"
           >
             <div class="flex items-center justify-between mb-3">
@@ -173,14 +195,19 @@
               </div>
               <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kelola →</span>
             </div>
-            <div class="text-3xl font-bold text-slate-900 font-['Fredoka',sans-serif]">{{ stat.count }}</div>
+            <div class="text-3xl font-bold text-slate-900">{{ stat.count }}</div>
             <div class="text-xs font-semibold text-slate-600 mt-0.5">{{ stat.label }}</div>
-            <div class="text-[11px] text-slate-400 mt-1">{{ stat.sub }}</div>
-          </div>
+            <div class="text-xs text-slate-500 mt-1">{{ stat.sub }}</div>
+          </button>
         </div>
 
         <!-- Quick Analytics Overview Banner -->
-        <div class="admin-card p-6 bg-gradient-to-br from-white via-white to-blue-50/50 border-[#1472FF]/25">
+        <AdminLoadingSkeleton v-if="!analyticsLoaded && !analyticsLoadError" variant="analytics-summary" label="Memuat ringkasan analitik…" />
+        <div v-else-if="!analyticsLoaded" class="admin-card admin-load-error">
+          <p role="alert">Ringkasan analitik belum bisa dimuat.</p>
+          <button type="button" class="btn-secondary" :disabled="Boolean(busy)" @click="refreshAnalytics">Coba lagi</button>
+        </div>
+        <div v-else class="admin-card p-6 bg-gradient-to-br from-white via-white to-blue-50/50 border-[#1472FF]/25">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1472FF]/10 text-[#1472FF] text-[10px] font-bold uppercase tracking-wider mb-1">
@@ -190,7 +217,7 @@
               <h2 class="text-base sm:text-lg font-bold text-slate-900">Ringkasan Analitik Klik &amp; Kunjungan User</h2>
               <p class="text-xs text-slate-500">Rekap otomatis setiap tap tombol di <code>/portal</code> maupun seluruh halaman website</p>
             </div>
-            <button
+            <button :disabled="Boolean(busy)"
               type="button"
               class="px-4 py-2 rounded-xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0 shadow-sm shadow-[#1472FF]/20"
               @click="selectTab('analytics')"
@@ -203,7 +230,7 @@
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-5">
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Klik Link</div>
-              <div class="text-2xl font-bold text-slate-900 mt-1 font-['Fredoka',sans-serif]">
+              <div class="text-2xl font-bold text-slate-900 mt-1">
                 {{ analyticsData.summary?.totalClicks || 0 }}
               </div>
               <div class="text-[11px] text-emerald-600 font-semibold mt-0.5">
@@ -212,7 +239,7 @@
             </div>
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Klik dari /portal</div>
-              <div class="text-2xl font-bold text-[#1472FF] mt-1 font-['Fredoka',sans-serif]">
+              <div class="text-2xl font-bold text-[#1472FF] mt-1">
                 {{ analyticsData.summary?.portalClicks || 0 }}
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5">
@@ -221,7 +248,7 @@
             </div>
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Pageviews</div>
-              <div class="text-2xl font-bold text-slate-900 mt-1 font-['Fredoka',sans-serif]">
+              <div class="text-2xl font-bold text-slate-900 mt-1">
                 {{ analyticsData.summary?.totalPageViews || 0 }}
               </div>
               <div class="text-[11px] text-sky-600 font-semibold mt-0.5">
@@ -230,7 +257,7 @@
             </div>
             <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Klik Mobile vs Desktop</div>
-              <div class="text-2xl font-bold text-slate-900 mt-1 font-['Fredoka',sans-serif]">
+              <div class="text-2xl font-bold text-slate-900 mt-1">
                 {{ analyticsData.summary?.mobileClicks || 0 }} <span class="text-xs font-normal text-slate-400">/</span> {{ analyticsData.summary?.desktopClicks || 0 }}
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5">Mobile / Desktop taps</div>
@@ -263,7 +290,7 @@
                 <h2 class="text-base font-bold text-slate-900">Identitas Utama Perusahaan</h2>
                 <p class="text-xs text-slate-500">Data aktif yang tampil pada Hero, HUD, dan Footer website</p>
               </div>
-              <button
+              <button :disabled="Boolean(busy)"
                 type="button"
                 class="px-3.5 py-1.5 rounded-xl bg-[#1472FF]/10 text-[#1472FF] text-xs font-bold cursor-pointer hover:bg-[#1472FF] hover:text-white transition-colors"
                 @click="selectTab('settings')"
@@ -298,7 +325,7 @@
                   <h2 class="text-base font-bold text-slate-900">Pesan Masuk Terbaru</h2>
                   <p class="text-xs text-slate-500">Dari formulir Hubungi Kami</p>
                 </div>
-                <button
+                <button :disabled="Boolean(busy)"
                   type="button"
                   class="text-xs font-bold text-[#1472FF] hover:underline cursor-pointer"
                   @click="selectTab('messages')"
@@ -346,9 +373,16 @@
       <!-- ─────────────────────────────────────────────────────────────────
            TAB 1B: ANALYTICAL VIEW PER KLIK USER & TRAFFIC
            ───────────────────────────────────────────────────────────────── -->
+      <template v-else-if="activeTab === 'analytics' && !analyticsLoaded">
+        <AdminLoadingSkeleton v-if="!analyticsLoadError" variant="analytics" label="Memuat analitik…" />
+        <div v-else class="admin-card admin-load-error">
+          <p role="alert">Data analitik belum bisa dimuat.</p>
+          <button type="button" class="btn-secondary" :disabled="Boolean(busy)" @click="refreshAnalytics">Coba lagi</button>
+        </div>
+      </template>
       <div v-else-if="activeTab === 'analytics'" class="space-y-6">
         <!-- Top KPI Summary Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="admin-card p-5 border-l-4 border-l-[#1472FF]">
             <div class="flex items-center justify-between mb-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Klik Link (All-Time)</span>
@@ -356,7 +390,7 @@
                 <i class="fa-solid fa-hand-pointer"></i>
               </div>
             </div>
-            <div class="text-3xl font-bold text-slate-900 font-['Fredoka',sans-serif]">
+            <div class="text-3xl font-bold text-slate-900">
               {{ analyticsData.summary?.totalClicks || 0 }}
             </div>
             <div class="text-xs text-emerald-600 font-semibold mt-1">
@@ -371,7 +405,7 @@
                 <i class="fa-solid fa-compass"></i>
               </div>
             </div>
-            <div class="text-3xl font-bold text-[#1472FF] font-['Fredoka',sans-serif]">
+            <div class="text-3xl font-bold text-[#1472FF]">
               {{ analyticsData.summary?.portalClicks || 0 }}
             </div>
             <div class="text-xs text-slate-500 mt-1">
@@ -386,7 +420,7 @@
                 <i class="fa-solid fa-eye"></i>
               </div>
             </div>
-            <div class="text-3xl font-bold text-slate-900 font-['Fredoka',sans-serif]">
+            <div class="text-3xl font-bold text-slate-900">
               {{ analyticsData.summary?.totalPageViews || 0 }}
             </div>
             <div class="text-xs text-indigo-600 font-semibold mt-1">
@@ -402,7 +436,7 @@
               </div>
             </div>
             <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-bold text-slate-900 font-['Fredoka',sans-serif]">
+              <span class="text-2xl font-bold text-slate-900">
                 {{ analyticsData.summary?.mobileClicks || 0 }} Mobile
               </span>
               <span class="text-xs text-slate-400">•</span>
@@ -466,10 +500,10 @@
 
             <div class="pt-3 flex items-center justify-between text-xs text-slate-500">
               <span>Data direkam otomatis via Beacon API tanpa memperlambat halaman</span>
-              <button
+              <button :disabled="Boolean(busy)"
                 type="button"
                 class="text-[#1472FF] font-bold hover:underline cursor-pointer"
-                @click="loadAnalyticsData"
+                @click="refreshAnalytics"
               >
                 <i class="fa-solid fa-rotate mr-1"></i>Refresh Grafik
               </button>
@@ -507,7 +541,7 @@
 
             <div class="pt-4 mt-4 border-t border-slate-200/70 flex items-center justify-between">
               <span class="text-[11px] text-slate-400">Ingin mereset counter dari 0?</span>
-              <button
+              <button :disabled="Boolean(busy)"
                 type="button"
                 class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer"
                 @click="resetAnalytics"
@@ -529,7 +563,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button
+              <button :disabled="Boolean(busy)"
                 v-for="src in [
                   { id: 'all', label: 'Semua Sumber' },
                   { id: '/portal', label: 'Khusus /portal' },
@@ -551,7 +585,7 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto overscroll-x-contain">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -680,20 +714,20 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label class="admin-label">Nama Singkat Brand (Footer/HUD)</label>
-              <input v-model="settingsForm.brandShort" type="text" class="admin-field" placeholder="iCraft.DS" />
+              <label for="cms-field-1" class="admin-label">Nama Singkat Brand (Footer/HUD)</label>
+              <input id="cms-field-1" v-model="settingsForm.brandShort" type="text" class="admin-field" placeholder="iCraft.DS" />
             </div>
             <div>
-              <label class="admin-label">Nama Lengkap Unit</label>
-              <input v-model="settingsForm.companyName" type="text" class="admin-field" placeholder="iCraft Digital Service" />
+              <label for="cms-field-2" class="admin-label">Nama Lengkap Unit</label>
+              <input id="cms-field-2" v-model="settingsForm.companyName" type="text" class="admin-field" placeholder="iCraft Digital Service" />
             </div>
             <div>
-              <label class="admin-label">Nama Resmi PT (Badan Hukum)</label>
-              <input v-model="settingsForm.legalName" type="text" class="admin-field" placeholder="PT. NIRMALA KREASI BERSAMA" />
+              <label for="cms-field-3" class="admin-label">Nama Resmi PT (Badan Hukum)</label>
+              <input id="cms-field-3" v-model="settingsForm.legalName" type="text" class="admin-field" placeholder="PT. NIRMALA KREASI BERSAMA" />
             </div>
             <div>
-              <label class="admin-label">Tagline Utama</label>
-              <input v-model="settingsForm.tagline" type="text" class="admin-field" placeholder="CRAFTING THE UNSEEN" />
+              <label for="cms-field-4" class="admin-label">Tagline Utama</label>
+              <input id="cms-field-4" v-model="settingsForm.tagline" type="text" class="admin-field" placeholder="CRAFTING THE UNSEEN" />
             </div>
           </div>
         </div>
@@ -710,53 +744,53 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div class="md:col-span-2">
-              <label class="admin-label">Deskripsi Utama Perusahaan (Footer &amp; Profil Singkat)</label>
-              <textarea v-model="settingsForm.heroLead" rows="3" class="admin-field"></textarea>
+              <label for="cms-field-5" class="admin-label">Deskripsi untuk halaman Tentang</label>
+              <textarea id="cms-field-5" v-model="settingsForm.heroLead" rows="3" class="admin-field"></textarea>
             </div>
 
             <div>
-              <label class="admin-label">Judul Visi Perusahaan</label>
-              <input v-model="settingsForm.visionTitle" type="text" class="admin-field" />
+              <label for="cms-field-6" class="admin-label">Judul Visi Perusahaan</label>
+              <input id="cms-field-6" v-model="settingsForm.visionTitle" type="text" class="admin-field" />
             </div>
             <div>
-              <label class="admin-label">Lokasi Singkat (HUD &amp; Footer)</label>
-              <input v-model="settingsForm.locationShort" type="text" class="admin-field" placeholder="Bandung, Indonesia" />
+              <label for="cms-field-7" class="admin-label">Lokasi Singkat (HUD &amp; Footer)</label>
+              <input id="cms-field-7" v-model="settingsForm.locationShort" type="text" class="admin-field" placeholder="Bandung, Indonesia" />
             </div>
 
             <div>
-              <label class="admin-label">Paragraf Visi 1</label>
-              <textarea v-model="settingsForm.visionP1" rows="3" class="admin-field"></textarea>
+              <label for="cms-field-8" class="admin-label">Paragraf Visi 1</label>
+              <textarea id="cms-field-8" v-model="settingsForm.visionP1" rows="3" class="admin-field"></textarea>
             </div>
             <div>
-              <label class="admin-label">Paragraf Visi 2</label>
-              <textarea v-model="settingsForm.visionP2" rows="3" class="admin-field"></textarea>
+              <label for="cms-field-9" class="admin-label">Paragraf Visi 2</label>
+              <textarea id="cms-field-9" v-model="settingsForm.visionP2" rows="3" class="admin-field"></textarea>
             </div>
           </div>
 
           <div class="grid grid-cols-2 md:grid-cols-6 gap-3 pt-3 border-t border-slate-200/70">
             <div>
-              <label class="admin-label">Stat 1 (Angka)</label>
-              <input v-model="settingsForm.stat1Value" type="text" class="admin-field" />
+              <label for="cms-field-10" class="admin-label">Stat 1 (Angka)</label>
+              <input id="cms-field-10" v-model="settingsForm.stat1Value" type="text" class="admin-field" />
             </div>
             <div>
-              <label class="admin-label">Stat 1 (Label)</label>
-              <input v-model="settingsForm.stat1Label" type="text" class="admin-field" />
+              <label for="cms-field-11" class="admin-label">Stat 1 (Label)</label>
+              <input id="cms-field-11" v-model="settingsForm.stat1Label" type="text" class="admin-field" />
             </div>
             <div>
-              <label class="admin-label">Stat 2 (Angka)</label>
-              <input v-model="settingsForm.stat2Value" type="text" class="admin-field" />
+              <label for="cms-field-12" class="admin-label">Stat 2 (Angka)</label>
+              <input id="cms-field-12" v-model="settingsForm.stat2Value" type="text" class="admin-field" />
             </div>
             <div>
-              <label class="admin-label">Stat 2 (Label)</label>
-              <input v-model="settingsForm.stat2Label" type="text" class="admin-field" />
+              <label for="cms-field-13" class="admin-label">Stat 2 (Label)</label>
+              <input id="cms-field-13" v-model="settingsForm.stat2Label" type="text" class="admin-field" />
             </div>
             <div>
-              <label class="admin-label">Stat 3 (Angka)</label>
-              <input v-model="settingsForm.stat3Value" type="text" class="admin-field" />
+              <label for="cms-field-14" class="admin-label">Stat 3 (Angka)</label>
+              <input id="cms-field-14" v-model="settingsForm.stat3Value" type="text" class="admin-field" />
             </div>
             <div>
-              <label class="admin-label">Stat 3 (Label)</label>
-              <input v-model="settingsForm.stat3Label" type="text" class="admin-field" />
+              <label for="cms-field-15" class="admin-label">Stat 3 (Label)</label>
+              <input id="cms-field-15" v-model="settingsForm.stat3Label" type="text" class="admin-field" />
             </div>
           </div>
         </div>
@@ -773,61 +807,61 @@
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div>
-              <label class="admin-label">Email Resmi</label>
-              <input v-model="settingsForm.email" type="email" class="admin-field" />
+              <label for="cms-field-16" class="admin-label">Email Resmi</label>
+              <input id="cms-field-16" v-model="settingsForm.email" type="email" class="admin-field" />
             </div>
             <div>
-              <label class="admin-label">Nomor Telepon / WA (Tampilan)</label>
-              <input v-model="settingsForm.phoneDisplay" type="text" class="admin-field" placeholder="+62 851-7426-4123" />
+              <label for="cms-field-17" class="admin-label">Nomor Telepon / WA (Tampilan)</label>
+              <input id="cms-field-17" v-model="settingsForm.phoneDisplay" type="text" class="admin-field" placeholder="+62 851-7426-4123" />
             </div>
             <div>
-              <label class="admin-label">Nomor WhatsApp (Format 628... untuk Link API)</label>
-              <input v-model="settingsForm.whatsappNumber" type="text" class="admin-field" placeholder="6285174264123" />
+              <label for="cms-field-18" class="admin-label">Nomor WhatsApp (Format 628... untuk Link API)</label>
+              <input id="cms-field-18" v-model="settingsForm.whatsappNumber" type="text" class="admin-field" placeholder="6285174264123" />
             </div>
           </div>
 
           <div class="mb-4">
-            <label class="admin-label">Alamat Lengkap Kantor</label>
-            <textarea v-model="settingsForm.address" rows="2" class="admin-field"></textarea>
+            <label for="cms-field-19" class="admin-label">Alamat Lengkap Kantor</label>
+            <textarea id="cms-field-19" v-model="settingsForm.address" rows="2" class="admin-field"></textarea>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
             <div>
-              <label class="admin-label">URL Instagram</label>
-              <input v-model="settingsForm.instagramUrl" type="text" class="admin-field" />
+              <label for="cms-field-20" class="admin-label">URL Instagram</label>
+              <input id="cms-field-20" v-model="settingsForm.instagramUrl" type="text" class="admin-field" />
             </div>
             <div>
-              <label class="admin-label">URL TikTok</label>
-              <input v-model="settingsForm.tiktokUrl" type="text" class="admin-field" placeholder="https://www.tiktok.com/@icraft.digital" />
+              <label for="cms-field-21" class="admin-label">URL TikTok</label>
+              <input id="cms-field-21" v-model="settingsForm.tiktokUrl" type="text" class="admin-field" placeholder="https://www.tiktok.com/@icraft.digital" />
             </div>
             <div>
-              <label class="admin-label">URL LinkedIn</label>
-              <input v-model="settingsForm.linkedinUrl" type="text" class="admin-field" />
+              <label for="cms-field-22" class="admin-label">URL LinkedIn</label>
+              <input id="cms-field-22" v-model="settingsForm.linkedinUrl" type="text" class="admin-field" />
             </div>
             <div>
-              <label class="admin-label">URL GitHub</label>
-              <input v-model="settingsForm.githubUrl" type="text" class="admin-field" />
+              <label for="cms-field-23" class="admin-label">URL GitHub</label>
+              <input id="cms-field-23" v-model="settingsForm.githubUrl" type="text" class="admin-field" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div>
-              <label class="admin-label">URL iC-Game Z (Portal Ekosistem)</label>
-              <input v-model="settingsForm.gamezUrl" type="text" class="admin-field" placeholder="https://gamez.icraftds.id" />
+              <label for="cms-field-24" class="admin-label">URL iC-Game Z (Portal Ekosistem)</label>
+              <input id="cms-field-24" v-model="settingsForm.gamezUrl" type="text" class="admin-field" placeholder="https://gamez.icraftds.id" />
             </div>
             <div>
-              <label class="admin-label">URL iC-Market (Portal Ekosistem)</label>
-              <input v-model="settingsForm.marketUrl" type="text" class="admin-field" placeholder="https://market.icraftds.id" />
+              <label for="cms-field-25" class="admin-label">URL iC-Market (Portal Ekosistem)</label>
+              <input id="cms-field-25" v-model="settingsForm.marketUrl" type="text" class="admin-field" placeholder="https://market.icraftds.id" />
             </div>
             <div>
-              <label class="admin-label">URL iC-Internship (Portal Ekosistem)</label>
-              <input v-model="settingsForm.internshipUrl" type="text" class="admin-field" placeholder="https://internship.icraftds.id" />
+              <label for="cms-field-26" class="admin-label">URL iC-Internship (Portal Ekosistem)</label>
+              <input id="cms-field-26" v-model="settingsForm.internshipUrl" type="text" class="admin-field" placeholder="https://internship.icraftds.id" />
             </div>
           </div>
 
           <div>
-            <label class="admin-label">Teks Hak Cipta (Copyright Footer)</label>
-            <input v-model="settingsForm.copyrightText" type="text" class="admin-field" />
+            <label for="cms-field-27" class="admin-label">Teks Hak Cipta (Copyright Footer)</label>
+            <input id="cms-field-27" v-model="settingsForm.copyrightText" type="text" class="admin-field" />
           </div>
         </div>
 
@@ -843,72 +877,86 @@
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div>
-              <label class="admin-label">Badge Hero About</label>
-              <input v-model="settingsForm.heroBadge" type="text" class="admin-field" placeholder="Crafting the Unseen" />
+              <label for="cms-field-28" class="admin-label">Badge Hero About</label>
+              <input id="cms-field-28" v-model="settingsForm.heroBadge" type="text" class="admin-field" placeholder="Crafting the Unseen" />
             </div>
             <div>
-              <label class="admin-label">Judul Hero Baris 1</label>
-              <input v-model="settingsForm.heroTitleLine1" type="text" class="admin-field" placeholder="Arsitektur Perangkat Lunak" />
+              <label for="cms-field-29" class="admin-label">Judul Hero Baris 1</label>
+              <input id="cms-field-29" v-model="settingsForm.heroTitleLine1" type="text" class="admin-field" placeholder="Jasa pembuatan website" />
             </div>
             <div>
-              <label class="admin-label">Judul Hero Baris 2 (Italic)</label>
-              <input v-model="settingsForm.heroTitleLine2" type="text" class="admin-field" placeholder="Ekosistem Digital" />
+              <label for="cms-field-30" class="admin-label">Judul Hero Baris 2</label>
+              <input id="cms-field-30" v-model="settingsForm.heroTitleLine2" type="text" class="admin-field" placeholder="dan layanan hosting" />
             </div>
             <div class="md:col-span-2">
-              <label class="admin-label">Deskripsi Hero Stage</label>
-              <textarea v-model="settingsForm.heroDescription" rows="2" class="admin-field"></textarea>
+              <label for="cms-field-31" class="admin-label">Deskripsi Beranda</label>
+              <textarea id="cms-field-31" v-model="settingsForm.heroDescription" rows="2" class="admin-field"></textarea>
             </div>
             <div>
-              <label class="admin-label">Angka Mitra Aktif (Bento Pill)</label>
-              <input v-model="settingsForm.activePartnersStat" type="text" class="admin-field" placeholder="12+ Instansi" />
+              <label for="cms-field-32" class="admin-label">Angka Mitra Aktif (Bento Pill)</label>
+              <input id="cms-field-32" v-model="settingsForm.activePartnersStat" type="text" class="admin-field" placeholder="12+ Instansi" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200/70 mb-4">
             <div>
-              <label class="admin-label">Kartu Bento 1 (Judul)</label>
-              <input v-model="settingsForm.card1Title" type="text" class="admin-field" />
-              <label class="admin-label mt-2">Kartu Bento 1 (Deskripsi)</label>
-              <textarea v-model="settingsForm.card1Desc" rows="2" class="admin-field"></textarea>
+              <label for="cms-field-33" class="admin-label">Kartu Bento 1 (Judul)</label>
+              <input id="cms-field-33" v-model="settingsForm.card1Title" type="text" class="admin-field" />
+              <label for="cms-field-34" class="admin-label mt-2">Kartu Bento 1 (Deskripsi)</label>
+              <textarea id="cms-field-34" v-model="settingsForm.card1Desc" rows="2" class="admin-field"></textarea>
             </div>
             <div>
-              <label class="admin-label">Kartu Bento 2 (Judul)</label>
-              <input v-model="settingsForm.card2Title" type="text" class="admin-field" />
-              <label class="admin-label mt-2">Kartu Bento 2 (Deskripsi)</label>
-              <textarea v-model="settingsForm.card2Desc" rows="2" class="admin-field"></textarea>
+              <label for="cms-field-35" class="admin-label">Kartu Bento 2 (Judul)</label>
+              <input id="cms-field-35" v-model="settingsForm.card2Title" type="text" class="admin-field" />
+              <label for="cms-field-36" class="admin-label mt-2">Kartu Bento 2 (Deskripsi)</label>
+              <textarea id="cms-field-36" v-model="settingsForm.card2Desc" rows="2" class="admin-field"></textarea>
             </div>
             <div>
-              <label class="admin-label">Kartu Bento 3 (Angka Uptime)</label>
-              <input v-model="settingsForm.uptimeStat" type="text" class="admin-field" placeholder="99.9%" />
-              <label class="admin-label mt-2">Subjudul HUD 3D Kanan Bawah</label>
-              <input v-model="settingsForm.hudSubtitle" type="text" class="admin-field" />
+              <label for="cms-field-37" class="admin-label">Kartu Bento 3 (Angka Uptime)</label>
+              <input id="cms-field-37" v-model="settingsForm.uptimeStat" type="text" class="admin-field" placeholder="99.9%" />
+              <label for="cms-field-38" class="admin-label mt-2">Subjudul HUD 3D Kanan Bawah</label>
+              <input id="cms-field-38" v-model="settingsForm.hudSubtitle" type="text" class="admin-field" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t border-slate-200/70">
             <div>
-              <label class="admin-label">HUD Stat Proyek</label>
-              <input v-model="settingsForm.projectsStat" type="text" class="admin-field" placeholder="40+" />
+              <label for="cms-field-39" class="admin-label">HUD Stat Proyek</label>
+              <input id="cms-field-39" v-model="settingsForm.projectsStat" type="text" class="admin-field" placeholder="40+" />
             </div>
             <div>
-              <label class="admin-label">HUD Stat Klien</label>
-              <input v-model="settingsForm.clientsStat" type="text" class="admin-field" placeholder="10+" />
+              <label for="cms-field-40" class="admin-label">HUD Stat Klien</label>
+              <input id="cms-field-40" v-model="settingsForm.clientsStat" type="text" class="admin-field" placeholder="10+" />
             </div>
             <div>
-              <label class="admin-label">Judul Halaman Portofolio</label>
-              <input v-model="settingsForm.portfolioTitleLine1" type="text" class="admin-field" placeholder="Portofolio" />
+              <label for="cms-field-41" class="admin-label">Judul Halaman Portofolio</label>
+              <input id="cms-field-41" v-model="settingsForm.portfolioTitleLine1" type="text" class="admin-field" placeholder="Portofolio" />
             </div>
             <div>
-              <label class="admin-label">Judul Halaman Pricing</label>
-              <input v-model="settingsForm.pricingTitleLine1" type="text" class="admin-field" placeholder="Hosting Web" />
+              <label for="cms-field-42" class="admin-label">Judul Halaman Pricing</label>
+              <input id="cms-field-42" v-model="settingsForm.pricingTitleLine1" type="text" class="admin-field" placeholder="Hosting Web" />
             </div>
           </div>
         </div>
 
+        <section class="admin-card p-6">
+          <h2 class="text-base font-bold text-slate-900 mb-4">Teks halaman publik</h2>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label><span class="admin-label">Deskripsi footer</span><textarea v-model="settingsForm.footerBio" rows="3" class="admin-field"></textarea></label>
+            <label><span class="admin-label">Judul ajakan kontak</span><input v-model="settingsForm.ctaTitle" type="text" class="admin-field" /></label>
+            <label><span class="admin-label">Deskripsi ajakan kontak</span><textarea v-model="settingsForm.ctaDesc" rows="2" class="admin-field"></textarea></label>
+            <label><span class="admin-label">Judul portofolio baris 2</span><input v-model="settingsForm.portfolioTitleLine2" type="text" class="admin-field" /></label>
+            <label><span class="admin-label">Deskripsi portofolio</span><textarea v-model="settingsForm.portfolioSubtitle" rows="2" class="admin-field"></textarea></label>
+            <label><span class="admin-label">Judul hosting baris 2</span><input v-model="settingsForm.pricingTitleLine2" type="text" class="admin-field" /></label>
+            <label><span class="admin-label">Deskripsi halaman hosting</span><textarea v-model="settingsForm.pricingSubtitle" rows="2" class="admin-field"></textarea></label>
+            <label><span class="admin-label">URL halaman dukungan</span><input v-model="settingsForm.buyMeACoffeeUrl" type="text" class="admin-field" /></label>
+          </div>
+        </section>
+
         <div class="flex justify-end">
           <button
             type="submit"
-            :disabled="savingSettings"
+            :disabled="Boolean(busy)"
             class="px-6 py-3 rounded-2xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#1472FF]/25 inline-flex items-center gap-2 cursor-pointer"
           >
             <i v-if="savingSettings" class="fa-solid fa-circle-notch fa-spin"></i>
@@ -929,7 +977,7 @@
               <h2 class="text-lg font-bold text-slate-900">Pilar Komitmen iCraft (I-C-R-A-F-T)</h2>
               <p class="text-xs text-slate-500">Daftar pilar nilai utama perusahaan yang tampil di halaman Tentang Kami.</p>
             </div>
-            <button
+            <button :disabled="Boolean(busy)"
               type="button"
               class="px-4 py-2.5 rounded-xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0"
               @click="openPillarModal()"
@@ -939,12 +987,14 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <p v-if="!pillarsList.length" class="admin-empty">Belum ada pilar.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4" v-if="pillarsList.length">
             <div
               v-for="(item, idx) in pillarsList"
               :key="item.id"
-              class="p-4 rounded-2xl border transition-all flex flex-col justify-between"
-              :class="item.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-100/70 border-slate-200/50 opacity-60'"
+              :data-pending-item="isPendingItem('pillars', item.id) || undefined"
+              class="admin-item"
+              :class="item.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-50 border-slate-200'"
             >
               <div>
                 <div class="flex items-center justify-between gap-2 mb-2.5">
@@ -959,49 +1009,50 @@
                   </div>
                   <div class="flex items-center gap-1">
                     <button
-                      type="button"
+                      type="button" aria-label="Geser lebih awal"
                       class="icon-action-btn"
-                      :disabled="idx === 0"
+                      :disabled="Boolean(busy) || (idx === 0)"
                       title="Geser Naik"
                       @click="moveItem('pillars', idx, -1)"
                     >
-                      <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                      <span class="admin-chevron points-up" aria-hidden="true"></span>
                     </button>
                     <button
-                      type="button"
+                      type="button" aria-label="Geser lebih akhir"
                       class="icon-action-btn"
-                      :disabled="idx === pillarsList.length - 1"
+                      :disabled="Boolean(busy) || (idx === pillarsList.length - 1)"
                       title="Geser Turun"
                       @click="moveItem('pillars', idx, 1)"
                     >
-                      <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                      <span class="admin-chevron points-down" aria-hidden="true"></span>
                     </button>
                   </div>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed mb-4">{{ item.desc }}</p>
               </div>
 
-              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <button
+              <div class="admin-card-actions">
+                <button :disabled="Boolean(busy)"
                   type="button"
-                  class="font-semibold cursor-pointer"
-                  :class="item.isActive ? 'text-emerald-600' : 'text-slate-400'"
+                  class="admin-visibility"
+                  :class="{ 'is-active': item.isActive }"
+                  :aria-pressed="item.isActive"
                   @click="toggleItemActive('pillars', item)"
                 >
                   <i :class="item.isActive ? 'fa-solid fa-eye mr-1' : 'fa-solid fa-eye-slash mr-1'"></i>
                   {{ item.isActive ? 'Aktif' : 'Disembunyikan' }}
                 </button>
                 <div class="flex items-center gap-2">
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-[#1472FF] hover:underline font-semibold cursor-pointer"
+                    class="admin-row-action"
                     @click="openPillarModal(item)"
                   >
                     Edit
                   </button>
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-red-500 hover:underline font-semibold cursor-pointer"
+                    class="admin-row-action admin-row-danger"
                     @click="deleteCollectionItem('pillars', item.id, item.title)"
                   >
                     Hapus
@@ -1019,7 +1070,7 @@
               <h2 class="text-lg font-bold text-slate-900">Keunggulan Teknis (Core Strengths)</h2>
               <p class="text-xs text-slate-500">Kartu kapsul kaca berisi keunggulan teknis dan layanan iCraft.</p>
             </div>
-            <button
+            <button :disabled="Boolean(busy)"
               type="button"
               class="px-4 py-2.5 rounded-xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0"
               @click="openStrengthModal()"
@@ -1029,12 +1080,14 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <p v-if="!strengthsList.length" class="admin-empty">Belum ada keunggulan.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" v-if="strengthsList.length">
             <div
               v-for="(item, idx) in strengthsList"
               :key="item.id"
-              class="p-4 rounded-2xl border transition-all flex flex-col justify-between"
-              :class="item.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-100/70 border-slate-200/50 opacity-60'"
+              :data-pending-item="isPendingItem('strengths', item.id) || undefined"
+              class="admin-item"
+              :class="item.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-50 border-slate-200'"
             >
               <div>
                 <div class="flex items-center justify-between mb-3">
@@ -1049,26 +1102,27 @@
                 <p class="text-xs text-slate-600 leading-relaxed mb-4">{{ item.desc }}</p>
               </div>
 
-              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <button
+              <div class="admin-card-actions">
+                <button :disabled="Boolean(busy)"
                   type="button"
-                  class="font-semibold cursor-pointer"
-                  :class="item.isActive ? 'text-emerald-600' : 'text-slate-400'"
+                  class="admin-visibility"
+                  :class="{ 'is-active': item.isActive }"
+                  :aria-pressed="item.isActive"
                   @click="toggleItemActive('strengths', item)"
                 >
                   {{ item.isActive ? 'Aktif' : 'Nonaktif' }}
                 </button>
                 <div class="flex items-center gap-2">
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-[#1472FF] hover:underline font-semibold cursor-pointer"
+                    class="admin-row-action"
                     @click="openStrengthModal(item)"
                   >
                     Edit
                   </button>
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-red-500 hover:underline font-semibold cursor-pointer"
+                    class="admin-row-action admin-row-danger"
                     @click="deleteCollectionItem('strengths', item.id, item.title)"
                   >
                     Hapus
@@ -1092,7 +1146,7 @@
                 Kelola foto profil atau unggah ID Card 3D resmi (rasio 662×1024), jabatan, bio, dan keahlian tiap anggota tim.
               </p>
             </div>
-            <button
+            <button :disabled="Boolean(busy)"
               type="button"
               class="px-4 py-2.5 rounded-xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0"
               @click="openTeamModal()"
@@ -1102,12 +1156,14 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          <p v-if="!teamList.length" class="admin-empty">Belum ada anggota tim.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5" v-if="teamList.length">
             <div
               v-for="(member, idx) in teamList"
               :key="member.id"
-              class="rounded-2xl border overflow-hidden flex flex-col justify-between transition-all"
-              :class="member.isActive ? 'bg-white border-slate-200/90 shadow-xs' : 'bg-slate-100/70 border-slate-200/50 opacity-60'"
+              :data-pending-item="isPendingItem('team', member.id) || undefined"
+              class="admin-item admin-item-with-preview"
+              :class="member.isActive ? 'bg-white border-slate-200/90 shadow-xs' : 'bg-slate-50 border-slate-200'"
             >
               <div>
                 <!-- Preview Stage -->
@@ -1146,22 +1202,22 @@
                   <!-- Order Arrows -->
                   <div class="absolute top-3 right-3 flex items-center gap-1">
                     <button
-                      type="button"
+                      type="button" aria-label="Geser lebih awal"
                       class="w-7 h-7 rounded-lg bg-white/90 hover:bg-white text-slate-700 flex items-center justify-center shadow-xs cursor-pointer disabled:opacity-40"
-                      :disabled="idx === 0"
+                      :disabled="Boolean(busy) || (idx === 0)"
                       title="Geser Kiri/Naik"
                       @click="moveItem('team', idx, -1)"
                     >
-                      <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                      <span class="admin-chevron points-left" aria-hidden="true"></span>
                     </button>
                     <button
-                      type="button"
+                      type="button" aria-label="Geser lebih akhir"
                       class="w-7 h-7 rounded-lg bg-white/90 hover:bg-white text-slate-700 flex items-center justify-center shadow-xs cursor-pointer disabled:opacity-40"
-                      :disabled="idx === teamList.length - 1"
+                      :disabled="Boolean(busy) || (idx === teamList.length - 1)"
                       title="Geser Kanan/Turun"
                       @click="moveItem('team', idx, 1)"
                     >
-                      <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                      <span class="admin-chevron points-right" aria-hidden="true"></span>
                     </button>
                   </div>
                 </div>
@@ -1187,26 +1243,27 @@
               </div>
 
               <div class="px-4 py-3 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-xs">
-                <button
+                <button :disabled="Boolean(busy)"
                   type="button"
-                  class="font-semibold cursor-pointer"
-                  :class="member.isActive ? 'text-emerald-600' : 'text-slate-400'"
+                  class="admin-visibility"
+                  :class="{ 'is-active': member.isActive }"
+                  :aria-pressed="member.isActive"
                   @click="toggleItemActive('team', member)"
                 >
                   <i :class="member.isActive ? 'fa-solid fa-eye mr-1' : 'fa-solid fa-eye-slash mr-1'"></i>
                   {{ member.isActive ? 'Tampil' : 'Sembunyi' }}
                 </button>
                 <div class="flex items-center gap-3">
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-[#1472FF] hover:underline font-bold cursor-pointer"
+                    class="admin-row-action"
                     @click="openTeamModal(member)"
                   >
                     Edit Detail
                   </button>
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-red-500 hover:underline font-semibold cursor-pointer"
+                    class="admin-row-action admin-row-danger"
                     @click="deleteCollectionItem('team', member.id, member.name)"
                   >
                     Hapus
@@ -1231,7 +1288,7 @@
                 Logo ditampilkan tanpa bingkai secara berjalan (marquee) dan memunculkan nama klien saat kursor diarahkan (hover).
               </p>
             </div>
-            <button
+            <button :disabled="Boolean(busy)"
               type="button"
               class="px-4 py-2.5 rounded-xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0"
               @click="openClientModal()"
@@ -1241,32 +1298,34 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <p v-if="!clientsList.length" class="admin-empty">Belum ada klien.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" v-if="clientsList.length">
             <div
               v-for="(client, idx) in clientsList"
               :key="client.id"
+              :data-pending-item="isPendingItem('clients', client.id) || undefined"
               class="p-4 rounded-2xl border flex flex-col justify-between transition-all"
-              :class="client.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-100/70 border-slate-200/50 opacity-60'"
+              :class="client.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-50 border-slate-200'"
             >
               <div>
                 <div class="h-24 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-center p-4 mb-3 relative">
                   <img :src="client.src" :alt="client.name" class="max-h-14 max-w-[160px] object-contain" />
                   <div class="absolute top-2 right-2 flex items-center gap-1">
                     <button
-                      type="button"
+                      type="button" aria-label="Geser lebih awal"
                       class="icon-action-btn"
-                      :disabled="idx === 0"
+                      :disabled="Boolean(busy) || (idx === 0)"
                       @click="moveItem('clients', idx, -1)"
                     >
-                      <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                      <span class="admin-chevron points-left" aria-hidden="true"></span>
                     </button>
                     <button
-                      type="button"
+                      type="button" aria-label="Geser lebih akhir"
                       class="icon-action-btn"
-                      :disabled="idx === clientsList.length - 1"
+                      :disabled="Boolean(busy) || (idx === clientsList.length - 1)"
                       @click="moveItem('clients', idx, 1)"
                     >
-                      <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                      <span class="admin-chevron points-right" aria-hidden="true"></span>
                     </button>
                   </div>
                 </div>
@@ -1280,25 +1339,26 @@
               </div>
 
               <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <button
+                <button :disabled="Boolean(busy)"
                   type="button"
-                  class="font-semibold cursor-pointer"
-                  :class="client.isActive ? 'text-emerald-600' : 'text-slate-400'"
+                  class="admin-visibility"
+                  :class="{ 'is-active': client.isActive }"
+                  :aria-pressed="client.isActive"
                   @click="toggleItemActive('clients', client)"
                 >
                   {{ client.isActive ? 'Aktif' : 'Disembunyikan' }}
                 </button>
                 <div class="flex items-center gap-3">
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-[#1472FF] hover:underline font-bold cursor-pointer"
+                    class="admin-row-action"
                     @click="openClientModal(client)"
                   >
                     Edit
                   </button>
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-red-500 hover:underline font-semibold cursor-pointer"
+                    class="admin-row-action admin-row-danger"
                     @click="deleteCollectionItem('clients', client.id, client.name)"
                   >
                     Hapus
@@ -1316,7 +1376,7 @@
               <h2 class="text-lg font-bold text-slate-900">Ulasan &amp; Testimoni Klien</h2>
               <p class="text-xs text-slate-500">Tampil pada bento grid di dalam sheet Our Clients.</p>
             </div>
-            <button
+            <button :disabled="Boolean(busy)"
               type="button"
               class="px-4 py-2.5 rounded-xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0"
               @click="openTestimonialModal()"
@@ -1326,12 +1386,14 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <p v-if="!testimonialsList.length" class="admin-empty">Belum ada testimoni.</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" v-if="testimonialsList.length">
             <div
               v-for="item in testimonialsList"
               :key="item.id"
+              :data-pending-item="isPendingItem('testimonials', item.id) || undefined"
               class="p-5 rounded-2xl border flex flex-col justify-between"
-              :class="item.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-100/70 border-slate-200/50 opacity-60'"
+              :class="item.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-50 border-slate-200'"
             >
               <div>
                 <div class="flex items-center justify-between mb-3">
@@ -1354,26 +1416,27 @@
                 <p class="text-xs text-slate-600 italic leading-relaxed mb-4">"{{ item.review }}"</p>
               </div>
 
-              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <button
+              <div class="admin-card-actions">
+                <button :disabled="Boolean(busy)"
                   type="button"
-                  class="font-semibold cursor-pointer"
-                  :class="item.isActive ? 'text-emerald-600' : 'text-slate-400'"
+                  class="admin-visibility"
+                  :class="{ 'is-active': item.isActive }"
+                  :aria-pressed="item.isActive"
                   @click="toggleItemActive('testimonials', item)"
                 >
                   {{ item.isActive ? 'Aktif' : 'Nonaktif' }}
                 </button>
                 <div class="flex items-center gap-3">
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-[#1472FF] hover:underline font-bold cursor-pointer"
+                    class="admin-row-action"
                     @click="openTestimonialModal(item)"
                   >
                     Edit
                   </button>
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-red-500 hover:underline font-semibold cursor-pointer"
+                    class="admin-row-action admin-row-danger"
                     @click="deleteCollectionItem('testimonials', item.id, item.author)"
                   >
                     Hapus
@@ -1397,7 +1460,7 @@
                 Kelola daftar proyek di halaman <code>/portfolio</code>, lengkap dengan screenshot, kategori filter, metrik, dan tech stack.
               </p>
             </div>
-            <button
+            <button :disabled="Boolean(busy)"
               type="button"
               class="px-4 py-2.5 rounded-xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0"
               @click="openProjectModal()"
@@ -1407,12 +1470,14 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <p v-if="!projectsList.length" class="admin-empty">Belum ada proyek.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4" v-if="projectsList.length">
             <div
               v-for="(proj, idx) in projectsList"
               :key="proj.id"
-              class="rounded-2xl border overflow-hidden flex flex-col justify-between transition-all"
-              :class="proj.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-100/70 border-slate-200/50 opacity-60'"
+              :data-pending-item="isPendingItem('projects', proj.id) || undefined"
+              class="admin-item admin-item-with-preview"
+              :class="proj.isActive ? 'bg-white border-slate-200/90' : 'bg-slate-50 border-slate-200'"
             >
               <div>
                 <!-- Preview Header -->
@@ -1422,37 +1487,39 @@
                     :src="proj.image"
                     :alt="proj.title"
                     class="absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-luminosity"
+                    loading="lazy"
+                    decoding="async"
                   />
-                  <div class="relative z-10 flex items-center justify-between">
+                  <div class="relative z-10 flex items-center justify-between gap-2">
                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/90 text-[#1472FF]">
                       {{ proj.group }}
                     </span>
                     <div class="flex items-center gap-1">
                       <button
-                        type="button"
-                        class="w-7 h-7 rounded-lg bg-white/90 text-slate-700 flex items-center justify-center text-[10px] cursor-pointer disabled:opacity-40"
-                        :disabled="idx === 0"
+                        type="button" aria-label="Geser lebih awal"
+                        class="icon-action-btn"
+                        :disabled="Boolean(busy) || (idx === 0)"
                         @click="moveItem('projects', idx, -1)"
                       >
-                        <i class="fa-solid fa-chevron-left"></i>
+                        <span class="admin-chevron points-left" aria-hidden="true"></span>
                       </button>
                       <button
-                        type="button"
-                        class="w-7 h-7 rounded-lg bg-white/90 text-slate-700 flex items-center justify-center text-[10px] cursor-pointer disabled:opacity-40"
-                        :disabled="idx === projectsList.length - 1"
+                        type="button" aria-label="Geser lebih akhir"
+                        class="icon-action-btn"
+                        :disabled="Boolean(busy) || (idx === projectsList.length - 1)"
                         @click="moveItem('projects', idx, 1)"
                       >
-                        <i class="fa-solid fa-chevron-right"></i>
+                        <span class="admin-chevron points-right" aria-hidden="true"></span>
                       </button>
                     </div>
                   </div>
 
-                  <div class="relative z-10 flex items-center justify-between">
+                  <div class="relative z-10 flex items-center justify-between gap-2">
                     <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-900/75 text-white backdrop-blur-xs">
                       <i :class="proj.icon" class="mr-1 text-[#00d2ff]"></i>
                       {{ proj.metric }}
                     </span>
-                    <span class="text-[11px] font-mono text-white/80">{{ proj.category }}</span>
+                    <span class="text-[11px] font-mono text-right text-white/90">{{ proj.category }}</span>
                   </div>
                 </div>
 
@@ -1472,26 +1539,27 @@
                 </div>
               </div>
 
-              <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
-                <button
+              <div class="admin-card-actions admin-card-actions-inset">
+                <button :disabled="Boolean(busy)"
                   type="button"
-                  class="font-semibold cursor-pointer"
-                  :class="proj.isActive ? 'text-emerald-600' : 'text-slate-400'"
+                  class="admin-visibility"
+                  :class="{ 'is-active': proj.isActive }"
+                  :aria-pressed="proj.isActive"
                   @click="toggleItemActive('projects', proj)"
                 >
                   {{ proj.isActive ? 'Aktif' : 'Disembunyikan' }}
                 </button>
                 <div class="flex items-center gap-3">
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-[#1472FF] hover:underline font-bold cursor-pointer"
+                    class="admin-row-action"
                     @click="openProjectModal(proj)"
                   >
                     Edit Proyek
                   </button>
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-red-500 hover:underline font-semibold cursor-pointer"
+                    class="admin-row-action admin-row-danger"
                     @click="deleteCollectionItem('projects', proj.id, proj.title)"
                   >
                     Hapus
@@ -1515,7 +1583,7 @@
                 Kelola harga, checklist fitur (termasuk/tidak termasuk), catatan tambahan, dan tombol pemesanan WhatsApp di halaman <code>/pricing</code>.
               </p>
             </div>
-            <button
+            <button :disabled="Boolean(busy)"
               type="button"
               class="px-4 py-2.5 rounded-xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shrink-0"
               @click="openPricingModal()"
@@ -1525,10 +1593,12 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <p v-if="!pricingList.length" class="admin-empty">Belum ada paket.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5" v-if="pricingList.length">
             <div
               v-for="(plan, idx) in pricingList"
               :key="plan.id"
+              :data-pending-item="isPendingItem('pricing', plan.id) || undefined"
               class="p-5 rounded-2xl border flex flex-col justify-between transition-all"
               :class="[
                 plan.popular ? 'border-[#1472FF] bg-blue-50/20 shadow-md' : 'bg-white border-slate-200/90',
@@ -1548,20 +1618,20 @@
                       Paling Laris
                     </span>
                     <button
-                      type="button"
+                      type="button" aria-label="Geser lebih awal"
                       class="icon-action-btn"
-                      :disabled="idx === 0"
+                      :disabled="Boolean(busy) || (idx === 0)"
                       @click="moveItem('pricing', idx, -1)"
                     >
-                      <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                      <span class="admin-chevron points-left" aria-hidden="true"></span>
                     </button>
                     <button
-                      type="button"
+                      type="button" aria-label="Geser lebih akhir"
                       class="icon-action-btn"
-                      :disabled="idx === pricingList.length - 1"
+                      :disabled="Boolean(busy) || (idx === pricingList.length - 1)"
                       @click="moveItem('pricing', idx, 1)"
                     >
-                      <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                      <span class="admin-chevron points-right" aria-hidden="true"></span>
                     </button>
                   </div>
                 </div>
@@ -1599,25 +1669,26 @@
               </div>
 
               <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs">
-                <button
+                <button :disabled="Boolean(busy)"
                   type="button"
-                  class="font-semibold cursor-pointer"
-                  :class="plan.isActive ? 'text-emerald-600' : 'text-slate-400'"
+                  class="admin-visibility"
+                  :class="{ 'is-active': plan.isActive }"
+                  :aria-pressed="plan.isActive"
                   @click="toggleItemActive('pricing', plan)"
                 >
                   {{ plan.isActive ? 'Aktif' : 'Disembunyikan' }}
                 </button>
                 <div class="flex items-center gap-3">
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-[#1472FF] hover:underline font-bold cursor-pointer"
+                    class="admin-row-action"
                     @click="openPricingModal(plan)"
                   >
                     Edit Paket
                   </button>
-                  <button
+                  <button :disabled="Boolean(busy)"
                     type="button"
-                    class="text-red-500 hover:underline font-semibold cursor-pointer"
+                    class="admin-row-action admin-row-danger"
                     @click="deleteCollectionItem('pricing', plan.id, plan.title)"
                   >
                     Hapus
@@ -1642,7 +1713,7 @@
               </p>
             </div>
             <div class="flex items-center gap-2">
-              <button
+              <button :disabled="Boolean(busy)"
                 v-for="flt in ['all', 'unread', 'read']"
                 :key="flt"
                 type="button"
@@ -1667,6 +1738,7 @@
             <div
               v-for="msg in filteredMessages"
               :key="msg.id"
+              :data-pending-item="isPendingItem('messages', msg.id) || undefined"
               class="p-5 rounded-2xl border transition-all"
               :class="
                 msg.status === 'unread'
@@ -1715,7 +1787,7 @@
                     <i class="fa-solid fa-reply text-[10px]"></i>
                     <span>Balas via Email</span>
                   </a>
-                  <button
+                  <button :disabled="Boolean(busy)"
                     v-if="msg.status === 'unread'"
                     type="button"
                     class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold cursor-pointer"
@@ -1724,7 +1796,7 @@
                     <i class="fa-solid fa-check mr-1"></i>
                     Tandai Sudah Dibaca
                   </button>
-                  <button
+                  <button :disabled="Boolean(busy)"
                     v-else
                     type="button"
                     class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer"
@@ -1734,7 +1806,7 @@
                   </button>
                 </div>
 
-                <button
+                <button :disabled="Boolean(busy)"
                   type="button"
                   class="text-xs text-red-500 hover:underline font-semibold cursor-pointer"
                   @click="deleteCollectionItem('messages', msg.id, `pesan dari ${msg.name}`)"
@@ -1759,13 +1831,13 @@
           </p>
 
           <div>
-            <label class="admin-label">Nama Lengkap Admin</label>
-            <input v-model="accountForm.name" type="text" required class="admin-field" />
+            <label for="cms-field-43" class="admin-label">Nama Lengkap Admin</label>
+            <input id="cms-field-43" v-model="accountForm.name" type="text" required class="admin-field" />
           </div>
 
           <div>
-            <label class="admin-label">Email Login Admin</label>
-            <input v-model="accountForm.email" type="email" required class="admin-field" />
+            <label for="cms-field-44" class="admin-label">Email Login Admin</label>
+            <input id="cms-field-44" v-model="accountForm.email" type="email" required class="admin-field" />
           </div>
 
           <div class="pt-4 border-t border-slate-200/80">
@@ -1774,8 +1846,8 @@
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="admin-label">Password Saat Ini</label>
-                <input
+                <label for="cms-field-45" class="admin-label">Password Saat Ini</label>
+                <input id="cms-field-45"
                   v-model="accountForm.currentPassword"
                   type="password"
                   placeholder="••••••••"
@@ -1783,8 +1855,8 @@
                 />
               </div>
               <div>
-                <label class="admin-label">Password Baru</label>
-                <input
+                <label for="cms-field-46" class="admin-label">Password Baru</label>
+                <input id="cms-field-46"
                   v-model="accountForm.newPassword"
                   type="password"
                   placeholder="Minimal 6 karakter"
@@ -1797,7 +1869,7 @@
           <div class="pt-3 flex justify-end">
             <button
               type="submit"
-              :disabled="savingAccount"
+              :disabled="Boolean(busy)"
               class="px-5 py-2.5 rounded-xl bg-[#1472FF] hover:bg-[#0f5ed6] text-white text-xs font-bold cursor-pointer"
             >
               {{ savingAccount ? 'Menyimpan...' : 'Simpan Perubahan Akun' }}
@@ -1805,49 +1877,61 @@
           </div>
         </form>
       </div>
+      </div>
     </main>
+    </div>
 
     <!-- ═══════════════════════════════════════════════════════════════════
          UNIVERSAL MODAL EDITOR FOR ALL COLLECTIONS
          ═══════════════════════════════════════════════════════════════════ -->
-    <div
+    <dialog
       v-if="modal.open"
-      class="fixed inset-0 z-[999] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
-      @click.self="closeModal"
+      ref="editorDialog"
+      class="admin-dialog"
+      :data-working="busy ? 'true' : undefined"
+      aria-labelledby="editor-title"
+      @cancel.prevent="closeModal()"
+      @click.self="closeModal()"
     >
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-[680px] max-h-[90vh] overflow-y-auto p-6 sm:p-8">
-        <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-200/80">
-          <h3 class="text-lg font-bold text-slate-900 font-['Fredoka',sans-serif]">
-            {{ modal.title }}
-          </h3>
-          <button
+      <div class="admin-dialog-panel">
+        <div class="admin-dialog-header">
+          <div class="admin-dialog-title">
+            <h3 id="editor-title" class="text-lg font-bold text-slate-900">{{ modal.title }}</h3>
+            <span v-if="busy" class="admin-dialog-status" role="status">
+              <span class="admin-spinner admin-spinner-small" aria-hidden="true"></span> {{ busy }}
+            </span>
+          </div>
+          <button :disabled="Boolean(busy)"
             type="button"
-            class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
-            @click="closeModal"
+            class="icon-action-btn"
+            aria-label="Tutup editor"
+            @click="closeModal()"
           >
-            <i class="fa-solid fa-xmark text-xs"></i>
+            <span aria-hidden="true">×</span>
           </button>
         </div>
 
+        <p v-if="modalError" class="admin-dialog-error" role="alert">{{ modalError }}</p>
+        <fieldset :disabled="Boolean(busy)" :aria-busy="Boolean(busy)">
         <!-- 1. PILLAR FORM -->
         <form v-if="modal.type === 'pillars'" class="space-y-4" @submit.prevent="submitModal">
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
-              <label class="admin-label">Huruf Pilar</label>
-              <input v-model="modal.form.letter" type="text" maxlength="2" required class="admin-field font-mono font-bold text-center" placeholder="I" />
+              <label for="cms-field-47" class="admin-label">Huruf Pilar</label>
+              <input id="cms-field-47" v-model="modal.form.letter" type="text" maxlength="2" required class="admin-field font-mono font-bold text-center" placeholder="I" />
             </div>
             <div class="sm:col-span-3">
-              <label class="admin-label">Nama Pilar</label>
-              <input v-model="modal.form.title" type="text" required class="admin-field" placeholder="Innovative" />
+              <label for="cms-field-48" class="admin-label">Nama Pilar</label>
+              <input id="cms-field-48" v-model="modal.form.title" type="text" required class="admin-field" placeholder="Innovative" />
             </div>
           </div>
           <div>
-            <label class="admin-label">Deskripsi Komitmen Pilar</label>
-            <textarea v-model="modal.form.desc" rows="3" required class="admin-field"></textarea>
+            <label for="cms-field-49" class="admin-label">Deskripsi Komitmen Pilar</label>
+            <textarea id="cms-field-49" v-model="modal.form.desc" rows="3" required class="admin-field"></textarea>
           </div>
           <div class="flex justify-end gap-2 pt-3">
-            <button type="button" class="btn-secondary" @click="closeModal">Batal</button>
-            <button type="submit" class="btn-primary">Simpan Pilar</button>
+            <button :disabled="Boolean(busy)" type="button" class="btn-secondary" @click="closeModal()">Batal</button>
+            <button :disabled="Boolean(busy)" type="submit" class="btn-primary">{{ savingItem ? 'Menyimpan…' : 'Simpan Pilar' }}</button>
           </div>
         </form>
 
@@ -1855,25 +1939,25 @@
         <form v-else-if="modal.type === 'strengths'" class="space-y-4" @submit.prevent="submitModal">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="admin-label">Judul Keunggulan</label>
-              <input v-model="modal.form.title" type="text" required class="admin-field" placeholder="Ultra-Low Latency" />
+              <label for="cms-field-50" class="admin-label">Judul Keunggulan</label>
+              <input id="cms-field-50" v-model="modal.form.title" type="text" required class="admin-field" placeholder="Ultra-Low Latency" />
             </div>
             <div>
-              <label class="admin-label">Tag Kategori</label>
-              <input v-model="modal.form.tag" type="text" required class="admin-field" placeholder="Performance" />
+              <label for="cms-field-51" class="admin-label">Tag Kategori</label>
+              <input id="cms-field-51" v-model="modal.form.tag" type="text" required class="admin-field" placeholder="Performance" />
             </div>
           </div>
           <div>
-            <label class="admin-label">Class Icon FontAwesome</label>
-            <input v-model="modal.form.icon" type="text" required class="admin-field font-mono" placeholder="fa-solid fa-bolt" />
+            <label for="cms-field-52" class="admin-label">Class Icon FontAwesome</label>
+            <input id="cms-field-52" v-model="modal.form.icon" type="text" required class="admin-field font-mono" placeholder="fa-solid fa-bolt" />
           </div>
           <div>
-            <label class="admin-label">Deskripsi Keunggulan</label>
-            <textarea v-model="modal.form.desc" rows="3" required class="admin-field"></textarea>
+            <label for="cms-field-53" class="admin-label">Deskripsi Keunggulan</label>
+            <textarea id="cms-field-53" v-model="modal.form.desc" rows="3" required class="admin-field"></textarea>
           </div>
           <div class="flex justify-end gap-2 pt-3">
-            <button type="button" class="btn-secondary" @click="closeModal">Batal</button>
-            <button type="submit" class="btn-primary">Simpan Keunggulan</button>
+            <button :disabled="Boolean(busy)" type="button" class="btn-secondary" @click="closeModal()">Batal</button>
+            <button :disabled="Boolean(busy)" type="submit" class="btn-primary">{{ savingItem ? 'Menyimpan…' : 'Simpan Keunggulan' }}</button>
           </div>
         </form>
 
@@ -1881,32 +1965,32 @@
         <form v-else-if="modal.type === 'team'" class="space-y-4" @submit.prevent="submitModal">
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
-              <label class="admin-label">Inisial (2 Huruf)</label>
-              <input v-model="modal.form.initial" type="text" maxlength="3" required class="admin-field text-center font-bold" placeholder="MI" />
+              <label for="cms-field-54" class="admin-label">Inisial (2 Huruf)</label>
+              <input id="cms-field-54" v-model="modal.form.initial" type="text" maxlength="3" required class="admin-field text-center font-bold" placeholder="MI" />
             </div>
             <div class="sm:col-span-2">
-              <label class="admin-label">Nama Lengkap</label>
-              <input v-model="modal.form.name" type="text" required class="admin-field" placeholder="Muhammad Irsyaad Fatahilah" />
+              <label for="cms-field-55" class="admin-label">Nama Lengkap</label>
+              <input id="cms-field-55" v-model="modal.form.name" type="text" required class="admin-field" placeholder="Muhammad Irsyaad Fatahilah" />
             </div>
             <div>
-              <label class="admin-label">Nama Pendek (Tab)</label>
-              <input v-model="modal.form.shortName" type="text" required class="admin-field" placeholder="M. Irsyaad" />
+              <label for="cms-field-56" class="admin-label">Nama Pendek (Tab)</label>
+              <input id="cms-field-56" v-model="modal.form.shortName" type="text" required class="admin-field" placeholder="M. Irsyaad" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2">
-              <label class="admin-label">Jabatan Lengkap (Tampil Saat Kartu Terbuka)</label>
-              <input v-model="modal.form.role" type="text" required class="admin-field" placeholder="Chief Executive Officer (CEO)" />
+              <label for="cms-field-57" class="admin-label">Jabatan Lengkap (Tampil Saat Kartu Terbuka)</label>
+              <input id="cms-field-57" v-model="modal.form.role" type="text" required class="admin-field" placeholder="Chief Executive Officer (CEO)" />
             </div>
             <div>
-              <label class="admin-label">Jabatan Singkat</label>
-              <input v-model="modal.form.shortRole" type="text" required class="admin-field" placeholder="CEO / Crafter" />
+              <label for="cms-field-58" class="admin-label">Jabatan Singkat</label>
+              <input id="cms-field-58" v-model="modal.form.shortRole" type="text" required class="admin-field" placeholder="CEO / Tim iCraft" />
             </div>
           </div>
 
           <!-- Photo / 3D ID Card Upload Box -->
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div :data-pending-item="uploadingFile || undefined" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <label class="admin-label mb-0">Foto Profil / 3D ID Card</label>
@@ -1931,13 +2015,13 @@
           </div>
 
           <div>
-            <label class="admin-label">Biografi / Deskripsi Peran</label>
-            <textarea v-model="modal.form.bio" rows="3" required class="admin-field"></textarea>
+            <label for="cms-field-59" class="admin-label">Biografi / Deskripsi Peran</label>
+            <textarea id="cms-field-59" v-model="modal.form.bio" rows="3" required class="admin-field"></textarea>
           </div>
 
           <div>
-            <label class="admin-label">Keahlian / Spesialisasi (Pisahkan dengan koma)</label>
-            <input
+            <label for="cms-field-60" class="admin-label">Keahlian / Spesialisasi (Pisahkan dengan koma)</label>
+            <input id="cms-field-60"
               v-model="modal.form.skillsText"
               type="text"
               class="admin-field"
@@ -1946,8 +2030,8 @@
           </div>
 
           <div class="flex justify-end gap-2 pt-3">
-            <button type="button" class="btn-secondary" @click="closeModal">Batal</button>
-            <button type="submit" class="btn-primary">Simpan Anggota Tim</button>
+            <button :disabled="Boolean(busy)" type="button" class="btn-secondary" @click="closeModal()">Batal</button>
+            <button :disabled="Boolean(busy)" type="submit" class="btn-primary">{{ savingItem ? 'Menyimpan…' : 'Simpan Anggota Tim' }}</button>
           </div>
         </form>
 
@@ -1955,16 +2039,16 @@
         <form v-else-if="modal.type === 'clients'" class="space-y-4" @submit.prevent="submitModal">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="admin-label">Nama Resmi Perusahaan Klien</label>
-              <input v-model="modal.form.name" type="text" required class="admin-field" placeholder="PT. Kereta Api Indonesia (Persero)" />
+              <label for="cms-field-61" class="admin-label">Nama Resmi Perusahaan Klien</label>
+              <input id="cms-field-61" v-model="modal.form.name" type="text" required class="admin-field" placeholder="PT. Kereta Api Indonesia (Persero)" />
             </div>
             <div>
-              <label class="admin-label">Nama Saat Hover (Tooltip)</label>
-              <input v-model="modal.form.shortName" type="text" required class="admin-field" placeholder="PT. Kereta Api Indonesia" />
+              <label for="cms-field-62" class="admin-label">Nama Saat Hover (Tooltip)</label>
+              <input id="cms-field-62" v-model="modal.form.shortName" type="text" required class="admin-field" placeholder="PT. Kereta Api Indonesia" />
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div :data-pending-item="uploadingFile || undefined" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
             <div class="flex items-center justify-between">
               <label class="admin-label mb-0">File Logo Klien (Transparan PNG/WEBP/SVG)</label>
               <label class="px-3.5 py-2 rounded-xl bg-[#1472FF] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
@@ -1977,13 +2061,13 @@
           </div>
 
           <div>
-            <label class="admin-label">Domain Website Klien (Tanpa https:// — Kosongkan jika tidak ada)</label>
-            <input v-model="modal.form.url" type="text" class="admin-field" placeholder="kai.id" />
+            <label for="cms-field-63" class="admin-label">Domain Website Klien (Tanpa https:// — Kosongkan jika tidak ada)</label>
+            <input id="cms-field-63" v-model="modal.form.url" type="text" class="admin-field" placeholder="kai.id" />
           </div>
 
           <div class="flex justify-end gap-2 pt-3">
-            <button type="button" class="btn-secondary" @click="closeModal">Batal</button>
-            <button type="submit" class="btn-primary">Simpan Klien</button>
+            <button :disabled="Boolean(busy)" type="button" class="btn-secondary" @click="closeModal()">Batal</button>
+            <button :disabled="Boolean(busy)" type="submit" class="btn-primary">{{ savingItem ? 'Menyimpan…' : 'Simpan Klien' }}</button>
           </div>
         </form>
 
@@ -1991,18 +2075,18 @@
         <form v-else-if="modal.type === 'testimonials'" class="space-y-4" @submit.prevent="submitModal">
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
-              <label class="admin-label">Inisial</label>
-              <input v-model="modal.form.initial" type="text" maxlength="2" required class="admin-field text-center font-bold" placeholder="S" />
+              <label for="cms-field-64" class="admin-label">Inisial</label>
+              <input id="cms-field-64" v-model="modal.form.initial" type="text" maxlength="2" required class="admin-field text-center font-bold" placeholder="S" />
             </div>
             <div class="sm:col-span-3">
-              <label class="admin-label">Nama Pemberi Testimoni</label>
-              <input v-model="modal.form.author" type="text" required class="admin-field" placeholder="Sarah Jenkins" />
+              <label for="cms-field-65" class="admin-label">Nama Pemberi Testimoni</label>
+              <input id="cms-field-65" v-model="modal.form.author" type="text" required class="admin-field" placeholder="Sarah Jenkins" />
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div class="sm:col-span-2">
-              <label class="admin-label">Jabatan &amp; Perusahaan</label>
-              <input v-model="modal.form.role" type="text" required class="admin-field" placeholder="CTO, CloudTech Solutions" />
+              <label for="cms-field-66" class="admin-label">Jabatan &amp; Perusahaan</label>
+              <input id="cms-field-66" v-model="modal.form.role" type="text" required class="admin-field" placeholder="CTO, CloudTech Solutions" />
             </div>
             <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
               <input v-model="modal.form.large" type="checkbox" class="w-4 h-4 accent-[#1472FF]" />
@@ -2010,12 +2094,12 @@
             </label>
           </div>
           <div>
-            <label class="admin-label">Isi Testimoni / Review</label>
-            <textarea v-model="modal.form.review" rows="4" required class="admin-field"></textarea>
+            <label for="cms-field-67" class="admin-label">Isi Testimoni / Review</label>
+            <textarea id="cms-field-67" v-model="modal.form.review" rows="4" required class="admin-field"></textarea>
           </div>
           <div class="flex justify-end gap-2 pt-3">
-            <button type="button" class="btn-secondary" @click="closeModal">Batal</button>
-            <button type="submit" class="btn-primary">Simpan Testimoni</button>
+            <button :disabled="Boolean(busy)" type="button" class="btn-secondary" @click="closeModal()">Batal</button>
+            <button :disabled="Boolean(busy)" type="submit" class="btn-primary">{{ savingItem ? 'Menyimpan…' : 'Simpan Testimoni' }}</button>
           </div>
         </form>
 
@@ -2023,12 +2107,12 @@
         <form v-else-if="modal.type === 'projects'" class="space-y-4" @submit.prevent="submitModal">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="admin-label">Judul Proyek</label>
-              <input v-model="modal.form.title" type="text" required class="admin-field" placeholder="SIMAK — Monitoring Akademik" />
+              <label for="cms-field-68" class="admin-label">Judul Proyek</label>
+              <input id="cms-field-68" v-model="modal.form.title" type="text" required class="admin-field" placeholder="SIMAK — Monitoring Akademik" />
             </div>
             <div>
-              <label class="admin-label">Grup Filter Tab</label>
-              <input
+              <label for="cms-field-69" class="admin-label">Grup Filter Tab</label>
+              <input id="cms-field-69"
                 v-model="modal.form.group"
                 type="text"
                 list="project-groups"
@@ -2047,21 +2131,21 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="admin-label">Sub-Kategori Badge</label>
-              <input v-model="modal.form.category" type="text" required class="admin-field" placeholder="EdTech / Sistem Informasi" />
+              <label for="cms-field-70" class="admin-label">Sub-Kategori Badge</label>
+              <input id="cms-field-70" v-model="modal.form.category" type="text" required class="admin-field" placeholder="EdTech / Sistem Informasi" />
             </div>
             <div>
-              <label class="admin-label">Highlight Metrik</label>
-              <input v-model="modal.form.metric" type="text" required class="admin-field" placeholder="Multi-Role Monitoring" />
+              <label for="cms-field-71" class="admin-label">Highlight Metrik</label>
+              <input id="cms-field-71" v-model="modal.form.metric" type="text" required class="admin-field" placeholder="Multi-Role Monitoring" />
             </div>
             <div>
-              <label class="admin-label">Icon FontAwesome</label>
-              <input v-model="modal.form.icon" type="text" required class="admin-field font-mono" placeholder="fa-solid fa-chart-line" />
+              <label for="cms-field-72" class="admin-label">Icon FontAwesome</label>
+              <input id="cms-field-72" v-model="modal.form.icon" type="text" required class="admin-field font-mono" placeholder="fa-solid fa-chart-line" />
             </div>
           </div>
 
           <!-- Project Screenshot Upload -->
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div :data-pending-item="uploadingFile || undefined" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
             <div class="flex items-center justify-between">
               <label class="admin-label mb-0">Screenshot / Preview Proyek (Opsional)</label>
               <label class="px-3.5 py-2 rounded-xl bg-[#1472FF] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
@@ -2074,23 +2158,23 @@
           </div>
 
           <div>
-            <label class="admin-label">Deskripsi Proyek</label>
-            <textarea v-model="modal.form.desc" rows="3" required class="admin-field"></textarea>
+            <label for="cms-field-73" class="admin-label">Deskripsi Proyek</label>
+            <textarea id="cms-field-73" v-model="modal.form.desc" rows="3" required class="admin-field"></textarea>
           </div>
 
           <div>
-            <label class="admin-label">Tech Stack (Pisahkan dengan koma)</label>
-            <input v-model="modal.form.stackText" type="text" required class="admin-field" placeholder="Nuxt / Vue, REST API, Cloud Hosting" />
+            <label for="cms-field-74" class="admin-label">Tech Stack (Pisahkan dengan koma)</label>
+            <input id="cms-field-74" v-model="modal.form.stackText" type="text" required class="admin-field" placeholder="Nuxt / Vue, REST API, Cloud Hosting" />
           </div>
 
           <div>
-            <label class="admin-label">URL Demo / Tautan Diskusi Proyek (Opsional — Default ke WhatsApp)</label>
-            <input v-model="modal.form.demoUrl" type="text" class="admin-field" placeholder="https://wa.me/6285174264123" />
+            <label for="cms-field-75" class="admin-label">URL Demo / Tautan Diskusi Proyek (Opsional — Default ke WhatsApp)</label>
+            <input id="cms-field-75" v-model="modal.form.demoUrl" type="text" class="admin-field" placeholder="https://wa.me/6285174264123" />
           </div>
 
           <div class="flex justify-end gap-2 pt-3">
-            <button type="button" class="btn-secondary" @click="closeModal">Batal</button>
-            <button type="submit" class="btn-primary">Simpan Proyek</button>
+            <button :disabled="Boolean(busy)" type="button" class="btn-secondary" @click="closeModal()">Batal</button>
+            <button :disabled="Boolean(busy)" type="submit" class="btn-primary">{{ savingItem ? 'Menyimpan…' : 'Simpan Proyek' }}</button>
           </div>
         </form>
 
@@ -2098,19 +2182,19 @@
         <form v-else-if="modal.type === 'pricing'" class="space-y-4" @submit.prevent="submitModal">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="sm:col-span-2">
-              <label class="admin-label">Nama Paket Hosting</label>
-              <input v-model="modal.form.title" type="text" required class="admin-field" placeholder="Terima Beres (Skripsi)" />
+              <label for="cms-field-76" class="admin-label">Nama Paket Hosting</label>
+              <input id="cms-field-76" v-model="modal.form.title" type="text" required class="admin-field" placeholder="Terima Beres (Skripsi)" />
             </div>
             <div>
-              <label class="admin-label">Harga (Teks Singkat)</label>
-              <input v-model="modal.form.price" type="text" required class="admin-field font-bold" placeholder="200rb" />
+              <label for="cms-field-77" class="admin-label">Harga (Teks Singkat)</label>
+              <input id="cms-field-77" v-model="modal.form.price" type="text" required class="admin-field font-bold" placeholder="200rb" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div class="sm:col-span-2">
-              <label class="admin-label">Label Badge Atas</label>
-              <input v-model="modal.form.badge" type="text" required class="admin-field" placeholder="Full Managed • Sidang Ready" />
+              <label for="cms-field-78" class="admin-label">Label Badge Atas</label>
+              <input id="cms-field-78" v-model="modal.form.badge" type="text" required class="admin-field" placeholder="Full Managed • Sidang Ready" />
             </div>
             <label class="flex items-center gap-2.5 p-3 rounded-xl bg-blue-50 border border-[#1472FF]/30 cursor-pointer">
               <input v-model="modal.form.popular" type="checkbox" class="w-4 h-4 accent-[#1472FF]" />
@@ -2119,15 +2203,15 @@
           </div>
 
           <div>
-            <label class="admin-label">Deskripsi Singkat Paket</label>
-            <textarea v-model="modal.form.description" rows="2" required class="admin-field"></textarea>
+            <label for="cms-field-79" class="admin-label">Deskripsi Singkat Paket</label>
+            <textarea id="cms-field-79" v-model="modal.form.description" rows="2" required class="admin-field"></textarea>
           </div>
 
           <!-- Dynamic Features Checklist -->
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
             <div class="flex items-center justify-between mb-1">
               <label class="admin-label mb-0">Daftar Fitur Paket (Checklist)</label>
-              <button
+              <button :disabled="Boolean(busy)"
                 type="button"
                 class="text-xs font-bold text-[#1472FF] hover:underline cursor-pointer"
                 @click="modal.form.features.push({ text: '', included: true })"
@@ -2154,7 +2238,7 @@
                 class="admin-field"
                 placeholder="Nama fitur layanan..."
               />
-              <button
+              <button :disabled="Boolean(busy)"
                 type="button"
                 class="w-9 h-9 rounded-xl bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center shrink-0 cursor-pointer"
                 @click="modal.form.features.splice(fIdx, 1)"
@@ -2165,37 +2249,45 @@
           </div>
 
           <div>
-            <label class="admin-label">Catatan Tambahan (Opsional)</label>
-            <input v-model="modal.form.note" type="text" class="admin-field" placeholder="*Domain selain .my.id akan dikenakan biaya tambahan..." />
+            <label for="cms-field-80" class="admin-label">Catatan Tambahan (Opsional)</label>
+            <input id="cms-field-80" v-model="modal.form.note" type="text" class="admin-field" placeholder="*Domain selain .my.id akan dikenakan biaya tambahan..." />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="admin-label">Teks Tombol CTA</label>
-              <input v-model="modal.form.ctaText" type="text" required class="admin-field" placeholder="Pesan Sekarang (PC)" />
+              <label for="cms-field-81" class="admin-label">Teks Tombol CTA</label>
+              <input id="cms-field-81" v-model="modal.form.ctaText" type="text" required class="admin-field" placeholder="Pesan Sekarang (PC)" />
             </div>
             <div>
-              <label class="admin-label">Link Tombol CTA (WhatsApp / URL)</label>
-              <input v-model="modal.form.ctaLink" type="text" required class="admin-field" />
+              <label for="cms-field-82" class="admin-label">Link Tombol CTA (WhatsApp / URL)</label>
+              <input id="cms-field-82" v-model="modal.form.ctaLink" type="text" required class="admin-field" />
             </div>
           </div>
 
           <div class="flex justify-end gap-2 pt-3">
-            <button type="button" class="btn-secondary" @click="closeModal">Batal</button>
-            <button type="submit" class="btn-primary">Simpan Paket Hosting</button>
+            <button :disabled="Boolean(busy)" type="button" class="btn-secondary" @click="closeModal()">Batal</button>
+            <button :disabled="Boolean(busy)" type="submit" class="btn-primary">{{ savingItem ? 'Menyimpan…' : 'Simpan Paket Hosting' }}</button>
           </div>
         </form>
+        </fieldset>
       </div>
-    </div>
+    </dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, shallowRef, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { adminTabs, adminTabPath, type AdminTab as TabId, type AdminSessionUser } from '#shared/admin-routing'
+import type { PublicCmsPayload } from '../../composables/useCms'
 
 definePageMeta({
   layout: false,
-  middleware: 'admin-auth'
+  middleware: 'admin-auth',
+  path: '/internal/:section?',
+  key: false,
+  validate: route => !route.params.section || (
+    typeof route.params.section === 'string' && adminTabs.includes(route.params.section as TabId)
+  )
 })
 
 usePageSeo({
@@ -2204,16 +2296,27 @@ usePageSeo({
   noindex: true
 })
 
-const { refreshCms } = useCms()
-
-type TabId = 'overview' | 'analytics' | 'settings' | 'pillars' | 'team' | 'clients' | 'projects' | 'pricing' | 'messages' | 'account'
-
-const activeTab = ref<TabId>('overview')
+const route = useRoute()
+const activeTab = computed<TabId>(() => (route.params.section as TabId) || 'overview')
+const skeletonVariant = computed(() => {
+  const tab = activeTab.value
+  if (tab === 'overview' || tab === 'analytics' || tab === 'messages') return tab
+  return tab === 'settings' || tab === 'account' ? 'form' : 'cards'
+})
 const mobileMenuOpen = ref(false)
-const loadingData = ref(false)
-const savingSettings = ref(false)
-const savingAccount = ref(false)
-const uploadingFile = ref(false)
+const cmsLoaded = ref(false)
+const cmsLoadError = ref(false)
+const analyticsLoaded = ref(false)
+const analyticsLoadError = ref(false)
+let analyticsRequest: Promise<void> | undefined
+const modalError = ref('')
+const busy = ref('')
+const loadingData = computed(() => busy.value === 'Memuat data CMS…')
+const savingSettings = computed(() => busy.value === 'Menyimpan pengaturan…')
+const savingAccount = computed(() => busy.value === 'Menyimpan akun…')
+const uploadingFile = computed(() => busy.value === 'Mengunggah gambar…')
+const savingItem = computed(() => busy.value === 'Menyimpan item…')
+const editorDialog = ref<HTMLDialogElement | null>(null)
 const messageFilter = ref<'all' | 'unread' | 'read'>('all')
 const analyticsSourceFilter = ref<string>('all')
 
@@ -2258,50 +2361,41 @@ function getTrendBarHeight(val: number): number {
   return Math.max(6, Math.round((val / maxVal) * 100))
 }
 
-const adminUser = ref<{ id: string; email: string; name: string; role: string } | null>(null)
+const adminUser = useState<AdminSessionUser | null>('admin-user', () => null)
 
-const settingsForm = reactive<Record<string, any>>({
-  companyName: '',
-  legalName: '',
-  brandShort: '',
-  tagline: '',
-  heroKicker: '',
-  heroTitleLine1: '',
-  heroTitleAccent: '',
-  heroTitleLine2: '',
-  heroLead: '',
-  stat1Value: '',
-  stat1Label: '',
-  stat2Value: '',
-  stat2Label: '',
-  stat3Value: '',
-  stat3Label: '',
-  visionTitle: '',
-  visionP1: '',
-  visionP2: '',
-  ctaBadge: '',
-  ctaTitle: '',
-  ctaDesc: '',
-  email: '',
-  phoneDisplay: '',
-  whatsappNumber: '',
-  address: '',
-  locationShort: '',
-  instagramUrl: '',
-  githubUrl: '',
-  linkedinUrl: '',
-  buyMeACoffeeUrl: '',
-  copyrightText: ''
-})
+const settingsForm = reactive<Record<string, any>>({})
+let savedSettings: Record<string, any> = {}
 
-const pillarsList = ref<any[]>([])
-const strengthsList = ref<any[]>([])
-const teamList = ref<any[]>([])
-const clientsList = ref<any[]>([])
-const testimonialsList = ref<any[]>([])
-const projectsList = ref<any[]>([])
-const pricingList = ref<any[]>([])
-const messagesList = ref<any[]>([])
+const pillarsList = shallowRef<any[]>([])
+const strengthsList = shallowRef<any[]>([])
+const teamList = shallowRef<any[]>([])
+const clientsList = shallowRef<any[]>([])
+const testimonialsList = shallowRef<any[]>([])
+const projectsList = shallowRef<any[]>([])
+const pricingList = shallowRef<any[]>([])
+const messagesList = shallowRef<any[]>([])
+
+const collections = {
+  pillars: pillarsList,
+  strengths: strengthsList,
+  team: teamList,
+  clients: clientsList,
+  testimonials: testimonialsList,
+  projects: projectsList,
+  pricing: pricingList,
+  messages: messagesList
+}
+type CollectionId = keyof typeof collections
+
+interface PendingItem {
+  collection: CollectionId
+  id: string
+}
+
+const pendingItem = shallowRef<PendingItem>()
+function isPendingItem(collection: CollectionId, id: string) {
+  return pendingItem.value?.collection === collection && pendingItem.value.id === id
+}
 
 const accountForm = reactive({
   name: '',
@@ -2334,24 +2428,24 @@ const unreadMessagesCount = computed(
 const navTabs = computed(() => [
   {
     id: 'overview' as TabId,
-    label: 'Ringkasan Utama',
+    label: 'Ringkasan',
     icon: 'fa-solid fa-gauge-high',
-    title: 'Ringkasan Ekosistem Company Profile',
-    subtitle: 'Pantau seluruh modul data dinamis PT. Nirmala Kreasi Bersama (iCraft.DS) dalam satu layar.'
+    title: 'Ringkasan CMS',
+    subtitle: 'Lihat konten, kunjungan, dan pesan masuk.'
   },
   {
     id: 'analytics' as TabId,
-    label: 'Analitik Klik & Traffic',
+    label: 'Analitik',
     icon: 'fa-solid fa-chart-line',
     badge: analyticsData.summary?.totalClicks || 0,
-    title: 'Analytical View — Klik Link & Kunjungan User',
+    title: 'Analitik situs',
     subtitle: 'Pantau jumlah tap per tombol dari halaman /portal maupun seluruh halaman website secara real-time.'
   },
   {
     id: 'settings' as TabId,
-    label: 'Identitas & Footer',
+    label: 'Pengaturan situs',
     icon: 'fa-solid fa-sliders',
-    title: 'Identitas Perusahaan, Visi & Footer',
+    title: 'Pengaturan situs',
     subtitle: 'Ubah informasi brand, angka pencapaian, kontak resmi, alamat kantor, dan sosial media.'
   },
   {
@@ -2364,10 +2458,10 @@ const navTabs = computed(() => [
   },
   {
     id: 'team' as TabId,
-    label: 'Tim & 3D ID Card',
+    label: 'Tim',
     icon: 'fa-solid fa-id-badge',
     badge: teamList.value.length,
-    title: 'Tim Arsitek & Kreator (3D ID Card)',
+    title: 'Anggota tim',
     subtitle: 'Unggah 3D ID Card baru, atur urutan anggota tim, jabatan, bio, dan keahlian.'
   },
   {
@@ -2375,7 +2469,7 @@ const navTabs = computed(() => [
     label: 'Klien & Testimoni',
     icon: 'fa-solid fa-handshake',
     badge: clientsList.value.length,
-    title: 'Mitra Klien Marquee & Ulasan',
+    title: 'Klien & testimoni',
     subtitle: 'Kelola logo berjalan tanpa bingkai (hover nama klien) beserta kartu testimoni.'
   },
   {
@@ -2383,30 +2477,30 @@ const navTabs = computed(() => [
     label: 'Portofolio Proyek',
     icon: 'fa-solid fa-layer-group',
     badge: projectsList.value.length,
-    title: 'Katalog Portofolio Karya Digital',
+    title: 'Portofolio',
     subtitle: 'Tambah dan perbarui studi kasus proyek, screenshot, dan filter kategori.'
   },
   {
     id: 'pricing' as TabId,
-    label: 'Paket Cloud Hosting',
+    label: 'Paket hosting',
     icon: 'fa-solid fa-server',
     badge: pricingList.value.length,
-    title: 'Paket Cloud Hosting & Deployment',
+    title: 'Paket hosting',
     subtitle: 'Sesuaikan harga paket, fitur checklist centang/silang, dan tautan WhatsApp.'
   },
   {
     id: 'messages' as TabId,
-    label: 'Inbox Pesan Masuk',
+    label: 'Pesan masuk',
     icon: 'fa-solid fa-envelope-open-text',
     badge: unreadMessagesCount.value,
-    title: 'Kotak Masuk Pesan Klien',
+    title: 'Pesan masuk',
     subtitle: 'Pesan dan pertanyaan proyek yang dikirimkan pengunjung dari website.'
   },
   {
     id: 'account' as TabId,
     label: 'Akun Admin',
     icon: 'fa-solid fa-user-shield',
-    title: 'Keamanan & Akun Administrator',
+    title: 'Akun administrator',
     subtitle: 'Kelola kredensial login untuk mengakses panel admin iCraft.DS.'
   }
 ])
@@ -2449,94 +2543,133 @@ const filteredMessages = computed(() => {
   return messagesList.value.filter(m => m.status === messageFilter.value)
 })
 
-function selectTab(id: TabId) {
-  activeTab.value = id
+function onTabClick(event: MouseEvent) {
+  if (busy.value) {
+    event.preventDefault()
+    return
+  }
   mobileMenuOpen.value = false
 }
 
-async function loadAnalyticsData() {
+function selectTab(tab: TabId) {
+  if (busy.value) return
+  mobileMenuOpen.value = false
+  return navigateTo(adminTabPath(tab))
+}
+
+async function runAction(label: string, fallback: string, action: () => Promise<void>, item?: PendingItem) {
+  if (busy.value) return
+  busy.value = label
+  pendingItem.value = item
+  modalError.value = ''
+  if (toast.type === 'error') toast.visible = false
+
   try {
-    const res = await $fetch<any>('/api/analytics')
-    if (res) {
-      analyticsData.summary = res.summary || analyticsData.summary
-      analyticsData.linkStats = res.linkStats || []
-      analyticsData.pageStats = res.pageStats || []
-      analyticsData.dailyTrend = res.dailyTrend || []
-      analyticsData.recentEvents = res.recentEvents || []
+    await action()
+  } catch (error: any) {
+    if (error?.statusCode === 401) {
+      adminUser.value = null
+      await navigateTo({ path: '/internal/login', query: { lanjut: route.path } })
+      return
     }
-  } catch {
-    // ignore if unauthorized
+    const message = error?.data?.statusMessage || fallback
+    if (modal.open) modalError.value = message
+    else showToast(message, 'error')
+  } finally {
+    pendingItem.value = undefined
+    busy.value = ''
   }
 }
 
-async function resetAnalytics() {
-  if (!confirm('Apakah Anda yakin ingin mereset seluruh counter klik dan log kunjungan ke 0?')) return
-  try {
+function loadAnalyticsData() {
+  if (analyticsRequest) return analyticsRequest
+  analyticsLoadError.value = false
+  analyticsRequest = $fetch<any>('/api/analytics').then(res => {
+    analyticsData.summary = res.summary || analyticsData.summary
+    analyticsData.linkStats = res.linkStats || []
+    analyticsData.pageStats = res.pageStats || []
+    analyticsData.dailyTrend = res.dailyTrend || []
+    analyticsData.recentEvents = res.recentEvents || []
+    analyticsLoaded.value = true
+  }).catch(error => {
+    analyticsLoadError.value = true
+    throw error
+  }).finally(() => {
+    analyticsRequest = undefined
+  })
+  return analyticsRequest
+}
+
+function refreshAnalytics() {
+  return runAction('Memuat analitik…', 'Gagal memuat analitik.', loadAnalyticsData)
+}
+
+function resetAnalytics() {
+  if (busy.value || !confirm('Reset seluruh data klik dan kunjungan?')) return
+  return runAction('Mereset analitik…', 'Gagal mereset data analitik.', async () => {
+    await analyticsRequest?.catch(() => {})
     await $fetch('/api/analytics/reset', { method: 'DELETE' })
     await loadAnalyticsData()
-    showToast('Data analitik berhasil direset ke 0.')
-  } catch {
-    showToast('Gagal mereset data analitik.', 'error')
-  }
+    showToast('Data analitik berhasil direset.')
+  })
 }
 
-async function loadAllCmsData() {
-  loadingData.value = true
-  try {
-    const [meRes, cmsRes] = await Promise.all([
-      $fetch<{ authenticated: boolean; user: any }>('/api/auth/me'),
-      $fetch<any>('/api/cms?all=1'),
-      loadAnalyticsData()
-    ])
+const showsAnalytics = computed(() => activeTab.value === 'overview' || activeTab.value === 'analytics')
 
-    if (meRes?.user) {
-      adminUser.value = meRes.user
-      accountForm.name = meRes.user.name
-      accountForm.email = meRes.user.email
+function loadAllCmsData() {
+  return runAction('Memuat data CMS…', 'Gagal memuat data CMS.', async () => {
+    cmsLoadError.value = false
+    if (showsAnalytics.value) void loadAnalyticsData().catch(() => {})
+    const snapshot = await $fetch<PublicCmsPayload>('/api/cms', { query: { all: 1 } }).catch(error => {
+      cmsLoadError.value = true
+      throw error
+    })
+    savedSettings = { ...snapshot.settings }
+    Object.assign(settingsForm, savedSettings)
+    for (const key of Object.keys(collections) as CollectionId[]) {
+      collections[key].value = snapshot[key] || []
     }
-
-    if (cmsRes) {
-      Object.assign(settingsForm, cmsRes.settings || {})
-      pillarsList.value = cmsRes.pillars || []
-      strengthsList.value = cmsRes.strengths || []
-      teamList.value = cmsRes.team || []
-      clientsList.value = cmsRes.clients || []
-      testimonialsList.value = cmsRes.testimonials || []
-      projectsList.value = cmsRes.projects || []
-      pricingList.value = cmsRes.pricing || []
-      messagesList.value = cmsRes.messages || []
-    }
-  } catch (err: any) {
-    showToast(err?.data?.statusMessage || 'Gagal memuat data CMS.', 'error')
-  } finally {
-    loadingData.value = false
-  }
+    cmsLoaded.value = true
+  })
 }
 
 onMounted(() => {
+  accountForm.name = adminUser.value?.name || ''
+  accountForm.email = adminUser.value?.email || ''
   loadAllCmsData()
 })
 
-async function saveSettings() {
-  savingSettings.value = true
-  try {
-    await $fetch('/api/cms/settings', {
-      method: 'PUT',
-      body: { ...settingsForm }
-    })
-    await refreshCms()
-    showToast('Pengaturan global berhasil disimpan!')
-  } catch (err: any) {
-    showToast(err?.data?.statusMessage || 'Gagal menyimpan pengaturan.', 'error')
-  } finally {
-    savingSettings.value = false
+watch(activeTab, () => {
+  mobileMenuOpen.value = false
+  if (modal.open && !busy.value) closeModal()
+  if (showsAnalytics.value && !analyticsLoaded.value) void loadAnalyticsData().catch(() => {})
+})
+
+onBeforeUnmount(() => {
+  if (toastTimer) clearTimeout(toastTimer)
+})
+
+function saveSettings() {
+  const patch = Object.fromEntries(Object.entries(settingsForm).filter(([key, value]) => !Object.is(value, savedSettings[key])))
+  if (!Object.keys(patch).length) {
+    showToast('Belum ada pengaturan yang diubah.')
+    return
   }
+  return runAction('Menyimpan pengaturan…', 'Gagal menyimpan pengaturan.', async () => {
+    const { settings } = await $fetch<Pick<PublicCmsPayload, 'settings'>>('/api/cms/settings', {
+      method: 'PUT',
+      body: patch
+    })
+    savedSettings = { ...settings }
+    Object.assign(settingsForm, savedSettings)
+    clearNuxtData('icraft-cms-public')
+    showToast('Pengaturan berhasil disimpan.')
+  })
 }
 
-async function saveAccount() {
-  savingAccount.value = true
-  try {
-    const res = await $fetch<{ user: any }>('/api/auth/account', {
+function saveAccount() {
+  return runAction('Menyimpan akun…', 'Gagal memperbarui akun.', async () => {
+    const { user } = await $fetch<{ user: AdminSessionUser }>('/api/auth/account', {
       method: 'PUT',
       body: {
         name: accountForm.name,
@@ -2545,114 +2678,96 @@ async function saveAccount() {
         newPassword: accountForm.newPassword || undefined
       }
     })
-    if (res?.user) {
-      adminUser.value = res.user
-    }
-    accountForm.currentPassword = ''
-    accountForm.newPassword = ''
-    showToast('Profil akun admin berhasil diperbarui!')
-  } catch (err: any) {
-    showToast(err?.data?.statusMessage || 'Gagal memperbarui akun.', 'error')
-  } finally {
-    savingAccount.value = false
-  }
+    adminUser.value = user
+    Object.assign(accountForm, { name: user.name, email: user.email, currentPassword: '', newPassword: '' })
+    showToast('Akun berhasil diperbarui.')
+  })
 }
 
-async function handleLogout() {
-  await $fetch('/api/auth/logout', { method: 'POST' })
-  await navigateTo('/internal/login')
+function handleLogout() {
+  return runAction('Keluar dari CMS…', 'Gagal keluar dari CMS.', async () => {
+    await $fetch('/api/auth/logout', { method: 'POST' })
+    adminUser.value = null
+    await navigateTo('/internal/login')
+  })
 }
 
-// ─────────────────────────────────────────────────────────────────
-// COLLECTION ACTIONS: TOGGLE ACTIVE, REORDER, DELETE, MODAL CRUD
-// ─────────────────────────────────────────────────────────────────
-async function toggleItemActive(collection: string, item: any) {
-  try {
-    await $fetch(`/api/cms/${collection}/${item.id}`, {
+function replaceItem(collection: CollectionId, updated: Record<string, any>) {
+  const list = collections[collection]
+  list.value = list.value.map(item => item.id === updated.id ? updated : item)
+  if (collection !== 'messages') clearNuxtData('icraft-cms-public')
+}
+
+function toggleItemActive(collection: CollectionId, item: any) {
+  return runAction('Mengubah visibilitas…', 'Gagal mengubah status item.', async () => {
+    const res = await $fetch<{ item: Record<string, any> }>(`/api/cms/${collection}/${item.id}`, {
       method: 'PUT',
       body: { isActive: !item.isActive }
     })
-    await loadAllCmsData()
-    await refreshCms()
-    showToast(`Status visibilitas berhasil diperbarui.`)
-  } catch {
-    showToast('Gagal mengubah status item.', 'error')
-  }
+    replaceItem(collection, res.item)
+    showToast(res.item.isActive ? 'Item ditampilkan.' : 'Item disembunyikan.')
+  }, { collection, id: item.id })
 }
 
-async function moveItem(collection: string, index: number, direction: -1 | 1) {
-  const map: Record<string, any[]> = {
-    pillars: pillarsList.value,
-    strengths: strengthsList.value,
-    team: teamList.value,
-    clients: clientsList.value,
-    testimonials: testimonialsList.value,
-    projects: projectsList.value,
-    pricing: pricingList.value
-  }
-  const list = map[collection]
-  if (!list) return
-  const targetIndex = index + direction
-  if (targetIndex < 0 || targetIndex >= list.length) return
+function moveItem(collection: Exclude<CollectionId, 'messages'>, index: number, direction: -1 | 1) {
+  const list = collections[collection]
+  const target = index + direction
+  if (target < 0 || target >= list.value.length) return
 
-  const cloned = [...list]
-  const temp = cloned[index]
-  cloned[index] = cloned[targetIndex]
-  cloned[targetIndex] = temp
-
-  try {
-    await $fetch(`/api/cms/${collection}/reorder`, {
+  return runAction('Menyimpan urutan…', 'Gagal mengubah urutan.', async () => {
+    const ids = list.value.map(item => item.id)
+    const [id] = ids.splice(index, 1)
+    ids.splice(target, 0, id)
+    const res = await $fetch<{ items: any[] }>(`/api/cms/${collection}/reorder`, {
       method: 'PUT',
-      body: { ids: cloned.map(i => i.id) }
+      body: { ids }
     })
-    await loadAllCmsData()
-    await refreshCms()
-    showToast('Urutan berhasil diperbarui!')
-  } catch {
-    showToast('Gagal mengubah urutan.', 'error')
-  }
+    list.value = res.items
+    clearNuxtData('icraft-cms-public')
+    showToast('Urutan berhasil diperbarui.')
+  }, { collection, id: list.value[index].id })
 }
 
-async function deleteCollectionItem(collection: string, id: string, label: string) {
-  if (!confirm(`Apakah Anda yakin ingin menghapus "${label}"?`)) return
-  try {
-    await $fetch<any>(`/api/cms/${collection}/${id}` as any, {
-      method: 'DELETE'
-    })
-    await loadAllCmsData()
-    await refreshCms()
+function deleteCollectionItem(collection: CollectionId, id: string, label: string) {
+  if (busy.value || !confirm(`Hapus "${label}"?`)) return
+  return runAction('Menghapus item…', 'Gagal menghapus item.', async () => {
+    const endpoint: string = `/api/cms/${collection}/${encodeURIComponent(id)}`
+    await $fetch(endpoint, { method: 'DELETE' })
+    const list = collections[collection]
+    list.value = list.value.filter(item => item.id !== id)
+    if (collection !== 'messages') clearNuxtData('icraft-cms-public')
     showToast(`"${label}" berhasil dihapus.`)
-  } catch {
-    showToast('Gagal menghapus item.', 'error')
-  }
+  }, { collection, id })
 }
 
-async function markMessageStatus(msg: any, status: 'unread' | 'read') {
-  try {
-    await $fetch(`/api/cms/messages/${msg.id}`, {
+function markMessageStatus(message: any, status: 'unread' | 'read') {
+  return runAction('Memperbarui pesan…', 'Gagal memperbarui status pesan.', async () => {
+    const res = await $fetch<{ item: Record<string, any> }>(`/api/cms/messages/${message.id}`, {
       method: 'PUT',
       body: { status }
     })
-    await loadAllCmsData()
-  } catch {
-    showToast('Gagal memperbarui status pesan.', 'error')
-  }
+    replaceItem('messages', res.item)
+  }, { collection: 'messages', id: message.id })
 }
 
-// ─────────────────────────────────────────────────────────────────
-// MODAL STATE & HANDLERS
-// ─────────────────────────────────────────────────────────────────
 const modal = reactive({
   open: false,
-  type: '' as string,
-  editId: '' as string,
+  type: '' as Exclude<CollectionId, 'messages'> | '',
+  editId: '',
   title: '',
   form: {} as Record<string, any>
 })
 
-function closeModal() {
+watch(editorDialog, dialog => {
+  if (dialog && !dialog.open) dialog.showModal()
+}, { flush: 'post' })
+
+function closeModal(force = false) {
+  if (busy.value && !force) return
+  editorDialog.value?.close()
   modal.open = false
   modal.editId = ''
+  modalError.value = ''
 }
 
 function openPillarModal(item?: any) {
@@ -2690,8 +2805,8 @@ function openTeamModal(item?: any) {
     initial: item?.initial || '',
     name: item?.name || '',
     shortName: item?.shortName || '',
-    role: item?.role || 'Crafter / Member iCraft',
-    shortRole: item?.shortRole || 'Crafter',
+    role: item?.role || 'Anggota tim iCraft',
+    shortRole: item?.shortRole || 'Tim iCraft',
     photo: item?.photo || '',
     isIdCard: item ? Boolean(item.isIdCard) : true,
     objectPosition: item?.objectPosition || 'center 20%',
@@ -2780,76 +2895,57 @@ function openPricingModal(item?: any) {
   modal.open = true
 }
 
-async function handleFileUpload(e: Event, folder: string, targetField: string) {
-  const input = e.target as HTMLInputElement
+function handleFileUpload(event: Event, folder: string, targetField: string) {
+  const input = event.target as HTMLInputElement
   const file = input.files?.[0]
-  if (!file) return
+  if (!file || busy.value) return
 
-  uploadingFile.value = true
-  try {
-    const fd = new FormData()
-    fd.append('folder', folder)
-    fd.append('file', file)
-
-    const res = await $fetch<{ url: string }>('/api/upload', {
-      method: 'POST',
-      body: fd
-    })
-    if (res?.url) {
-      modal.form[targetField] = res.url
-      showToast('File gambar berhasil diunggah!')
+  return runAction('Mengunggah gambar…', 'Gagal mengunggah gambar.', async () => {
+    try {
+      const body = new FormData()
+      body.append('folder', folder)
+      body.append('file', file)
+      const { url } = await $fetch<{ url: string }>('/api/upload', { method: 'POST', body })
+      modal.form[targetField] = url
+    } finally {
+      input.value = ''
     }
-  } catch (err: any) {
-    showToast(err?.data?.statusMessage || 'Gagal mengunggah gambar.', 'error')
-  } finally {
-    uploadingFile.value = false
-    input.value = ''
-  }
+  })
 }
 
-async function submitModal() {
+function submitModal() {
+  const collection = modal.type
+  if (!collection) return
   const payload = { ...modal.form }
 
-  if (modal.type === 'team') {
-    payload.skills = String(payload.skillsText || '')
-      .split(',')
-      .map(s => s.trim())
-      .filter(Boolean)
+  if (collection === 'team') {
+    payload.skills = String(payload.skillsText || '').split(',').map(s => s.trim()).filter(Boolean)
     delete payload.skillsText
   }
 
-  if (modal.type === 'projects') {
-    payload.stack = String(payload.stackText || '')
-      .split(',')
-      .map(s => s.trim())
-      .filter(Boolean)
+  if (collection === 'projects') {
+    payload.stack = String(payload.stackText || '').split(',').map(s => s.trim()).filter(Boolean)
     delete payload.stackText
   }
 
-  if (modal.type === 'clients') {
-    payload.url = payload.url && String(payload.url).trim() ? String(payload.url).trim().replace(/^https?:\/\//, '') : null
+  if (collection === 'clients') {
+    payload.url = String(payload.url || '').trim().replace(/^https?:\/\//, '') || null
   }
 
-  try {
+  return runAction('Menyimpan item…', 'Gagal menyimpan data.', async () => {
     if (modal.editId) {
-      await $fetch(`/api/cms/${modal.type}/${modal.editId}`, {
-        method: 'PUT',
-        body: payload
-      })
-      showToast('Data berhasil diperbarui!')
+      const { item } = await $fetch<{ item: Record<string, any> }>(`/api/cms/${collection}/${modal.editId}`, { method: 'PUT', body: payload })
+      replaceItem(collection, item)
+      showToast('Data berhasil diperbarui.')
     } else {
-      await $fetch(`/api/cms/${modal.type}`, {
-        method: 'POST',
-        body: payload
-      })
-      showToast('Data baru berhasil ditambahkan!')
+      const { item } = await $fetch<{ item: Record<string, any> }>(`/api/cms/${collection}`, { method: 'POST', body: payload })
+      const list = collections[collection]
+      list.value = [...list.value, item]
+      clearNuxtData('icraft-cms-public')
+      showToast('Data baru berhasil ditambahkan.')
     }
-    closeModal()
-    await loadAllCmsData()
-    await refreshCms()
-  } catch (err: any) {
-    showToast(err?.data?.statusMessage || 'Gagal menyimpan data.', 'error')
-  }
+    closeModal(true)
+  }, modal.editId ? { collection, id: modal.editId } : undefined)
 }
 
 function formatDate(iso: string) {
@@ -2867,105 +2963,157 @@ function formatDate(iso: string) {
 }
 </script>
 
+
+
+
 <style scoped>
-.admin-shell {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.admin-card {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 24px;
-  box-shadow: 0 10px 30px rgba(15, 35, 75, 0.04);
-}
-
-.admin-label {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #475569;
-  margin-bottom: 6px;
-}
-
-.admin-field {
-  width: 100%;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  font-size: 0.84rem;
-  color: #0f172a;
-  transition: all 0.2s ease;
-}
-
 .admin-field:focus {
   outline: none;
   border-color: #1472FF;
-  box-shadow: 0 0 0 3px rgba(20, 114, 255, 0.12);
-}
-
-.icon-action-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: #f1f5f9;
-  color: #475569;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
+  box-shadow: 0 0 0 3px rgba(20, 114, 255, 0.12);}
 .icon-action-btn:hover:not(:disabled) {
   background: #1472FF;
-  color: #ffffff;
-}
-
-.icon-action-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  padding: 10px 20px;
-  border-radius: 14px;
-  background: #1472FF;
-  color: #ffffff;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
+  color: #ffffff;}
 .btn-primary:hover {
-  background: #0f5ed6;
-}
-
-.btn-secondary {
-  padding: 10px 18px;
-  border-radius: 14px;
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
+  background: #0f5ed6;}
 .btn-secondary:hover {
-  background: #e2e8f0;
-}
-
+  background: #e2e8f0;}
 .toast-fade-enter-active,
 .toast-fade-leave-active {
-  transition: all 0.25s ease;
-}
+  transition: all 0.25s ease;}
 .toast-fade-enter-from,
 .toast-fade-leave-to {
   opacity: 0;
-  transform: translateY(-10px);
+  transform: translateY(-10px);}
+
+.admin-shell {
+  font-family: Inter, system-ui, sans-serif;
+  --admin-border: #dce5f0;
+  --admin-blue: #174fc9;
+}
+
+.admin-workspace { display: grid; grid-template-columns: minmax(0, 1fr); }
+.admin-sidebar { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; background: #fff; border-bottom: 1px solid var(--admin-border); }
+.admin-nav { padding: .75rem; }
+.admin-nav-link { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; padding: .5rem .65rem; border-radius: .55rem; border: 1px solid transparent; color: #44556c; font-size: .85rem; font-weight: 650; }
+.admin-nav-link + .admin-nav-link { margin-top: .15rem; }
+.admin-nav-link:hover { background: #f1f5fa; color: #14253e; }
+.admin-nav-link.is-current { background: #eaf1ff; border-color: #cddcf8; color: #1746a2; box-shadow: inset .2rem 0 #356ee2; }
+.admin-main { width: min(100%, 94rem); min-width: 0; margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+.admin-card { min-width: 0; border: 1px solid var(--admin-border); border-radius: .85rem; background: #fff; box-shadow: 0 1px 3px #1c355909; }
+.admin-item { min-width: 0; border: 1px solid var(--admin-border); border-radius: .75rem; padding: .9rem; display: flex; flex-direction: column; justify-content: space-between; overflow-wrap: anywhere; }
+.admin-stat { text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.admin-stat:not(:disabled):hover { background: #f4f8ff; border-color: #97b5e8; }
+.admin-empty { padding: 1rem; border: 1px dashed #b8c6da; border-radius: .65rem; color: #44556c; font-size: .87rem; }
+.admin-load-error { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; padding: 1.1rem; color: #44556c; font-size: .9rem; }
+.admin-card-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .55rem; border-top: 1px solid #e7edf5; padding-top: .65rem; }
+.admin-row-action, .admin-visibility { min-height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; border-radius: .5rem; padding: .35rem .6rem; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.admin-row-action { background: #edf3ff; color: #1746a2; }
+.admin-row-danger { background: #fff0ee; color: #a62a24; }
+.admin-row-action:hover, .admin-visibility:hover { filter: brightness(.95); }
+.admin-visibility { background: #eef2f7; color: #44556c; }
+.admin-visibility.is-active { background: #e3f7ee; color: #08634b; }
+.admin-visibility i { margin: 0; }
+.admin-shell button:disabled { cursor: not-allowed; opacity: .5; }
+.admin-shell [aria-busy="true"] button:disabled { cursor: wait; }
+.admin-shell :is(a, button, input, textarea, select):focus-visible { outline: 2px solid #4279e7; outline-offset: 2px; }
+.admin-field { width: 100%; padding: .6rem .8rem; border: 1px solid #aebcd0; background: #fff; color: #0f172a; min-height: 2.75rem; border-radius: .6rem; font-size: .95rem; transition: border-color .15s, box-shadow .15s; }
+.admin-label { display: block; color: #43536a; margin-bottom: .35rem; font-weight: 700; text-transform: none; letter-spacing: 0; font-size: .82rem; }
+.icon-action-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: .5rem; background: #eef3fa; color: #44556c; cursor: pointer; width: 2.5rem; height: 2.5rem; flex: none; transition: background .15s, color .15s; }
+.admin-menu-icon { width: 1rem; height: .75rem; border-block: 2px solid currentColor; position: relative; }
+.admin-menu-icon::after { content: ''; position: absolute; top: calc(50% - 1px); left: 0; right: 0; height: 2px; background: currentColor; }
+.admin-menu-icon.is-open { height: 2px; border: 0; background: currentColor; transform: rotate(45deg); }
+.admin-menu-icon.is-open::after { transform: rotate(90deg); }
+.admin-chevron { width: .43rem; height: .43rem; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); }
+.admin-chevron.points-left { transform: rotate(-135deg); }
+.admin-chevron.points-up { transform: rotate(-45deg); }
+.admin-chevron.points-down { transform: rotate(135deg); }
+.admin-item-with-preview { padding: 0; overflow: hidden; }
+.admin-card-actions-inset { padding: .65rem .9rem; background: #f7f9fd; }
+.btn-primary, .btn-secondary { padding: .55rem .95rem; font-size: .86rem; font-weight: 700; cursor: pointer; min-height: 2.75rem; border-radius: .58rem; }
+.btn-primary { background: var(--admin-blue); color: #fff; }
+.btn-secondary { background: #edf2f8; color: #44556c; }
+
+.admin-progress {
+  position: fixed;
+  z-index: 80;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 2rem);
+  padding: .75rem 1rem;
+  border: 1px solid #bcd1f3;
+  border-radius: .7rem;
+  background: #ebf3ff;
+  color: #132f67;
+  box-shadow: 0 6px 18px #253b6720;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.admin-dialog { margin: auto; width: min(calc(100% - 2rem), 42rem); max-height: calc(100dvh - 2rem); border: 1px solid var(--admin-border); border-radius: 1rem; color: #162239; background: #fff; overflow-y: auto; overscroll-behavior: contain; }
+.admin-dialog::backdrop { background: #14213a80; }
+.admin-dialog-panel { padding: clamp(1rem, 3.5vw, 1.6rem); }
+.admin-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: .65rem; border-bottom: 1px solid var(--admin-border); padding-bottom: .8rem; margin-bottom: 1rem; }
+.admin-dialog fieldset { min-width: 0; }
+.admin-dialog-title { display: grid; gap: .2rem; align-content: center; min-height: 2.75rem; }
+.admin-dialog-status { display: inline-flex; align-items: center; gap: .45rem; color: var(--admin-blue); font-size: .79rem; font-weight: 650; }
+.admin-dialog-error { padding: .6rem .8rem; border-radius: .55rem; background: #fff0ee; color: #a62a24; font-size: .85rem; margin-bottom: .9rem; }
+
+.admin-spinner {
+  display: inline-block;
+  flex: none;
+  width: .95rem;
+  height: .95rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: admin-spin .75s linear infinite;
+}
+.admin-spinner-small { width: .78rem; height: .78rem; }
+.admin-main, .admin-dialog-panel, [data-pending-item] { position: relative; }
+.admin-dialog { isolation: isolate; }
+.admin-dialog[data-working]::before { position: sticky; top: 0; display: block; margin-bottom: -3px; }
+[data-working]::before, [data-pending-item]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(100deg, #c1d5f8 25%, #2f75e9 50%, #c1d5f8 75%) 100% 0 / 240% 100%;
+  animation: admin-progress-sweep 1.2s ease-in-out infinite;
+}
+[data-pending-item]::before { inset-inline: .5rem; border-radius: 999px; }
+[data-pending-item] { box-shadow: 0 0 0 1px #c5dafa; }
+
+.admin-status-enter-active, .admin-status-leave-active { transition: opacity .16s ease, translate .16s ease; }
+.admin-status-enter-from, .admin-status-leave-to { opacity: 0; translate: 0 .35rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-content { animation: admin-content-in .22s cubic-bezier(.2, .75, .3, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-spinner, [data-working]::before, [data-pending-item]::before { animation: none; }
+}
+
+@keyframes admin-content-in {
+  from { opacity: .72; translate: 0 .25rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes admin-progress-sweep { to { background-position: -140% 0; } }
+@keyframes admin-spin { to { rotate: 1turn; } }
+
+@media (max-width: 39.99rem) {
+  .admin-content :is(.admin-card, form.admin-card).p-6 { padding: 1rem; }
+  .admin-field { font-size: 1rem; }
+}
+@media (min-width: 64rem) {
+  .admin-workspace { grid-template-columns: clamp(13.5rem, 19vw, 16rem) minmax(0, 1fr); align-items: start; }
+  .admin-sidebar { position: sticky; top: 0; min-height: 100dvh; max-height: 100dvh; overflow: auto; border-bottom: 0; border-right: 1px solid var(--admin-border); }
+  .admin-menu-toggle.icon-action-btn { display: none; }
 }
 </style>
-

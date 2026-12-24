@@ -16,14 +16,9 @@
       <!-- ═══════════════════════════════════════════════════════════════════
            1. BLUEBIRD-INSPIRED HERO STAGE WITH ROTATING 3D CRYSTAL CENTERPIECE (z-20: sits IN FRONT OF the expanding 3D iCraft text!)
            ═══════════════════════════════════════════════════════════════════ -->
-      <div class="hero-stage relative z-20 max-w-[1320px] mx-auto pl-12 pr-4 sm:px-6 md:px-10 pt-6 md:pt-14 pb-16 md:pb-20">
-        <!-- Fallback Watermark only when visiting /about standalone route -->
-        <div v-if="standalone" class="watermark-text select-none pointer-events-none" aria-hidden="true">
-          iCraft
-        </div>
-
+      <div class="hero-stage relative z-20 icraft-frame pt-6 md:pt-14 pb-16 md:pb-20">
         <!-- Centerpiece: Slowly Rotating 3D Multi-Faceted Crystal -->
-        <div class="crystal-stage-wrapper pointer-events-none select-none">
+        <div ref="crystalStage" class="crystal-stage-wrapper pointer-events-none select-none" :class="{ 'is-on-screen': crystalVisible }" aria-hidden="true">
           <!-- Back Glow Halo -->
           <div class="crystal-halo"></div>
           <div class="crystal-halo-inner"></div>
@@ -62,45 +57,33 @@
         </div>
 
         <!-- Left Editorial Headline & Pill CTAs + Right Floating Avatar Pill -->
-        <div class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mt-[240px] md:mt-[310px] mb-10">
+        <div id="about" class="about-intro relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mt-[200px] md:mt-[270px] mb-9">
           <!-- Left Column: Editorial Headline & Dual Pill Buttons -->
-          <div class="lg:col-span-6">
+          <div class="lg:col-span-6" data-motion-reveal>
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-tag mb-4">
               <span class="w-2 h-2 rounded-full bg-[#00d2ff] animate-pulse"></span>
-              <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">{{ settings.heroBadge || 'Digital Crafters Studio' }}</span>
+              <span class="text-xs font-semibold tracking-wider uppercase text-slate-700">{{ settings.heroBadge || settings.companyName }}</span>
             </div>
             <h2 class="hero-editorial-title text-4xl sm:text-5xl md:text-[3.6rem] leading-[1.08] tracking-tight text-slate-900 mb-4">
-              {{ settings.heroTitleLine1 || 'Innovation' }}
-              <span class="block font-light text-slate-600/90 pl-4 md:pl-8">
-                <em class="font-serif not-italic text-[#1472FF]/80">&amp;</em> {{ settings.heroTitleLine2 || 'architecture' }}
-              </span>
+              {{ settings.heroTitleLine1 }}
+              <span class="block font-light text-slate-600/90">{{ settings.heroTitleLine2 }}</span>
             </h2>
-            <p class="text-slate-600 text-sm md:text-base max-w-[380px] leading-relaxed mb-7">
-              {{ settings.heroDescription || 'Kami berada di garis depan dalam menyatukan rekayasa perangkat lunak modern, estetika 3D interaktif, dan infrastruktur cloud berkecepatan tinggi.' }}
+            <p class="text-slate-600 text-sm md:text-base max-w-[34rem] leading-relaxed mb-6">
+              {{ settings.heroDescription }}
             </p>
 
             <!-- Dual Pill CTA Buttons (Cobalt Pill with Circle Arrow + Frosted White Pill) -->
             <div class="flex flex-wrap items-center gap-3.5">
-              <NuxtLink to="/portfolio" class="btn-cobalt-pill group">
-                <span>Our Solutions</span>
-                <span class="btn-cobalt-circle group-hover:translate-x-0.5">
-                  <i class="fa-solid fa-chevron-right text-xs"></i>
-                </span>
+              <NuxtLink to="/services#pengembangan" class="btn-cobalt-pill group">
+                <span>Jasa pembuatan website</span>
+                <span class="btn-cobalt-circle group-hover:translate-x-0.5" aria-hidden="true">›</span>
               </NuxtLink>
-              <button
-                type="button"
-                class="btn-frost-pill"
-                data-track-label="Contact Us (Hero CTA)"
-                data-track-category="cta"
-                @click="$emit('open-contact')"
-              >
-                Contact us
-              </button>
+              <NuxtLink to="/pricing" class="btn-frost-pill">Layanan hosting</NuxtLink>
             </div>
           </div>
 
           <!-- Right Column: Floating Glass Avatar Stack Pill -->
-          <div class="lg:col-span-6 flex lg:justify-end items-end">
+          <div v-if="clients.length || settings.activePartnersStat" class="lg:col-span-6 flex lg:justify-end items-end">
             <div class="avatar-glass-pill">
               <div class="flex -space-x-2.5">
                 <div class="avatar-circle bg-gradient-to-br from-sky-400 to-blue-600">I</div>
@@ -110,40 +93,41 @@
               </div>
               <div class="text-sm text-slate-700 pl-3 pr-2">
                 <span class="text-slate-500 font-medium">{{ settings.activePartnersLabel || 'Active partners' }}</span>
-                <strong class="ml-1.5 text-slate-900 font-bold">{{ settings.activePartnersStat || '+150' }}</strong>
+                <strong class="ml-1.5 text-slate-900 font-bold">{{ settings.activePartnersStat || clients.length }}</strong>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Bottom Trio of Anti-Mainstream Glass & Cutout Cards Overlapping Crystal Base -->
-        <div class="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+        <div class="service-bento relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           <!-- Card 1 (Left): Pure Frosted Translucent Glass Card with 3D Shield Emblem -->
-          <div class="lg:col-span-5 glass-bento-card p-6 md:p-7 group">
-            <button type="button" class="corner-arrow-btn" aria-label="Explore Security" @click="$emit('open-contact')">
+          <div class="lg:col-span-5 glass-bento-card p-6 md:p-7 group" data-motion-reveal>
+            <NuxtLink to="/services#pengembangan" class="corner-arrow-btn" aria-label="Detail pengembangan website dan aplikasi">
               <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </button>
+            </NuxtLink>
             <div class="flex items-center gap-5">
               <!-- 3D Glass Shield / Lock Visual -->
               <div class="glass-emblem-3d shrink-0">
                 <div class="emblem-inner">
-                  <i class="fa-solid fa-shield-halved text-2xl text-white drop-shadow"></i>
+                  <i class="fa-solid fa-code text-2xl text-white drop-shadow"></i>
                 </div>
                 <div class="emblem-ring"></div>
               </div>
               <div>
                 <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-white/45 text-slate-700 border border-white/60 mb-2.5">
-                  {{ settings.card1Badge || 'Perfect Reliability' }}
+                  {{ settings.card1Badge }}
                 </span>
                 <h3 class="text-xl md:text-2xl font-bold text-slate-900 leading-snug">
-                  {{ settings.card1Title || 'Arsitektur cloud dengan proteksi total' }}
+                  {{ settings.card1Title }}
                 </h3>
+                <p v-if="settings.card1Desc" class="mt-2 text-sm leading-relaxed text-slate-600">{{ settings.card1Desc }}</p>
               </div>
             </div>
           </div>
 
           <!-- Card 2 (Center): Anti-Mainstream Stepped Pedestal Cutout Card with 3D Orb -->
-          <div class="lg:col-span-3 stepped-cutout-wrapper">
+          <div class="lg:col-span-3 stepped-cutout-wrapper" data-motion-reveal>
             <!-- Top-Left Raised Pedestal Tab -->
             <div class="stepped-pedestal-tab">
               <div class="orb-3d-sphere">
@@ -163,27 +147,21 @@
             <!-- Main Card Body -->
             <div class="stepped-card-body">
               <h3 class="text-lg md:text-xl font-bold text-slate-900 leading-tight mb-2">
-                {{ settings.card2Title || 'Integrated Cloud & DevOps' }}
+                {{ settings.card2Title }}
               </h3>
               <p class="text-xs md:text-sm text-slate-500 leading-relaxed">
-                {{ settings.card2Desc || 'Otomatisasi deployment instan dan pengelolaan server skala penuh untuk proyek Anda.' }}
+                {{ settings.card2Desc }}
               </p>
             </div>
           </div>
 
-          <!-- Card 3 (Right): Frosted Glass Big Stat Card -->
-          <div class="lg:col-span-4 glass-bento-card p-6 md:p-7 flex flex-col justify-between min-h-[190px]">
-            <div class="flex justify-between items-start">
-              <div class="text-5xl md:text-6xl font-light tracking-tight text-slate-900 font-display">
-                {{ settings.uptimeStat || '99.9' }}<span class="text-3xl md:text-4xl text-[#1472FF]">%</span>
-              </div>
-              <button type="button" class="corner-arrow-btn static-pos" aria-label="Stats" @click="$emit('open-contact')">
-                <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
-              </button>
+          <div class="lg:col-span-4 glass-bento-card p-6 md:p-7 flex flex-col justify-center gap-3" data-motion-reveal>
+            <h3 class="text-lg md:text-xl font-bold text-slate-900">Iklan digital &amp; MDM</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Kelola kampanye digital dan perangkat kerja perusahaan.</p>
+            <div class="flex flex-wrap gap-x-4 gap-y-2">
+              <NuxtLink to="/services#iklan" class="footer-link">Jasa iklan <span aria-hidden="true">›</span></NuxtLink>
+              <NuxtLink to="/services#mdm" class="footer-link">Jasa MDM <span aria-hidden="true">›</span></NuxtLink>
             </div>
-            <p class="text-xs md:text-sm text-slate-600 leading-relaxed mt-4 max-w-[260px]">
-              {{ settings.uptimeDesc || 'Bergabunglah bersama klien kami dalam mendefinisikan ulang masa depan produk digital berkecepatan tinggi.' }}
-            </p>
           </div>
         </div>
       </div>
@@ -191,7 +169,7 @@
       <!-- ═══════════════════════════════════════════════════════════════════
            2. VISI & MISI — ASYMMETRIC NOTCHED GLASS BENTO
            ═══════════════════════════════════════════════════════════════════ -->
-      <div class="max-w-[1320px] mx-auto px-5 md:px-10 py-14 relative z-20">
+      <div class="icraft-frame py-14 relative z-20">
         <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
             <span class="glass-tag px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#1472FF]">
@@ -208,7 +186,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
           <!-- Visi Card: Anti-Mainstream Top-Right Cutout Shape -->
-          <div class="lg:col-span-6 notched-glass-card p-8 md:p-10 relative group">
+          <div class="notched-glass-card p-8 md:p-10 relative group" :class="pillars.length ? 'lg:col-span-6' : 'lg:col-span-12'">
             <div class="notched-corner-badge">
               <i class="fa-solid fa-eye text-[#1472FF]"></i>
             </div>
@@ -219,7 +197,7 @@
               {{ settings.visionTitle || 'Katalisator Transformasi Digital Masa Depan' }}
             </h4>
             <p class="text-slate-600 leading-relaxed mb-6 text-sm md:text-base">
-              {{ settings.visionDescription || 'Menjadi studio teknologi terdepan di Asia Tenggara yang menjembatani imajinasi visual 3D dengan arsitektur perangkat lunak skala enterprise—menciptakan produk yang tidak hanya cepat, tetapi juga tak terlupakan.' }}
+              {{ settings.visionP1 || settings.visionDescription }}
             </p>
             <div class="flex flex-wrap gap-2.5 pt-2">
               <span
@@ -233,7 +211,7 @@
           </div>
 
           <!-- Pilar Card: Frosted Multi-Layer Stack (6 Pilar iCraft) -->
-          <div class="lg:col-span-6 glass-bento-card p-7 md:p-9 flex flex-col justify-between">
+          <div v-if="pillars.length" class="lg:col-span-6 glass-bento-card p-7 md:p-9 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-5">
                 <div>
@@ -249,8 +227,8 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div
-                  v-for="(pilar, idx) in pillars"
-                  :key="idx"
+                  v-for="pilar in pillars"
+                  :key="pilar.id"
                   class="inner-frost-tile p-3.5 rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:border-[#1472FF]/30"
                 >
                   <div class="flex items-center gap-2.5 mb-1.5">
@@ -270,12 +248,12 @@
       <!-- ═══════════════════════════════════════════════════════════════════
            3. CORE STRENGTHS & JOURNEY — FLOATING GLASS CAPSULES
            ═══════════════════════════════════════════════════════════════════ -->
-      <div class="max-w-[1320px] mx-auto px-5 md:px-10 py-12 relative z-20">
+      <div v-if="strengths.length" class="icraft-frame py-12 relative z-20">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div
             v-for="(item, idx) in strengths"
-            :key="item.title"
-            class="strength-glass-card p-6 md:p-7 flex flex-col justify-between"
+            :key="item.id"
+            class="strength-glass-card p-6 md:p-7 flex flex-col justify-between" data-motion-reveal
             :class="{ 'lg:translate-y-6': idx % 2 === 1 }"
           >
             <div>
@@ -299,7 +277,7 @@
       <!-- ═══════════════════════════════════════════════════════════════════
            4. MEET THE CRAFTERS — EXPANDING PORTRAIT ACCORDION GALLERY (iCraft Theme)
            ═══════════════════════════════════════════════════════════════════ -->
-      <div class="max-w-[1320px] mx-auto px-5 md:px-10 pt-16 pb-12 relative z-20">
+      <div v-if="team.length" class="icraft-frame pt-16 pb-12 relative z-20">
         <div class="text-center max-w-[620px] mx-auto mb-12">
           <span class="glass-tag px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-[#1472FF]">
             {{ settings.teamSectionTag || 'The Minds Behind iCraft' }}
@@ -320,7 +298,7 @@
         >
           <div
             v-for="(member, idx) in team"
-            :key="member.name"
+            :key="member.id"
             class="team-accordion-card group"
             :class="{
               'is-active': activeTeamIndex === idx,
@@ -338,12 +316,13 @@
             <div class="team-photo-stage" :class="{ 'is-id-stage': member.isIdCard }">
               <img
                 v-if="member.photo"
-                :src="member.photo"
+                :src="profileImage(member.photo)"
                 :alt="member.name"
                 class="team-card-photo"
                 :class="{ 'is-id-photo': member.isIdCard }"
                 :style="!member.isIdCard ? { objectPosition: member.objectPosition || 'center 20%' } : undefined"
                 loading="lazy"
+                decoding="async"
               />
               <!-- Sleek iCraft Studio Placeholder for Upcoming ID Cards -->
               <div v-else class="team-card-placeholder">
@@ -354,7 +333,13 @@
                 <span class="placeholder-badge">ID Card Menyusul</span>
               </div>
 
-              <!-- For Official ID Cards: Role Pill Locked to ID Card Template Coordinate (Right Below "Crafter") -->
+              <span
+                v-if="member.isIdCard && bundledIdCards.test(member.photo)"
+                class="team-id-stock-label-cover"
+                :class="{ 'label-lower': lowerStockLabel.test(member.photo) }"
+                aria-hidden="true"
+              ></span>
+
               <div
                 v-if="member.isIdCard"
                 class="team-id-role-badge"
@@ -379,7 +364,7 @@
                 class="team-active-arrow"
                 :class="{ 'is-visible': activeTeamIndex === idx }"
                 :title="`Hubungi ${member.name}`"
-                @click.stop="$emit('open-contact')"
+                @click.stop="openContact"
               >
                 <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
               </button>
@@ -387,7 +372,7 @@
 
             <!-- Bottom Content: Both layers remain mounted with fixed inner width so text NEVER wraps/shifts during flex animation -->
             <div class="team-card-bottom">
-              <!-- Expanded Meta (Only shown for non-ID-Card photos since ID Cards already have printed Name & Crafter) -->
+              <!-- Expanded meta for portraits with no printed name. -->
               <div
                 v-if="!member.isIdCard"
                 class="team-expanded-meta"
@@ -410,7 +395,7 @@
         </div>
 
         <!-- Bottom Synchronized Info Bar (Bio + Skills + Pagination Controls) -->
-        <div v-if="activeMember" class="team-bottom-bar mt-7 pt-2">
+        <div v-if="activeMember" class="team-bottom-bar mt-7 pt-2" data-motion-reveal>
           <!-- Left: Active Member Bio -->
           <div class="team-bio-col">
             <p :key="activeMember.name" class="team-bio-text">
@@ -464,7 +449,7 @@
       <!-- ═══════════════════════════════════════════════════════════════════
            5. BOTTOM GLASS CTA & COMPREHENSIVE FOOTER CARD
            ═══════════════════════════════════════════════════════════════════ -->
-      <footer class="max-w-[1320px] mx-auto px-5 md:px-10 pt-10 pb-16 relative z-20">
+      <footer class="icraft-frame pt-10 pb-16 relative z-20">
         <div class="cta-glass-banner p-7 sm:p-9 md:p-12">
           <!-- Top Row: CTA Headline & Action Buttons -->
           <div class="flex flex-col lg:flex-row items-center justify-between gap-8 pb-9 md:pb-11 border-b border-slate-300/45">
@@ -473,10 +458,10 @@
                 {{ settings.ctaBadge || 'READY TO COLLABORATE?' }}
               </span>
               <h3 class="text-2xl md:text-4xl font-bold text-slate-900 leading-tight mb-3">
-                {{ settings.ctaHeadline || settings.ctaTitle || 'Wujudkan Visi Digital Anda Bersama iCraft' }}
+                {{ settings.ctaTitle || settings.ctaHeadline }}
               </h3>
               <p class="text-slate-600 text-sm md:text-base">
-                {{ settings.ctaSubheadline || settings.ctaDesc || 'Mulai dari deployment tugas akhir hingga arsitektur cloud skala perusahaan, tim kami siap membantu Anda.' }}
+                {{ settings.ctaDesc || settings.ctaSubheadline }}
               </p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-4 shrink-0">
@@ -485,7 +470,7 @@
                 class="btn-cobalt-pill"
                 data-track-label="Mulai Diskusi (Footer CTA)"
                 data-track-category="cta"
-                @click="$emit('open-contact')"
+                @click="openContact"
               >
                 <span>Mulai Diskusi</span>
                 <span class="btn-cobalt-circle">
@@ -517,7 +502,7 @@
                   </div>
                 </div>
                 <p class="text-slate-600 text-xs md:text-sm leading-relaxed mb-5 max-w-[340px]">
-                  {{ settings.footerBio || settings.heroLead || 'Unit teknologi kreatif dan rekayasa perangkat lunak modern yang memadukan pengalaman web 3D interaktif, aplikasi skala enterprise, serta infrastruktur cloud berkecepatan tinggi.' }}
+                  {{ settings.footerBio }}
                 </p>
               </div>
 
@@ -554,16 +539,6 @@
                   <i class="fa-brands fa-whatsapp text-sm"></i>
                 </a>
                 <a
-                  :href="settings.githubUrl || 'https://github.com/icraftds'"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="footer-social-btn"
-                  title="GitHub iCraft"
-                  aria-label="GitHub"
-                >
-                  <i class="fa-brands fa-github text-sm"></i>
-                </a>
-                <a
                   :href="settings.linkedinUrl || 'https://www.linkedin.com/in/icraft-digital-service-3328b83b6'"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -581,7 +556,7 @@
               <h4 class="footer-col-title">Navigasi</h4>
               <ul class="footer-link-list">
                 <li>
-                  <a href="#about-section" class="footer-link">Tentang Kami</a>
+                  <NuxtLink to="/#about" class="footer-link">Tentang Kami</NuxtLink>
                 </li>
                 <li>
                   <NuxtLink to="/portfolio" class="footer-link">Portofolio Proyek</NuxtLink>
@@ -601,7 +576,7 @@
                     class="footer-link text-left"
                     data-track-label="Hubungi Tim Kami (Footer)"
                     data-track-category="cta"
-                    @click="$emit('open-contact')"
+                    @click="openContact"
                   >
                     Hubungi Tim Kami
                   </button>
@@ -630,10 +605,10 @@
                   </a>
                 </li>
                 <li>
-                  <NuxtLink to="/portfolio" class="footer-link">Custom Web &amp; 3D UI</NuxtLink>
+                  <NuxtLink to="/services" class="footer-link">Layanan Digital</NuxtLink>
                 </li>
                 <li>
-                  <NuxtLink to="/pricing" class="footer-link">Managed DevOps</NuxtLink>
+                  <NuxtLink to="/pricing" class="footer-link">Hosting &amp; Deployment</NuxtLink>
                 </li>
               </ul>
             </div>
@@ -714,15 +689,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 
-defineProps<{
-  standalone?: boolean
-}>()
-
-defineEmits<{
+const emit = defineEmits<{
   (e: 'open-contact'): void
 }>()
+
+function openContact() {
+  emit('open-contact')
+}
+
+const bundledIdCards = /^\/images\/team\/(id-(?:cikal|fadhil|firdaus|iqbal|irsyaad|rafli|randi|rifki))\.png$/
+const lowerStockLabel = /\/id-(?:iqbal|irsyaad|randi)\.png$/
+function profileImage(photo: string) {
+  return photo.replace(bundledIdCards, '/images/team/thumbs/$1.webp')
+}
 
 const activeTeamIndex = ref(0)
 let hoverIntentTimer: ReturnType<typeof setTimeout> | null = null
@@ -738,6 +719,8 @@ function clearHoverTimer() {
     hoverIntentTimer = null
   }
 }
+
+onBeforeUnmount(clearHoverTimer)
 
 function selectTeamMember(idx: number) {
   clearHoverTimer()
@@ -776,204 +759,42 @@ function onCardPointerEnter(idx: number, e: PointerEvent) {
   }, 110)
 }
 
-const { settings, pillars: cmsPillars, strengths: cmsStrengths, team: cmsTeam } = useCms()
+const { settings, pillars, strengths, team, clients } = useCms()
+const crystalStage = ref<HTMLElement | null>(null)
+const crystalVisible = ref(false)
+let crystalObserver: IntersectionObserver | undefined
 
-interface Pillar {
-  letter: string
-  title: string
-  desc: string
-}
+onMounted(() => {
+  if (!crystalStage.value || typeof IntersectionObserver === 'undefined') return
+  crystalObserver = new IntersectionObserver(([entry]) => {
+    crystalVisible.value = Boolean(entry?.isIntersecting)
+  })
+  crystalObserver.observe(crystalStage.value)
+})
 
-const defaultPillars: Pillar[] = [
-  {
-    letter: 'I',
-    title: 'Innovative',
-    desc: 'Kami akan berinovasi terhadap produk yang akan dibuat'
-  },
-  {
-    letter: 'C',
-    title: 'Creative',
-    desc: 'Kami akan berkreasi terhadap produk yang akan dibuat'
-  },
-  {
-    letter: 'R',
-    title: 'Responsible',
-    desc: 'Kami akan bertanggung jawab terhadap produk yang akan dibuat'
-  },
-  {
-    letter: 'A',
-    title: 'Accurate',
-    desc: 'Kami akan membuat produk yang sesuai dengan keinginan'
-  },
-  {
-    letter: 'F',
-    title: 'Facilitative',
-    desc: 'Sistem yang kami buat sudah teroptimisasi sehingga cepat saat dijalankan'
-  },
-  {
-    letter: 'T',
-    title: 'Trustworthy',
-    desc: 'Kami terpercaya dalam menyajikan proses bisnis yang dibangun'
-  }
-]
-
-const pillars = computed<Pillar[]>(() =>
-  cmsPillars.value.length > 0 ? cmsPillars.value : defaultPillars
-)
-
-const defaultStrengths = [
-  {
-    icon: 'fa-solid fa-bolt',
-    title: 'Ultra-Low Latency',
-    desc: 'Optimasi aset dan arsitektur server modern yang memastikan waktu muat halaman dalam hitungan milidetik.',
-    tag: 'Performance'
-  },
-  {
-    icon: 'fa-solid fa-cubes',
-    title: 'Modular Architecture',
-    desc: 'Struktur microservices dan komponen terisolasi yang mudah diperluas seiring pertumbuhan bisnis Anda.',
-    tag: 'Scalability'
-  },
-  {
-    icon: 'fa-solid fa-wand-magic-sparkles',
-    title: 'Avant-Garde Design',
-    desc: 'Eksplorasi bentuk kaca asimetris, tipografi editorial, dan visual 3D yang membedakan brand Anda.',
-    tag: 'Aesthetics'
-  },
-  {
-    icon: 'fa-solid fa-headset',
-    title: 'Dedicated Support',
-    desc: 'Pendampingan teknis langsung dari engineer berpengalaman hingga aplikasi berjalan 100% lancar.',
-    tag: 'Reliability'
-  }
-]
-
-const strengths = computed(() =>
-  cmsStrengths.value.length > 0 ? cmsStrengths.value : defaultStrengths
-)
-
-interface TeamMember {
-  initial: string
-  name: string
-  shortName: string
-  role: string
-  shortRole: string
-  photo: string
-  isIdCard?: boolean
-  objectPosition?: string
-  bio: string
-  skills: string[]
-}
-
-const defaultTeam: TeamMember[] = [
-  {
-    initial: 'MI',
-    name: 'Muhammad Irsyaad Fatahilah',
-    shortName: 'M. Irsyaad',
-    role: 'Chief Executive Officer (CEO)',
-    shortRole: 'CEO',
-    photo: '/images/team/id-irsyaad.png',
-    isIdCard: true,
-    bio: 'Memimpin visi strategis, kemitraan bisnis, dan arah inovasi produk digital di PT. Nirmala Kreasi Bersama (iCraft Digital Service).',
-    skills: ['Executive Leadership', 'Product Vision', 'Strategic Partnership']
-  },
-  {
-    initial: 'CG',
-    name: 'Cikal Gemintang Seya',
-    shortName: 'Cikal G.',
-    role: 'Chief Technology Officer (CTO)',
-    shortRole: 'CTO',
-    photo: '/images/team/cikal.jpg',
-    isIdCard: false,
-    objectPosition: 'center 18%',
-    bio: 'Merancang arsitektur sistem terdistribusi, standar rekayasa perangkat lunak, serta infrastruktur cloud berkecepatan tinggi.',
-    skills: ['System Architecture', 'Cloud Infrastructure', 'Fullstack Engineering']
-  },
-  {
-    initial: 'FM',
-    name: 'Fadhil Maulana',
-    shortName: 'Fadhil M.',
-    role: 'Chief Operating Officer (COO)',
-    shortRole: 'COO',
-    photo: '/images/team/id-fadhil.png',
-    isIdCard: true,
-    bio: 'Mengawal eksekusi operasional proyek, manajemen kualitas pengiriman produk, dan kelancaran kolaborasi lintas tim.',
-    skills: ['Operations Management', 'Project Delivery', 'Quality Assurance']
-  },
-  {
-    initial: 'RM',
-    name: 'Rifqi Ahmad Maulana',
-    shortName: 'Rifqi A.',
-    role: 'Chief Marketing Officer (CMO)',
-    shortRole: 'CMO',
-    photo: '/images/team/id-rifki.png',
-    isIdCard: true,
-    bio: 'Membangun identitas brand iCraft, strategi pertumbuhan pasar digital, serta komunikasi kreatif yang berdampak luas.',
-    skills: ['Brand Strategy', 'Growth Marketing', 'Creative Direction']
-  },
-  {
-    initial: 'FA',
-    name: 'Firdaus Arifin',
-    shortName: 'Firdaus A.',
-    role: 'Crafter / Member iCraft',
-    shortRole: 'Crafter',
-    photo: '/images/team/firdaus.jpg',
-    isIdCard: false,
-    objectPosition: 'center 20%',
-    bio: 'Mengelola tata kelola keuangan korporasi, perencanaan investasi teknologi, dan keberlanjutan bisnis jangka panjang.',
-    skills: ['Corporate Finance', 'Risk Management', 'Business Planning']
-  },
-  {
-    initial: 'MI',
-    name: 'Muhammad Iqbal Januar',
-    shortName: 'M. Iqbal',
-    role: 'Crafter / Member iCraft',
-    shortRole: 'Crafter',
-    photo: '/images/team/id-iqbal.png',
-    isIdCard: true,
-    bio: 'Engineer serba bisa yang siap mengeksekusi berbagai kebutuhan teknis, integrasi fitur lintas platform, hingga optimasi sistem.',
-    skills: ['Fullstack Dev', 'Problem Solver', 'Cross-Functional']
-  },
-  {
-    initial: 'RZ',
-    name: 'Randi Zakaria Putra',
-    shortName: 'Randi Z.',
-    role: 'Crafter / Member iCraft',
-    shortRole: 'Crafter',
-    photo: '/images/team/id-randi.png',
-    isIdCard: true,
-    bio: 'Spesialis eksekusi cepat di berbagai lini pengembangan web interaktif, arsitektur aplikasi modern, dan ekosistem produk iCraft.',
-    skills: ['Web Engineering', 'UI/UX Implementation', 'System Integration']
-  },
-  {
-    initial: 'RI',
-    name: 'Rafli Irawan',
-    shortName: 'Rafli I.',
-    role: 'Crafter / Member iCraft',
-    shortRole: 'Crafter',
-    photo: '',
-    isIdCard: false,
-    bio: 'Bagian dari tim kreatif dan teknis iCraft Digital Service yang mendukung eksekusi berbagai produk dan ekosistem digital.',
-    skills: ['Creative Tech', 'Digital Production', 'Team Collaboration']
-  }
-]
-
-const team = computed<TeamMember[]>(() =>
-  cmsTeam.value.length > 0 ? cmsTeam.value : defaultTeam
-)
+onBeforeUnmount(() => crystalObserver?.disconnect())
 
 const activeMember = computed(() => team.value[activeTeamIndex.value] ?? team.value[0])
 
 function prevTeamMember() {
+  if (!team.value.length) return
   activeTeamIndex.value = (activeTeamIndex.value - 1 + team.value.length) % team.value.length
 }
 
 function nextTeamMember() {
+  if (!team.value.length) return
   activeTeamIndex.value = (activeTeamIndex.value + 1) % team.value.length
 }
 </script>
 
 <style scoped>
+.about-intro { scroll-margin-top: 6rem; }
+.about-intro { margin-top: clamp(15rem, 21vw, 19rem); }
+.crystal-stage-wrapper:not(.is-on-screen) .crystal-rig { animation-play-state: paused; }
+.service-bento > * { min-width: 0; }
+.service-bento .stepped-card-body { flex: 1; }
+.hero-editorial-title { overflow-wrap: anywhere; }
+
 /* Top Gradient Bridge from 3D Isometric World to Ice-Blue Mist */
 .gradient-bridge {
   background: linear-gradient(
@@ -1034,24 +855,6 @@ function nextTeamMember() {
   bottom: 0;
   left: 25%;
   background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, transparent 70%);
-}
-
-/* Giant Watermark Editorial Text ("ICRAFT") */
-.watermark-text {
-  position: absolute;
-  top: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(5.5rem, 19vw, 17.5rem);
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  line-height: 0.85;
-  color: rgba(255, 255, 255, 0.85);
-  white-space: nowrap;
-  z-index: 2;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 65%, transparent 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 65%, transparent 100%);
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1669,6 +1472,7 @@ function nextTeamMember() {
 /* When an ID Card is collapsed into a narrow strip, focus on the 3D character on the right (~65% X) */
 .team-photo-stage.is-id-stage {
   transform: translate3d(-65%, 0, 0);
+  container-type: size;
 }
 
 /* When expanded, glide smoothly to center (-50%) so the entire ID Card is visible edge-to-edge */
@@ -1693,7 +1497,26 @@ function nextTeamMember() {
   filter: grayscale(0%) contrast(1) brightness(1);
 }
 
-/* Specific Role Badge anchored right below "Crafter" on the official ID Card template */
+/* The original ID cards have a stock label printed in two positions. */
+.team-id-stock-label-cover {
+  --portrait-width: min(100cqw, calc(100cqh * 420 / 650));
+  --portrait-height: min(100cqh, calc(100cqw * 650 / 420));
+  position: absolute;
+  left: calc(50% - var(--portrait-width) * .445);
+  top: calc(50% + var(--portrait-height) * .197);
+  width: calc(var(--portrait-width) * .15);
+  height: calc(var(--portrait-height) * .027);
+  background: #fff;
+  filter: grayscale(100%) contrast(1.05) brightness(.92);
+  transition: filter .45s ease;
+}
+
+.team-id-stock-label-cover.label-lower {
+  top: calc(50% + var(--portrait-height) * .212);
+}
+
+.team-accordion-card.is-active .team-id-stock-label-cover { filter: none; }
+
 .team-id-role-badge {
   position: absolute;
   top: 75.2%;
@@ -2215,8 +2038,8 @@ function nextTeamMember() {
 @media (max-width: 768px) {
   .crystal-stage-wrapper {
     width: 300px;
-    height: 340px;
-    top: 0px;
+    height: 240px;
+    top: 0;
   }
   .crystal-halo {
     width: 320px;
@@ -2232,7 +2055,7 @@ function nextTeamMember() {
     bottom: -24px;
   }
   .crystal-scene {
-    transform: scale(0.72);
+    transform: scale(0.61);
   }
 }
 </style>

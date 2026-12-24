@@ -1,6 +1,6 @@
 <template>
   <div
-    class="portal-viewport h-screen max-h-screen overflow-hidden flex flex-col justify-between items-center py-3 sm:py-5 px-3 sm:px-6 relative select-none"
+    class="portal-viewport min-h-dvh overflow-x-clip flex flex-col items-center py-4 md:py-6 relative"
   >
     <!-- Atmospheric Background Orbs -->
     <div class="portal-bg pointer-events-none" aria-hidden="true">
@@ -13,7 +13,7 @@
          DESKTOP VIEW (MD+): SHAPE KOTAK ROUNDED BENTO GRID (100VH FIT)
          ═══════════════════════════════════════════════════════════════════ -->
     <div
-      class="hidden md:flex flex-col justify-between flex-1 w-full max-w-[1040px] mx-auto relative z-10 py-1"
+      class="icraft-frame hidden md:flex flex-col gap-5 flex-1 relative z-10 py-1"
     >
       <!-- Desktop Header -->
       <header
@@ -81,7 +81,7 @@
         </div>
 
         <!-- Row 1: 4 Kotak Rounded Utama (Ekosistem) -->
-        <div class="grid grid-cols-4 gap-3.5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <!-- Kotak 1: Web iCraft.DS -->
           <NuxtLink
             to="/"
@@ -239,7 +239,7 @@
         <div class="grid grid-cols-12 gap-3.5">
           <!-- Kotak WA: Span 4 -->
           <a
-            :href="`https://wa.me/${settings.whatsappNumber || '6285174264123'}?text=Halo%20tim%20iCraft.DS,%20saya%20ingin%20berkonsultasi`"
+            :href="whatsapp()"
             target="_blank"
             rel="noopener noreferrer"
             data-track-key="portal::whatsapp-hotline"
@@ -398,7 +398,7 @@
           {{ settings.legalName || "PT. Nirmala Kreasi Bersama" }}. Seluruh hak
           cipta dilindungi.
         </div>
-        <div class="text-slate-400 font-medium">Digital Crafters Studio</div>
+        <div class="text-slate-400 font-medium">Jasa pembuatan website</div>
       </footer>
     </div>
 
@@ -406,7 +406,7 @@
          MOBILE VIEW (<MD): CLASSIC COMPACT LINKTREE PILL STRIP (100VH FIT)
          ═══════════════════════════════════════════════════════════════════ -->
     <div
-      class="flex md:hidden flex-col justify-between flex-1 w-full max-w-[420px] mx-auto relative z-10 py-1 gap-2"
+      class="icraft-frame flex md:hidden flex-col flex-1 relative z-10 py-1 gap-3"
     >
       <!-- Mobile Header -->
       <header class="text-center pt-0.5">
@@ -643,7 +643,7 @@
 
         <!-- 5. WhatsApp Hotline -->
         <a
-          :href="`https://wa.me/${settings.whatsappNumber || '6285174264123'}?text=Halo%20tim%20iCraft.DS,%20saya%20ingin%20berkonsultasi`"
+          :href="whatsapp()"
           target="_blank"
           rel="noopener noreferrer"
           data-track-key="portal::whatsapp-hotline"
@@ -700,16 +700,13 @@ usePageSeo({
 });
 
 const { settings } = useCms();
+const whatsapp = useWhatsApp();
 </script>
 
 <style scoped>
 .portal-viewport {
   background: linear-gradient(180deg, #d3e5f7 0%, #e1eef9 40%, #edf4fc 100%);
-  font-family:
-    "Plus Jakarta Sans",
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
+  font-family: Inter, system-ui, sans-serif;
 }
 
 .portal-bg {

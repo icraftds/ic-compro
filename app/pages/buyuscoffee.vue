@@ -1,13 +1,13 @@
 <template>
-  <div class="container max-w-[1200px] mx-auto px-5 pt-[100px] pb-[60px] relative z-[1] flex flex-col md:flex-row items-center justify-between gap-[50px] min-h-screen box-border">
+  <div class="icraft-frame icraft-page relative z-[1] grid items-center gap-8 lg:grid-cols-2">
     <!-- Left Content -->
-    <div class="content-left flex-1 flex flex-col gap-[40px] w-full">
+    <div class="content-left min-w-0 flex flex-col gap-6 w-full">
       <div class="section-header text-center md:text-left m-0">
-        <h1 class="text-[2.8rem] md:text-[3.5rem] m-0 mb-[15px]">
+        <h1 data-motion-intro class="text-[2.8rem] md:text-[3.5rem] m-0 mb-[15px]">
           Buy Us a <span>Coffee</span>
         </h1>
         <p class="text-[1.1rem] text-[var(--text-muted)] max-w-[500px] mx-auto md:mx-0">
-          Suka dengan apa yang kami buat? Dukung kami dengan secangkir kopi agar tidak mengantuk
+          Suka dengan karya kami? Dukung tim iCraft secara sukarela.
         </p>
       </div>
 
@@ -31,7 +31,7 @@
 
     <!-- Right Isometric Coffee Card -->
     <div class="iso-wrapper flex-1 flex justify-center md:justify-end items-center w-full">
-      <div class="coffee-card">
+      <div class="coffee-card" data-motion-intro="next">
         <div class="coffee-icon-wrapper">
           <i class="fa-solid fa-mug-hot"></i>
         </div>
@@ -42,6 +42,7 @@
             :key="opt.amount"
             type="button"
             class="coffee-btn"
+            :aria-pressed="selectedAmount === opt.amount"
             :class="{ active: selectedAmount === opt.amount }"
             @click="selectedAmount = opt.amount"
           >
@@ -50,26 +51,31 @@
           </button>
         </div>
 
-        <form @submit.prevent>
+        <div>
           <div class="form-group">
             <input
               v-model="supporterName"
               type="text"
               class="form-control"
-              placeholder="Nama Anda (Boleh Anonim)"
+              placeholder="Nama (opsional)"
+              aria-label="Nama (opsional)"
+              maxlength="80"
             >
           </div>
           <div class="form-group">
             <textarea
               v-model="supporterMessage"
               class="form-control"
-              placeholder="Tulis pesan penyemangat untuk kami..."
+              placeholder="Pesan (opsional)"
+              aria-label="Pesan (opsional)"
+              maxlength="500"
             ></textarea>
           </div>
-          <button type="button" class="btn-submit">
-            Dukung Rp {{ formattedAmount }} Sekarang
-          </button>
-        </form>
+          <a :href="supportHref" target="_blank" rel="noopener noreferrer" class="btn-submit support-cta">
+            Diskusikan dukungan Rp {{ formattedAmount }}
+          </a>
+          <a v-if="supportPage" :href="supportPage" target="_blank" rel="noopener noreferrer" class="support-page">Buka halaman dukungan</a>
+        </div>
       </div>
     </div>
   </div>
@@ -87,6 +93,12 @@ usePageSeo({
   description: 'Dukung tim iCraft dengan traktiran kopi. Setiap dukungan membantu kami terus membangun produk digital dan konten edukasi.'
 })
 
+const { settings } = useCms()
+const whatsapp = useWhatsApp()
+const supportPage = computed(() => {
+  const url = settings.value.buyMeACoffeeUrl?.trim()
+  return url && !/^https?:\/\/(?:www\.)?buymeacoffee\.com\/?$/i.test(url) ? url : ''
+})
 const selectedAmount = ref(45000)
 const supporterName = ref('')
 const supporterMessage = ref('')
@@ -101,6 +113,12 @@ const formattedAmount = computed(() =>
   new Intl.NumberFormat('id-ID').format(selectedAmount.value)
 )
 
+const supportHref = computed(() => whatsapp([
+  `Halo iCraft, saya ingin berdiskusi tentang dukungan sebesar Rp ${formattedAmount.value}.`,
+  supporterName.value.trim() ? `Nama: ${supporterName.value.trim()}` : '',
+  supporterMessage.value.trim()
+].filter(Boolean).join('\n')))
+
 const supporters = [
   { initial: 'R', name: 'Rizky', cups: 3, message: 'Keren banget UI-nya bang, sukses terus project-projectnya!' },
   { initial: 'A', name: 'Anonim', cups: 1, message: 'Semangat ngodingnya masbro.' },
@@ -111,6 +129,9 @@ const supporters = [
 </script>
 
 <style scoped>
+.support-cta { display: block; text-align: center; }
+.support-page { display: block; text-align: center; margin-top: .75rem; color: #994200; }
+
 .section-header h1 {
   font-family: 'Fredoka', sans-serif;
   text-shadow: 0 0 20px rgba(255, 157, 0, 0.3);

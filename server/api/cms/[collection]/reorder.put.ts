@@ -26,10 +26,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const body = await readBody<{ ids: string[] }>(event)
-  if (!Array.isArray(body?.ids)) {
+  if (!Array.isArray(body?.ids) || body.ids.some(id => typeof id !== 'string' || !id) || new Set(body.ids).size !== body.ids.length) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Daftar ID wajib berupa array.'
+      statusMessage: 'Daftar ID harus berisi ID yang unik.'
     })
   }
 

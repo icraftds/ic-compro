@@ -1,18 +1,10 @@
 import { defineEventHandler, readMultipartFormData, createError } from 'h3'
-import fs from 'node:fs'
+import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { requireAdminAuth } from '../utils/auth'
 
-const MIME_BY_EXT: Record<string, string> = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.svg': 'image/svg+xml',
-  '.gif': 'image/gif',
-  '.avif': 'image/avif'
-}
+import { CMS_ASSET_TYPES, cmsAssetDirectory, isCmsAssetFolder } from '../utils/cms-assets'
 
 async function ensurePublicBucket(supabaseUrl: string, serviceKey: string, bucket: string) {
   await fetch(`${supabaseUrl}/storage/v1/bucket`, {
@@ -35,7 +27,7 @@ async function uploadToSupabaseStorage(
   serviceKey: string,
   bucket: string,
   objectPath: string,
-  data: Buffer,
+  body: Uint8Array<ArrayBuffer>,
   contentType: string
 ): Promise<string> {
   const cleanUrl = supabaseUrl.replace(/\/+$/, '')
@@ -47,12 +39,12 @@ async function uploadToSupabaseStorage(
     'x-upsert': 'true'
   }
 
-  let res = await fetch(endpoint, { method: 'POST', headers, body: data })
+  let res = await fetch(endpoint, { method: 'POST', headers, body })
   if (!res.ok) {
     const errText = await res.text()
     if (res.status === 400 || res.status === 404 || /bucket/i.test(errText)) {
       await ensurePublicBucket(cleanUrl, serviceKey, bucket)
-      res = await fetch(endpoint, { method: 'POST', headers, body: data })
+      res = await fetch(endpoint, { method: 'POST', headers, body })
     }
     if (!res.ok) {
       throw new Error(`Supabase Storage upload failed (${res.status}): ${await res.text()}`)
@@ -83,10 +75,10 @@ export default defineEventHandler(async (event) => {
 
   const folderPart = formData.find((part) => part.name === 'folder')
   const folderRaw = folderPart?.data ? folderPart.data.toString('utf-8').trim() : 'uploads'
-  const safeFolder = ['team', 'clients', 'projects', 'uploads'].includes(folderRaw) ? folderRaw : 'uploads'
+  const safeFolder = isCmsAssetFolder(folderRaw) ? folderRaw : 'uploads'
 
   const ext = path.extname(filePart.filename).toLowerCase()
-  const contentType = MIME_BY_EXT[ext]
+  const contentType = CMS_ASSET_TYPES[ext]
   if (!contentType) {
     throw createError({
       statusCode: 400,
@@ -116,7 +108,7 @@ export default defineEventHandler(async (event) => {
         supabaseServiceKey,
         storageBucket,
         objectPath,
-        Buffer.from(filePart.data),
+        Uint8Array.from(filePart.data),
         contentType
       )
       return {
@@ -134,17 +126,13 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    const relativeDir = safeFolder === 'uploads' ? 'uploads' : `images/${safeFolder}`
-    const targetDir = path.resolve(process.cwd(), 'public', relativeDir)
-    if (!fs.existsSync(targetDir)) {
-      fs.mkdirSync(targetDir, { recursive: true })
-    }
-    const fullPath = path.join(targetDir, finalFileName)
-    fs.writeFileSync(fullPath, filePart.data)
+    const targetDir = cmsAssetDirectory(safeFolder)
+    await mkdir(targetDir, { recursive: true })
+    await writeFile(path.join(targetDir, finalFileName), filePart.data)
 
     return {
       success: true,
-      url: `/${relativeDir}/${finalFileName}`,
+      url: `/media/${safeFolder}/${finalFileName}`,
       filename: finalFileName,
       storage: 'local'
     }
@@ -152,7 +140,7 @@ export default defineEventHandler(async (event) => {
     throw createError({
       statusCode: 500,
       statusMessage:
-        'Filesystem server read-only. Setel SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY di Vercel untuk upload gambar ke Supabase Storage.'
+        'Gagal menyimpan gambar lokal. Gunakan Supabase Storage jika server tidak memiliki penyimpanan yang dapat ditulis.'
     })
   }
 })
