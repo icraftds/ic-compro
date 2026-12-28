@@ -169,17 +169,6 @@ export interface TestimonialItem {
   isActive: boolean
 }
 
-export interface ProjectDetails {
-  client?: string
-  year?: string
-  duration?: string
-  role?: string
-  challenge?: string
-  solution?: string
-  features?: string[]
-  results?: Array<{ value: string; label: string }>
-}
-
 export interface ProjectItem {
   id: string
   title: string
@@ -190,8 +179,6 @@ export interface ProjectItem {
   desc: string
   stack: string[]
   image?: string
-  gallery?: string[]
-  details?: ProjectDetails
   demoUrl?: string
   orbGradient: string
   previewBg: string

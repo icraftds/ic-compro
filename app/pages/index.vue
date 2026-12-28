@@ -49,6 +49,14 @@
       :open="isContactOpen"
       @close="handleCloseContact"
     />
+
+    <!-- Our Clients Bottom Sheet -->
+    <LazyHomeClientsSheet
+      v-if="hasOpenedClients"
+      ref="clientsSheetRef"
+      :open="isClientsOpen"
+      @close="handleCloseClients"
+    />
   </main>
 </template>
 
@@ -97,15 +105,21 @@ let viewportHeight = 600
 let motionPreference: MediaQueryList | undefined
 
 const isContactOpen = ref(false)
+const isClientsOpen = ref(false)
 const hasOpenedContact = ref(false)
+const hasOpenedClients = ref(false)
 const capsuleOffsetY = ref(0)
 
-const isAnySheetOpen = computed(() => isContactOpen.value)
+const isAnySheetOpen = computed(() => isContactOpen.value || isClientsOpen.value)
 
 const contactSheetRef = ref<{
   containerRef: HTMLElement | null
   input1Ref: HTMLElement | null
   input2Ref: HTMLElement | null
+} | null>(null)
+
+const clientsSheetRef = ref<{
+  sheetRef: HTMLElement | null
 } | null>(null)
 
 const capsuleRef = ref<{
@@ -198,7 +212,7 @@ function showZoomIndicator() {
 async function positionCapsule() {
   await nextTick()
   const contact = contactSheetRef.value
-  const activeSheet = isContactOpen.value ? contact?.containerRef : null
+  const activeSheet = isContactOpen.value ? contact?.containerRef : isClientsOpen.value ? clientsSheetRef.value?.sheetRef : null
   if (!activeSheet) return
   capsuleOffsetY.value = -(activeSheet.offsetHeight + 20)
   if (isContactOpen.value && !motionPreference?.matches) {
@@ -220,18 +234,23 @@ function handleCloseContact() {
 }
 
 function handleOpenClients() {
-  if (isContactOpen.value) handleCloseContact()
-  const targetEl = document.querySelector('#klien')
-  if (targetEl) {
-    targetEl.scrollIntoView({ behavior: motionPreference?.matches ? 'instant' : 'smooth', block: 'start' })
-  }
+  if (isAnySheetOpen.value) return
+  hasOpenedClients.value = true
+  isClientsOpen.value = true
+  positionCapsule()
 }
 
-watch(contactSheetRef, positionCapsule)
+watch([contactSheetRef, clientsSheetRef], positionCapsule)
+
+function handleCloseClients() {
+  isClientsOpen.value = false
+  capsuleOffsetY.value = 0
+}
 
 function handleEscape(event: KeyboardEvent) {
   if (event.key !== 'Escape') return
   if (isContactOpen.value) handleCloseContact()
+  if (isClientsOpen.value) handleCloseClients()
 }
 
 // Restore the camera for this history entry before showing the fixed scene.
@@ -267,7 +286,6 @@ function restoreCachedScene(event: PageTransitionEvent) {
 const route = useRoute()
 watch(() => route.hash, hash => {
   if (hash === '#kontak') handleOpenContact()
-  if (hash === '#klien') handleOpenClients()
 })
 
 watch(scrollProgress, progress => {
@@ -283,8 +301,6 @@ onMounted(() => {
     window.scrollTo({ top: savedScroll, behavior: 'instant' })
   } else if (window.location.hash === '#about' && window.scrollY === 0) {
     document.querySelector('#about')?.scrollIntoView({ behavior: 'instant' })
-  } else if (window.location.hash === '#klien' && window.scrollY === 0) {
-    document.querySelector('#klien')?.scrollIntoView({ behavior: 'instant' })
   }
   if (window.location.hash === '#kontak') handleOpenContact()
   revealRestoredScene()

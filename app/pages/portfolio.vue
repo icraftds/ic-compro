@@ -56,13 +56,10 @@
       {{ pending ? 'Memuat proyek…' : error ? 'Portofolio belum bisa dimuat.' : 'Belum ada proyek dalam kategori ini.' }}
     </p>
     <div v-else class="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-      <NuxtLink
+      <div
         v-for="(item, idx) in filteredPortfolio"
         :key="item.id"
-        :to="`/portfolio/${item.id}`"
-        class="portfolio-item-container block no-underline"
-        :data-track-label="`Portfolio: ${item.title}`"
-        data-motion-reveal
+        class="portfolio-item-container" data-motion-reveal
       >
         <!-- Variant A (Odd indices): Anti-Mainstream Stepped Pedestal Cutout Card -->
         <div v-if="idx % 2 === 1" class="stepped-portfolio-wrapper h-full flex flex-col">
@@ -82,9 +79,16 @@
             <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/60 border border-white/90 text-[#1472FF] backdrop-blur-md">
               {{ item.category }}
             </span>
-            <span class="corner-circle-btn" aria-hidden="true">
+            <a
+              :href="item.demoUrl || whatsapp(`Halo iCraft, saya ingin mendiskusikan proyek seperti ${item.title}.`)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="corner-circle-btn"
+              :title="`${item.demoUrl ? 'Buka proyek' : 'Diskusikan proyek serupa'}: ${item.title}`"
+              :data-track-label="`Portfolio: ${item.title}`"
+            >
               <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
-            </span>
+            </a>
           </div>
 
           <!-- Main Stepped Body -->
@@ -118,9 +122,8 @@
             </div>
 
             <div class="flex flex-wrap gap-1.5 pt-3 border-t border-slate-200/60">
-              <span v-for="tech in item.stack" :key="tech" class="tech-chip inline-flex items-center gap-1.5">
-                <i :class="getTechLogo(tech).icon" :style="{ color: getTechLogo(tech).color }" class="text-[11px]"></i>
-                <span>{{ tech }}</span>
+              <span v-for="tech in item.stack" :key="tech" class="tech-chip">
+                {{ tech }}
               </span>
             </div>
           </div>
@@ -134,9 +137,16 @@
                 <i :class="item.icon" class="text-[#1472FF]"></i>
                 {{ item.category }}
               </span>
-              <span class="corner-circle-btn" aria-hidden="true">
+              <a
+                :href="item.demoUrl || whatsapp(`Halo iCraft, saya ingin mendiskusikan proyek seperti ${item.title}.`)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="corner-circle-btn"
+                :title="`${item.demoUrl ? 'Buka proyek' : 'Diskusikan proyek serupa'}: ${item.title}`"
+                :data-track-label="`Portfolio: ${item.title}`"
+              >
                 <i class="fa-solid fa-arrow-right -rotate-45 text-xs"></i>
-              </span>
+              </a>
             </div>
 
             <!-- Interactive Glass UI Preview Window -->
@@ -167,13 +177,12 @@
           </div>
 
           <div class="flex flex-wrap gap-1.5 pt-3 border-t border-white/60">
-            <span v-for="tech in item.stack" :key="tech" class="tech-chip inline-flex items-center gap-1.5">
-              <i :class="getTechLogo(tech).icon" :style="{ color: getTechLogo(tech).color }" class="text-[11px]"></i>
-              <span>{{ tech }}</span>
+            <span v-for="tech in item.stack" :key="tech" class="tech-chip">
+              {{ tech }}
             </span>
           </div>
         </div>
-      </NuxtLink>
+      </div>
     </div>
 
     <!-- Bottom Custom Project CTA Banner -->
@@ -211,8 +220,6 @@
 </template>
 
 <script setup lang="ts">
-import { getTechLogo } from '~/utils/techStackLogo'
-
 definePageMeta({ layout: 'subpage' })
 
 usePageSeo({
@@ -477,7 +484,7 @@ const filteredPortfolio = computed(() => activeCategory.value
   transition: all 0.25s ease;
 }
 
-.portfolio-item-container:hover .corner-circle-btn {
+.corner-circle-btn:hover {
   background: #1472FF;
   color: #ffffff;
   transform: scale(1.08);
