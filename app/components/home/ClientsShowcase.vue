@@ -5,45 +5,20 @@
     class="clients-section relative z-20 pt-16 pb-16 scroll-mt-24"
     aria-labelledby="clients-showcase-heading"
   >
-    <!-- Header + Trust Metrics -->
-    <div class="icraft-frame text-center max-w-[700px] mx-auto mb-11" data-motion-reveal>
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full clients-glass-tag mb-4">
-        <span class="w-2 h-2 rounded-full bg-[#00d2ff]"></span>
-        <span class="text-xs font-bold tracking-wider uppercase text-[#1472FF]">Mitra &amp; Kepercayaan</span>
-      </div>
-
+    <!-- Header -->
+    <div class="icraft-frame text-center max-w-[640px] mx-auto mb-11" data-motion-reveal>
       <h3 id="clients-showcase-heading" class="text-3xl md:text-4xl font-bold text-slate-900 mb-3 tracking-tight">
         {{ settings.clientsSheetTitle || 'Dipercaya oleh Mitra & Klien Kami' }}
       </h3>
       <p class="text-slate-600 text-sm md:text-base leading-relaxed max-w-[560px] mx-auto">
         {{ settings.clientsSheetSubtitle || 'Kolaborasi jangka panjang bersama perusahaan, instansi, dan institusi pendidikan.' }}
       </p>
-
-      <div v-if="clients.length || testimonials.length" class="clients-metrics-row">
-        <div v-if="clients.length" class="clients-metric-pill">
-          <span class="metric-dot-icon" aria-hidden="true">
-            <i class="fa-solid fa-building-shield text-[11px]"></i>
-          </span>
-          <span><strong>{{ clients.length }}+</strong> Mitra &amp; Klien</span>
-        </div>
-        <div v-if="testimonials.length" class="clients-metric-pill">
-          <span class="metric-dot-icon is-teal" aria-hidden="true">
-            <i class="fa-solid fa-comment-dots text-[11px]"></i>
-          </span>
-          <span><strong>{{ testimonials.length }}</strong> Testimoni Terverifikasi</span>
-        </div>
-      </div>
     </div>
 
-    <!-- Frosted Glass Client Logo Tiles -->
-    <div v-if="clients.length" class="icraft-frame" :class="{ 'mb-14': testimonials.length }">
-      <div class="clients-tiles-grid" role="list" aria-label="Daftar mitra dan klien iCraft">
-        <div
-          v-for="client in normalizedClients"
-          :key="client.id || client.name"
-          class="clients-tile-slot"
-          role="listitem"
-        >
+    <!-- Clean Bare Client Logos (No Cards, Direct on Canvas) -->
+    <div v-if="normalizedClients.length" class="icraft-frame" :class="{ 'mb-14': testimonials.length }">
+      <div class="clients-static-grid" role="list" aria-label="Daftar mitra dan klien iCraft">
+        <template v-for="client in normalizedClients" :key="client.id || client.name">
           <a
             v-if="client.safeUrl"
             :href="client.safeUrl"
@@ -51,49 +26,35 @@
             rel="noopener noreferrer"
             :data-track-label="`Klien: ${client.displayName}`"
             data-track-category="client"
-            class="client-glass-tile is-clickable group"
-            :aria-label="`Kunjungi website ${client.name} (${client.host})`"
+            class="client-logo-item is-clickable"
+            role="listitem"
+            :aria-label="`Kunjungi website ${client.name}`"
           >
-            <span class="client-ext-badge" aria-hidden="true">
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </span>
-
-            <div class="client-logo-stage">
-              <img
-                :src="client.src"
-                :alt="client.name"
-                class="client-logo-img"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-
-            <div class="client-tile-meta">
-              <span class="client-tile-name">{{ client.displayName }}</span>
-              <span v-if="client.host" class="client-tile-host font-mono">{{ client.host }}</span>
-            </div>
+            <img
+              :src="client.src"
+              :alt="client.name"
+              class="client-logo-img"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="client-logo-name" aria-hidden="true">{{ client.displayName }}</span>
           </a>
 
           <div
             v-else
-            class="client-glass-tile is-static"
+            class="client-logo-item is-static"
+            role="listitem"
           >
-            <div class="client-logo-stage">
-              <img
-                :src="client.src"
-                :alt="client.name"
-                class="client-logo-img"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-
-            <div class="client-tile-meta">
-              <span class="client-tile-name">{{ client.displayName }}</span>
-              <span class="client-tile-status">Mitra Proyek</span>
-            </div>
+            <img
+              :src="client.src"
+              :alt="client.name"
+              class="client-logo-img"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="client-logo-name" aria-hidden="true">{{ client.displayName }}</span>
           </div>
-        </div>
+        </template>
       </div>
     </div>
 
@@ -170,15 +131,6 @@ function resolveClientUrl(raw?: string | null): string | undefined {
   }
 }
 
-function formatClientHost(safeUrl?: string): string {
-  if (!safeUrl) return ''
-  try {
-    return new URL(safeUrl).hostname.replace(/^www\./, '')
-  } catch {
-    return ''
-  }
-}
-
 function resolveInitial(author?: string, initial?: string): string {
   const cleanInitial = String(initial || '').trim()
   if (cleanInitial) return cleanInitial
@@ -187,15 +139,11 @@ function resolveInitial(author?: string, initial?: string): string {
 }
 
 const normalizedClients = computed(() =>
-  clients.value.map(client => {
-    const safeUrl = resolveClientUrl(client.url)
-    return {
-      ...client,
-      displayName: String(client.shortName || client.name || '').trim(),
-      safeUrl,
-      host: formatClientHost(safeUrl)
-    }
-  })
+  clients.value.map(client => ({
+    ...client,
+    displayName: String(client.shortName || client.name || '').trim(),
+    safeUrl: resolveClientUrl(client.url)
+  }))
 )
 </script>
 
@@ -204,200 +152,74 @@ const normalizedClients = computed(() =>
   width: 100%;
 }
 
-.clients-glass-tag {
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 8px 20px rgba(15, 45, 90, 0.05);
-}
-
-.clients-metrics-row {
+/* Clean Bare Client Logos */
+.clients-static-grid {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 36px 64px;
+  padding: 12px 0 32px;
 }
 
-.clients-metric-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px 6px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(16px);
-  font-size: 0.8rem;
-  color: #334155;
-  box-shadow: 0 10px 24px rgba(15, 45, 90, 0.06);
-}
-
-.clients-metric-pill strong {
-  color: #0f172a;
-  font-weight: 700;
-}
-
-.metric-dot-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #0ea5e9 0%, #1472FF 100%);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.metric-dot-icon.is-teal {
-  background: linear-gradient(135deg, #22d3ee 0%, #0284c7 100%);
-}
-
-/* Client Logo Glass Tiles */
-.clients-tiles-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  justify-content: center;
-  gap: 16px;
-}
-
-.clients-tile-slot {
-  flex: 0 1 224px;
-  min-width: 185px;
-  max-width: 250px;
-  display: flex;
-}
-
-.client-glass-tile {
+.client-logo-item {
   position: relative;
-  width: 100%;
-  min-height: 146px;
-  padding: 20px 16px 16px;
-  border-radius: 24px 36px 24px 24px;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(232, 243, 254, 0.56) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    0 14px 32px rgba(15, 45, 90, 0.06),
-    inset 0 1px 2px rgba(255, 255, 255, 0.98);
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  justify-content: center;
   text-decoration: none;
-  text-align: center;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.client-glass-tile.is-clickable {
+.client-logo-item.is-clickable {
   cursor: pointer;
 }
 
-.client-glass-tile.is-static {
+.client-logo-item.is-static {
   cursor: default;
 }
 
-.client-glass-tile.is-clickable:hover,
-.client-glass-tile.is-clickable:focus-visible {
-  transform: translateY(-4px);
-  border-color: rgba(255, 255, 255, 1);
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(236, 245, 255, 0.8) 100%
-  );
-  box-shadow:
-    0 22px 44px rgba(20, 114, 255, 0.12),
-    inset 0 1px 2px rgba(255, 255, 255, 1);
-}
-
-.client-glass-tile.is-clickable:focus-visible {
+.client-logo-item.is-clickable:focus-visible {
   outline: 2px solid #1472FF;
-  outline-offset: 3px;
-}
-
-.client-ext-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  color: #64748b;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
-}
-
-.client-glass-tile.is-clickable:hover .client-ext-badge,
-.client-glass-tile.is-clickable:focus-visible .client-ext-badge {
-  background: #1472FF;
-  color: #ffffff;
-  transform: scale(1.06);
-}
-
-.client-logo-stage {
-  height: 54px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-top: 6px;
+  outline-offset: 8px;
+  border-radius: 10px;
 }
 
 .client-logo-img {
-  max-height: 46px;
-  max-width: 148px;
+  height: 48px;
+  max-width: 165px;
   width: auto;
   object-fit: contain;
-  filter: grayscale(100%) opacity(0.72);
-  transition: filter 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: grayscale(100%) opacity(0.62);
+  transition: filter 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.client-glass-tile:hover .client-logo-img,
-.client-glass-tile:focus-visible .client-logo-img {
+.client-logo-item:hover .client-logo-img,
+.client-logo-item:focus-visible .client-logo-img {
   filter: grayscale(0%) opacity(1);
-  transform: scale(1.05);
+  transform: translateY(-4px) scale(1.06);
 }
 
-.client-tile-meta {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(148, 163, 184, 0.16);
-}
-
-.client-tile-name {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.client-tile-host {
-  font-size: 0.68rem;
+.client-logo-name {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translate3d(-50%, 6px, 0);
+  font-size: 0.76rem;
   font-weight: 600;
   color: #1472FF;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.client-tile-status {
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: #64748b;
+.client-logo-item:hover .client-logo-name,
+.client-logo-item:focus-visible .client-logo-name {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
 }
 
 /* Elevated Testimonials Bento */
@@ -561,20 +383,8 @@ const normalizedClients = computed(() =>
 }
 
 @media (max-width: 767px) {
-  .clients-tiles-grid {
-    gap: 12px;
-  }
-
-  .clients-tile-slot {
-    flex: 1 1 calc(50% - 6px);
-    min-width: 140px;
-    max-width: none;
-  }
-
-  .client-glass-tile {
-    min-height: 134px;
-    padding: 16px 12px 14px;
-    border-radius: 20px 30px 20px 20px;
+  .clients-static-grid {
+    gap: 30px 40px;
   }
 
   .testimonials-bento {
@@ -591,21 +401,15 @@ const normalizedClients = computed(() =>
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .client-glass-tile,
   .client-logo-img,
-  .client-ext-badge,
+  .client-logo-name,
   .testimonial-glass-card {
     transition: none !important;
   }
 
-  .client-glass-tile.is-clickable:hover,
-  .client-glass-tile.is-clickable:focus-visible,
+  .client-logo-item:hover .client-logo-img,
+  .client-logo-item:focus-visible .client-logo-img,
   .testimonial-glass-card:hover {
-    transform: none;
-  }
-
-  .client-glass-tile:hover .client-logo-img,
-  .client-glass-tile:focus-visible .client-logo-img {
     transform: none;
   }
 }

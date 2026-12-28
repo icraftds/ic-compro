@@ -35,28 +35,12 @@
       </div>
 
       <div class="sheet-header-box">
-        <div class="sheet-eyebrow">
-          <span class="sheet-eyebrow-dot"></span>
-          <span>Mitra &amp; Kepercayaan</span>
-        </div>
-
         <h2 id="client-sheet-heading">
           {{ settings.clientsSheetTitle || 'Dipercaya oleh Mitra & Klien Kami' }}
         </h2>
         <p v-if="settings.clientsSheetSubtitle">
           {{ settings.clientsSheetSubtitle }}
         </p>
-
-        <div v-if="clients.length || testimonials.length" class="sheet-metrics-row">
-          <span v-if="clients.length" class="sheet-metric-pill">
-            <i class="fa-solid fa-building-shield text-[#1472FF]" aria-hidden="true"></i>
-            <strong>{{ clients.length }}+</strong> Mitra &amp; Klien
-          </span>
-          <span v-if="testimonials.length" class="sheet-metric-pill">
-            <i class="fa-solid fa-comment-dots text-[#0284c7]" aria-hidden="true"></i>
-            <strong>{{ testimonials.length }}</strong> Testimoni
-          </span>
-        </div>
       </div>
 
       <!-- Client Logos Marquee (auto-switches to static wrap under prefers-reduced-motion) -->
@@ -79,40 +63,31 @@
                       :aria-hidden="setIdx !== 1 || passIdx !== 1 ? 'true' : undefined"
                       :data-track-label="`Klien: ${client.displayName}`"
                       data-track-category="client"
-                      class="sheet-logo-tile is-clickable"
+                      class="sheet-logo-item is-clickable"
                     >
-                      <span class="sheet-tile-ext" aria-hidden="true">
-                        <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
-                      </span>
-                      <div class="sheet-logo-stage">
-                        <img
-                          :src="client.src"
-                          :alt="client.name"
-                          class="sheet-logo-img"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      <span class="sheet-logo-name">{{ client.displayName }}</span>
-                      <span v-if="client.host" class="sheet-logo-host font-mono">{{ client.host }}</span>
+                      <img
+                        :src="client.src"
+                        :alt="client.name"
+                        class="sheet-logo-img"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span class="sheet-logo-hover-name" aria-hidden="true">{{ client.displayName }}</span>
                     </a>
 
                     <div
                       v-else
                       :aria-hidden="setIdx !== 1 || passIdx !== 1 ? 'true' : undefined"
-                      class="sheet-logo-tile is-static"
+                      class="sheet-logo-item is-static"
                     >
-                      <div class="sheet-logo-stage">
-                        <img
-                          :src="client.src"
-                          :alt="client.name"
-                          class="sheet-logo-img"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      <span class="sheet-logo-name">{{ client.displayName }}</span>
-                      <span class="sheet-logo-status">Mitra Proyek</span>
+                      <img
+                        :src="client.src"
+                        :alt="client.name"
+                        class="sheet-logo-img"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span class="sheet-logo-hover-name" aria-hidden="true">{{ client.displayName }}</span>
                     </div>
                   </template>
                 </div>
@@ -190,15 +165,6 @@ function resolveClientUrl(raw?: string | null): string | undefined {
   }
 }
 
-function formatClientHost(safeUrl?: string): string {
-  if (!safeUrl) return ''
-  try {
-    return new URL(safeUrl).hostname.replace(/^www\./, '')
-  } catch {
-    return ''
-  }
-}
-
 function resolveInitial(author?: string, initial?: string): string {
   const cleanInitial = String(initial || '').trim()
   if (cleanInitial) return cleanInitial
@@ -207,15 +173,11 @@ function resolveInitial(author?: string, initial?: string): string {
 }
 
 const normalizedClients = computed(() =>
-  clients.value.map(client => {
-    const safeUrl = resolveClientUrl(client.url)
-    return {
-      ...client,
-      displayName: String(client.shortName || client.name || '').trim(),
-      safeUrl,
-      host: formatClientHost(safeUrl)
-    }
-  })
+  clients.value.map(client => ({
+    ...client,
+    displayName: String(client.shortName || client.name || '').trim(),
+    safeUrl: resolveClientUrl(client.url)
+  }))
 )
 
 function lockScroll() {
@@ -365,29 +327,6 @@ defineExpose({
   margin-bottom: 30px;
 }
 
-.sheet-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.96);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #1472FF;
-  margin-bottom: 12px;
-}
-
-.sheet-eyebrow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #00d2ff;
-}
-
 .sheet-header-box h2 {
   font-family: 'Fredoka', sans-serif;
   font-size: clamp(1.65rem, 3.2vw, 2.35rem);
@@ -402,32 +341,6 @@ defineExpose({
   max-width: 580px;
   margin: 0 auto;
   line-height: 1.6;
-}
-
-.sheet-metrics-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.sheet-metric-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.96);
-  font-size: 0.78rem;
-  color: #334155;
-  box-shadow: 0 8px 18px rgba(15, 45, 90, 0.05);
-}
-
-.sheet-metric-pill strong {
-  color: #0f172a;
 }
 
 /* Marquee with Frosted Glass Tiles */
@@ -457,13 +370,13 @@ defineExpose({
 .sheet-marquee-group,
 .sheet-marquee-pass {
   display: flex;
-  align-items: stretch;
-  gap: 16px;
+  align-items: center;
+  gap: 52px;
   flex-shrink: 0;
 }
 
 .sheet-marquee-group {
-  padding-right: 16px;
+  padding-right: 52px;
 }
 
 @keyframes scroll-left {
@@ -475,104 +388,58 @@ defineExpose({
   }
 }
 
-.sheet-logo-tile {
+.sheet-logo-item {
   position: relative;
-  width: 196px;
-  min-height: 128px;
-  padding: 16px 14px 14px;
-  border-radius: 22px 32px 22px 22px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(232, 243, 254, 0.56) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.96);
-  box-shadow: 0 12px 26px rgba(15, 45, 90, 0.06);
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
   text-decoration: none;
-  text-align: center;
   -webkit-user-select: none;
   user-select: none;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.sheet-logo-tile.is-clickable {
+.sheet-logo-item.is-clickable {
   cursor: pointer;
 }
 
-.sheet-logo-tile.is-static {
+.sheet-logo-item.is-static {
   cursor: default;
 }
 
-.sheet-logo-tile.is-clickable:hover,
-.sheet-logo-tile.is-clickable:focus-visible {
-  transform: translateY(-4px);
-  border-color: #ffffff;
-  box-shadow: 0 18px 36px rgba(20, 114, 255, 0.13);
-}
-
-.sheet-tile-ext {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
-  color: #64748b;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.sheet-logo-tile.is-clickable:hover .sheet-tile-ext,
-.sheet-logo-tile.is-clickable:focus-visible .sheet-tile-ext {
-  background: #1472FF;
-  color: #ffffff;
-}
-
-.sheet-logo-stage {
-  height: 46px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .sheet-logo-img {
-  max-height: 40px;
-  max-width: 136px;
+  height: 46px;
+  max-width: 160px;
   width: auto;
   object-fit: contain;
-  filter: grayscale(100%) opacity(0.68);
+  filter: grayscale(100%) opacity(0.62);
   transition: filter 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.sheet-logo-tile:hover .sheet-logo-img,
-.sheet-logo-tile:focus-visible .sheet-logo-img {
+.sheet-logo-item:hover .sheet-logo-img,
+.sheet-logo-item:focus-visible .sheet-logo-img {
   filter: grayscale(0%) opacity(1);
-  transform: scale(1.05);
+  transform: translateY(-4px) scale(1.06);
 }
 
-.sheet-logo-name {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.sheet-logo-host {
-  font-size: 0.66rem;
+.sheet-logo-hover-name {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translate3d(-50%, 6px, 0);
+  font-size: 0.75rem;
   font-weight: 600;
   color: #1472FF;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.sheet-logo-status {
-  font-size: 0.66rem;
-  font-weight: 600;
-  color: #64748b;
+.sheet-logo-item:hover .sheet-logo-hover-name,
+.sheet-logo-item:focus-visible .sheet-logo-hover-name {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
 }
 
 /* Frosted Glass Testimonials Bento */
@@ -705,18 +572,13 @@ defineExpose({
     grid-column: span 1;
     padding: 20px 18px;
   }
-
-  .sheet-logo-tile {
-    width: 170px;
-    min-height: 118px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   #ourClientSheet,
   #ourClientSheetOverlay,
-  .sheet-logo-tile,
   .sheet-logo-img,
+  .sheet-logo-hover-name,
   .sheet-card,
   .sheet-close-btn {
     transition: none !important;
@@ -743,6 +605,7 @@ defineExpose({
   .sheet-marquee-pass {
     flex-wrap: wrap;
     justify-content: center;
+    gap: 28px 36px;
     width: 100%;
   }
 
@@ -750,8 +613,8 @@ defineExpose({
     display: none !important;
   }
 
-  .sheet-logo-tile.is-clickable:hover,
-  .sheet-logo-tile.is-clickable:focus-visible,
+  .sheet-logo-item:hover .sheet-logo-img,
+  .sheet-logo-item:focus-visible .sheet-logo-img,
   .sheet-card:hover {
     transform: none;
   }
