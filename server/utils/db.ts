@@ -169,6 +169,17 @@ export interface TestimonialItem {
   isActive: boolean
 }
 
+export interface ProjectDetails {
+  client?: string
+  year?: string
+  duration?: string
+  role?: string
+  challenge?: string
+  solution?: string
+  features?: string[]
+  results?: Array<{ value: string; label: string }>
+}
+
 export interface ProjectItem {
   id: string
   title: string
@@ -179,6 +190,8 @@ export interface ProjectItem {
   desc: string
   stack: string[]
   image?: string
+  gallery?: string[]
+  details?: ProjectDetails
   demoUrl?: string
   orbGradient: string
   previewBg: string
@@ -590,10 +603,30 @@ export function getDefaultSeedData(): CmsDatabase {
         category: 'Web Application / EduTech',
         group: 'Korporasi & Instansi',
         icon: 'fa-solid fa-map-location-dot',
-        metric: 'PKL Mapping System',
-        desc: 'Aplikasi web terintegrasi untuk membantu pemetaan, penempatan, dan monitoring Praktik Kerja Lapangan (PKL).',
-        stack: ['Fullstack Web', 'Database Mapping', 'Responsive UI', 'Cloud Server'],
+        metric: 'PKL Mapping System — SMKN 13 Bandung',
+        desc: 'Aplikasi web terintegrasi untuk membantu siswa, pembimbing sekolah, dan pihak industri dalam proses pengajuan, pemetaan, penempatan, serta monitoring Praktik Kerja Lapangan (PKL) secara real-time.',
+        stack: ['Laravel', 'Vue.js', 'MySQL', 'Tailwind CSS'],
         image: '/images/projects/hubin-13.webp',
+        gallery: [],
+        details: {
+          client: 'SMKN 13 Bandung (Hubin)',
+          year: '2025',
+          duration: '6 Minggu',
+          role: 'Fullstack Web, UI/UX, Database Design',
+          challenge: 'Proses pengajuan, pemetaan kuota industri, dan pelaporan Praktik Kerja Lapangan (PKL) sebelumnya dilakukan secara manual menggunakan spreadsheet terpisah, sehingga sering terjadi bentrok kuota dan keterlambatan rekap data siswa.',
+          solution: 'iCraft merancang portal terpusat berbasis peran (Siswa, Guru Pembimbing, Admin Hubin) dengan validasi kuota industri otomatis, alur persetujuan digital, serta dashboard pemetaan yang mudah dipantau secara real-time.',
+          features: [
+            'Pengajuan lokasi industri mandiri & katalog mitra PKL sekolah',
+            'Validasi kuota otomatis dan persetujuan berjenjang oleh Admin Hubin',
+            'Dashboard pemetaan penempatan siswa per jurusan & perusahaan',
+            'Rekap laporan dan ekspor data pemetaan siap cetak untuk sekolah'
+          ],
+          results: [
+            { value: '100%', label: 'Alur Pemetaan Terdigitalisasi' },
+            { value: '3 Peran', label: 'Portal Siswa, Pembimbing & Admin' },
+            { value: '3x Lebih Cepat', label: 'Proses Rekap Penempatan PKL' }
+          ]
+        },
         demoUrl: '',
         orbGradient: 'radial-gradient(circle at 30% 30%, #67e8f9 0%, #0284c7 50%, #1e3a8a 100%)',
         previewBg: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(20, 114, 255, 0.72) 100%)',
@@ -607,9 +640,32 @@ export function getDefaultSeedData(): CmsDatabase {
         group: 'Korporasi & Instansi',
         icon: 'fa-solid fa-building',
         metric: 'PT. Satu Visi Kreasi Indonesia',
-        desc: 'Landing page resmi perusahaan PT. Satu Visi Kreasi Indonesia dengan arsitektur web cepat dan desain interaktif.',
-        stack: ['Modern Web', 'UI/UX Design', 'SEO Optimized', 'Fast CDN'],
+        desc: 'Landing page resmi perusahaan PT. Satu Visi Kreasi Indonesia dengan arsitektur web cepat, desain interaktif, dan optimasi SEO untuk memperkuat profil korporasi.',
+        stack: ['Nuxt', 'Vue.js', 'Tailwind CSS', 'Cloudflare'],
         image: '/images/projects/savikindo.webp',
+        gallery: [
+          '/images/projects/simak-ppdb.webp',
+          '/images/projects/simak-monitoring.webp'
+        ],
+        details: {
+          client: 'PT. Satu Visi Kreasi Indonesia',
+          year: '2025',
+          duration: '4 Minggu',
+          role: 'UI/UX Design, Frontend Engineering, SEO & CDN',
+          challenge: 'Perusahaan membutuhkan identitas digital korporasi yang modern, cepat diakses dari berbagai jaringan, serta mampu menampilkan portofolio produk ekosistem Simak secara kredibel di hadapan klien instansi dan sekolah.',
+          solution: 'Kami membangun website korporasi berbasis Nuxt & Vue dengan arsitektur halaman ringan, hierarki informasi yang jelas untuk tim sales, optimasi SEO teknis, serta distribusi aset global melalui Cloudflare.',
+          features: [
+            'Profil perusahaan interaktif dengan navigasi ringkas & responsif',
+            'Integrasi showcase ekosistem produk (Simak PPDB & Simak Monitoring)',
+            'Optimasi SEO on-page, Open Graph, dan struktur semantic HTML',
+            'Kecepatan muat instan dengan caching edge Cloudflare'
+          ],
+          results: [
+            { value: '99/100', label: 'Skor Performa Lighthouse' },
+            { value: '< 0.8s', label: 'Waktu Muat Halaman Utama' },
+            { value: '3 Portal', label: 'Ekosistem Produk Terhubung' }
+          ]
+        },
         demoUrl: 'https://savikindo.co.id',
         orbGradient: 'radial-gradient(circle at 30% 30%, #7dd3fc 0%, #2563eb 55%, #1e40af 100%)',
         previewBg: 'linear-gradient(135deg, rgba(30, 58, 138, 0.85) 0%, rgba(14, 165, 233, 0.75) 100%)',
@@ -622,10 +678,32 @@ export function getDefaultSeedData(): CmsDatabase {
         category: 'Product Landing Page',
         group: 'Korporasi & Instansi',
         icon: 'fa-solid fa-graduation-cap',
-        metric: 'Admission Platform',
-        desc: 'Landing page produk sistem informasi penerimaan peserta didik baru (PPDB) milik PT. Satu Visi Kreasi Indonesia.',
-        stack: ['Frontend Architecture', 'Interactive UI', 'High Conversion'],
+        metric: 'Admission Platform — Savikindo',
+        desc: 'Landing page produk sistem informasi penerimaan peserta didik baru (PPDB) milik PT. Satu Visi Kreasi Indonesia dengan alur informasi pendaftaran yang terstruktur dan konversi tinggi.',
+        stack: ['Vue.js', 'Tailwind CSS', 'TypeScript', 'Cloudflare'],
         image: '/images/projects/simak-ppdb.webp',
+        gallery: [
+          '/images/projects/savikindo.webp'
+        ],
+        details: {
+          client: 'PT. Satu Visi Kreasi Indonesia',
+          year: '2025',
+          duration: '3 Minggu',
+          role: 'Product Landing Page, UI/UX, Frontend',
+          challenge: 'Sekolah dan calon mitra membutuhkan penjelasan visual yang cepat dipahami tentang bagaimana sistem PPDB online menyederhanakan pendaftaran, verifikasi berkas, dan pengumuman seleksi.',
+          solution: 'Dirancang halaman produk berorientasi konversi yang menampilkan alur kerja PPDB langkah demi langkah, pratinjau antarmuka aplikasi nyata, dan CTA langsung untuk permintaan demo.',
+          features: [
+            'Showcase alur seleksi PPDB dari pendaftaran hingga verifikasi berkas',
+            'Pratinjau antarmuka sistem yang responsif di desktop & mobile',
+            'Struktur copywriting berfokus pada kebutuhan panitia sekolah',
+            'Integrasi tombol permintaan demo langsung ke tim Savikindo'
+          ],
+          results: [
+            { value: '98/100', label: 'Skor Performa & Aksesibilitas' },
+            { value: '100%', label: 'Responsif di Mobile & Desktop' },
+            { value: 'Siap Demo', label: 'Alur Konversi Langsung ke Sales' }
+          ]
+        },
         demoUrl: '',
         orbGradient: 'radial-gradient(circle at 30% 30%, #a5f3fc 0%, #0d9488 55%, #115e59 100%)',
         previewBg: 'linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(2, 132, 199, 0.78) 100%)',
@@ -638,10 +716,32 @@ export function getDefaultSeedData(): CmsDatabase {
         category: 'Enterprise Monitoring',
         group: 'Korporasi & Instansi',
         icon: 'fa-solid fa-chart-line',
-        metric: 'Realtime Analytics',
-        desc: 'Platform landing page dan visualisasi produk monitoring milik PT. Satu Visi Kreasi Indonesia.',
-        stack: ['Web Platform', 'Data Visualization', 'Responsive Layout'],
+        metric: 'Realtime Analytics — Savikindo',
+        desc: 'Platform landing page dan visualisasi produk monitoring milik PT. Satu Visi Kreasi Indonesia untuk memantau performa dan data operasional secara terpusat.',
+        stack: ['Vue.js', 'TypeScript', 'Tailwind CSS', 'PostgreSQL'],
         image: '/images/projects/simak-monitoring.webp',
+        gallery: [
+          '/images/projects/savikindo.webp'
+        ],
+        details: {
+          client: 'PT. Satu Visi Kreasi Indonesia',
+          year: '2025',
+          duration: '3 Minggu',
+          role: 'Frontend Architecture, Data Visualization UI',
+          challenge: 'Pengambil keputusan di institusi pendidikan kesulitan memantau metrik sekolah dan operasional lintas unit jika data tersebar di berbagai halaman dan laporan statis.',
+          solution: 'Kami menghadirkan antarmuka landing page & visualisasi produk monitoring yang menonjolkan keterbacaan data, ringkasan KPI terpusat, dan tampilan modern untuk presentasi klien enterprise.',
+          features: [
+            'Visualisasi ringkasan metrik operasional dalam satu portal terpadu',
+            'Desain antarmuka bersih yang memudahkan pembacaan grafik & status',
+            'Struktur modular yang siap diperluas untuk modul analitik lanjutan',
+            'Optimasi performa rendering pada perangkat dengan spesifikasi beragam'
+          ],
+          results: [
+            { value: '1 Portal', label: 'Pemantauan Data Terpusat' },
+            { value: 'Real-Time', label: 'Visualisasi Metrik & Status' },
+            { value: '97/100', label: 'Skor Kecepatan Halaman' }
+          ]
+        },
         demoUrl: '',
         orbGradient: 'radial-gradient(circle at 30% 30%, #38bdf8 0%, #0066ff 55%, #1e3a8a 100%)',
         previewBg: 'linear-gradient(135deg, rgba(23, 37, 84, 0.88) 0%, rgba(37, 99, 235, 0.75) 100%)',
@@ -656,8 +756,9 @@ export function getDefaultSeedData(): CmsDatabase {
         icon: 'fa-solid fa-qrcode',
         metric: 'Real-time Geolocation',
         desc: 'Aplikasi presensi mahasiswa berbasis QR Code dinamis dan validasi radius koordinat GPS kampus secara real-time.',
-        stack: ['Laravel', 'MySQL', 'Geolocation API', 'Tailwind'],
+        stack: ['Laravel', 'MySQL', 'Tailwind CSS', 'JavaScript'],
         image: '',
+        gallery: [],
         demoUrl: '',
         orbGradient: 'radial-gradient(circle at 30% 30%, #67e8f9 0%, #0284c7 50%, #1e3a8a 100%)',
         previewBg: 'linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(20, 114, 255, 0.72) 100%)',
@@ -672,8 +773,9 @@ export function getDefaultSeedData(): CmsDatabase {
         icon: 'fa-solid fa-bag-shopping',
         metric: 'Auto Payment Gateway',
         desc: 'Platform toko online dan kasir terintegrasi kalkulasi ongkir otomatis serta pembayaran QRIS / Virtual Account.',
-        stack: ['Fullstack Web', 'Midtrans', 'RajaOngkir', 'Cloud Hosting'],
+        stack: ['Laravel', 'Vue.js', 'MySQL', 'Midtrans'],
         image: '',
+        gallery: [],
         demoUrl: '',
         orbGradient: 'radial-gradient(circle at 30% 30%, #93c5fd 0%, #4f46e5 55%, #312e81 100%)',
         previewBg: 'linear-gradient(135deg, rgba(30, 27, 75, 0.85) 0%, rgba(20, 114, 255, 0.75) 100%)',
@@ -688,8 +790,9 @@ export function getDefaultSeedData(): CmsDatabase {
         icon: 'fa-solid fa-satellite-dish',
         metric: 'WebSocket Telemetry',
         desc: 'Panel monitoring sensor mikrokontroler (ESP32/Arduino) secara real-time dengan grafik telemetri langsung dan kontrol aktuator.',
-        stack: ['MQTT / HTTP', 'Realtime Chart', 'Node / PHP', 'ESP32'],
+        stack: ['Node.js', 'Vue.js', 'PostgreSQL', 'Docker'],
         image: '',
+        gallery: [],
         demoUrl: '',
         orbGradient: 'radial-gradient(circle at 30% 30%, #67e8f9 0%, #0284c7 50%, #0f172a 100%)',
         previewBg: 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(6, 182, 212, 0.75) 100%)',
